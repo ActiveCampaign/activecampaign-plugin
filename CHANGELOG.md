@@ -3,7 +3,7 @@
 All notable changes to the ActiveCampaign plugin are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [3.0.1] — Clearer confirmations for bulk changes
 
 ### Added
 - **Send and schedule campaigns.** Your agent can check a one-time or A/B campaign is ready, show you exactly who it goes to and what it says, and send or schedule it after your yes. It can also import an email you already have, undo a change for free, set the audience, and tell you whether a send was actually delivered.
@@ -20,6 +20,10 @@ This project follows [Semantic Versioning](https://semver.org/).
 - **Untagging is no longer offered.** No tool removes tags, so the plugin says so instead of promising it.
 - **Contacts without an email** are supported when your account allows phone-only contacts.
 - **Custom objects** ask whether the schema should be private or public, and never fall back to public if private fails.
+- **Bulk deal moves and owner reassignments** re-read the affected deals, state the live count and what will change, and wait for your yes.
+- **Tags and list adds** are called out as able to start automations that email contacts, and need your confirmation first.
+- **Bulk imports and subscription changes** get one confirmation per batch, with automations, emails, and unsubscribes listed in the preview.
+- **The shared safety rules** now say simply: ask, then wait for your explicit yes before any change.
 
 ### Fixed
 - `/campaign-report` used a campaign status that doesn't exist ("sent"); it now reads the performance report directly.
