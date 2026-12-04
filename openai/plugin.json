@@ -1,0 +1,25 @@
+{
+  "author": {
+    "name": "ActiveCampaign LLC"
+  },
+  "description": "You already work in ChatGPT. Now drive and track your marketing outcomes there too.\nConnect ActiveCampaign in a few clicks. From the chat, you can:\n\n- Understand yesterday's campaign performance in seconds\n- Look up a contact and update their information.\n- Clean up tags, build segments, and organize your lists.\n- Move deals forward without leaving ChatGPT.\n- Enroll a contact in automated marketing workflows.\n\nNo new tab. No copy paste. No starting over. ChatGPT is the surface you ask from. ActiveCampaign takes action.",
+  "interface": {
+    "capabilities": [],
+    "category": "Business & Operations",
+    "defaultPrompt": [
+      "How are my campaigns performing?",
+      "Show me my contacts with the VIP tag",
+      "Can you show me my New Business pipeline?"
+    ],
+    "developerName": "ActiveCampaign LLC",
+    "displayName": "ActiveCampaign",
+    "longDescription": "You already work in ChatGPT. Now drive and track your marketing outcomes there too.\nConnect ActiveCampaign in a few clicks. From the chat, you can:\n\n- Understand yesterday's campaign performance in seconds\n- Look up a contact and update their information.\n- Clean up tags, build segments, and organize your lists.\n- Move deals forward without leaving ChatGPT.\n- Enroll a contact in automated marketing workflows.\n\nNo new tab. No copy paste. No starting over. ChatGPT is the surface you ask from. ActiveCampaign takes action.",
+    "privacyPolicyURL": "https://www.activecampaign.com/legal/privacy-policy",
+    "shortDescription": "Autonomous marketing",
+    "supportURL": "https://community.activecampaign.com/",
+    "termsOfServiceURL": "https://www.activecampaign.com/legal/terms-of-service",
+    "websiteURL": "https://www.activecampaign.com"
+  },
+  "name": "app-6a4fb1116fe4819198f372bd1dc45baf",
+  "skills": "./skills"
+}
