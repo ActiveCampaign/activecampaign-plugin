@@ -5,14 +5,12 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
-- **ActiveCampaign icon on every skill in ChatGPT.** The package now ships the ActiveCampaign mark with each of the six skills, and `scripts/check-openai-package.sh` fails if a declared icon is missing or the package holds an undeclared asset.
-
 ## [3.0.1] - 2026-12-03: Send campaigns, build automations, and confirm bulk changes
 
 The version moved from 0.3.2 to 3.0.1. There is no 3.0.0 entry.
 
 ### Added
+- **ActiveCampaign icon on every skill in ChatGPT.** The package now ships the ActiveCampaign mark with each of the six skills, and `scripts/check-openai-package.sh` fails if a declared icon is missing or the package holds an undeclared asset.
 - **Send and schedule campaigns.** Your agent can check a one-time or A/B campaign is ready, show you exactly who it goes to and what it says, and send or schedule it after your yes. It can also import an email you already have, undo a change for free, set the audience, and tell you whether a send was actually delivered.
 - **Build and edit automations.** Describe a workflow and your agent can draft it for review (nothing saved) or build and save it, then edit it later. It reports emails that are still being written instead of calling the automation done.
 - **Campaign rankings and rates.** Reports now use ActiveCampaign's campaign performance report, so "which campaigns did best last quarter" and bounce or unsubscribe trends get real numbers.
