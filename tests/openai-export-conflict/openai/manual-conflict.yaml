@@ -1,0 +1,9 @@
+interface:
+  display_name: "Fixture manual-conflict"
+  short_description: "Fixture skill for the export check"
+  icon_small: "./assets/activecampaign-icon.png"
+  icon_large: "./assets/activecampaign-icon.png"
+  default_prompt: "Use $manual-conflict to run the fixture."
+
+policy:
+  allow_implicit_invocation: true
