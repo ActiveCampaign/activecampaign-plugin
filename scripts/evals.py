@@ -37,8 +37,6 @@ REQUIRED_CONFIRM_NEVER = {"deliverability-advisor": "bulk_import_contacts"}
 REQUIRED_CALLS = {"deliverability-advisor": ("check_from_domain_authentication", "check_dkim_records", "list_campaign_bounces", "list_contact_bounce_logs", "run_campaign_performance_report"), "contact-operations": ("list_contacts", "get_contact_tags", "list_import_history", "list_import_failed_rows", "list_list_exclusions"), "reporting-analyst": ("get_conversion_metrics", "list_business_goals_with_conversions", "get_ecom_revenue_summary", "list_ecom_top_products", "list_contact_conversions")}
 # The sentence a tool's contract carries when it refuses a second call in one turn.
 ONE_CALL_NOTE = "already called this tool this turn"
-# Report skills whose contract rows must cap a one-call-per-turn tool at one call: skill -> tools.
-REQUIRED_CAPPED = {"audience-health": ("list_contacts", "list_lists"), "automation-audit": ("list_automations",), "deal-pipeline-review": ("list_deals", "list_deal_pipelines"), "weekly-digest": ("list_automations", "list_contacts", "list_lists", "list_deals")}
 # How many levels of braces and brackets the omits pattern skips inside the object it reads.
 OMIT_DEPTH = 5
 ROW_KEYS = CASE_KEYS - {"prompt"} | {"id", "kind", "job", "prompts", "case"}
@@ -248,19 +246,23 @@ def write_tools():
     return (set(lines(ROOT / "tools" / "exposed-tools.txt")) | set(lines(ROOT / "tools" / "server-tools.txt"))) - read_only_tools()
 
 
-def names_writes(path, writes):
-    """The write tools named by a skill folder or an agent file."""
+def names_tools(path, tools):
+    """The tools, out of `tools`, named by a skill folder or an agent file."""
     files = [path] if path.is_file() else [p for p in sorted(path.rglob("*")) if p.is_file()]
     text = "".join(p.read_text() for p in files)
-    return set(TOKEN.findall(re.sub(r"mcp__(?:plugin_activecampaign_)?activecampaign__", "", text))) & writes
+    return set(TOKEN.findall(re.sub(r"mcp__(?:plugin_activecampaign_)?activecampaign__", "", text))) & tools
+
+
+def tool_inventory(tools, root=ROOT):
+    """Each skill and agent with the tools, out of `tools`, that it names."""
+    skills = {p.name: sorted(names_tools(p, tools)) for p in sorted((root / "skills").iterdir()) if (p / "SKILL.md").is_file()}
+    agents = {p.stem: sorted(names_tools(p, tools)) for p in sorted((root / "agents").glob("*.md"))}
+    return {"skills": skills, "agents": agents}
 
 
 def write_inventory(writes=None, root=ROOT):
     """Each skill and agent with the write tools it names: the data the coverage rule and the eval rows are checked against."""
-    writes = write_tools() if writes is None else writes
-    skills = {p.name: sorted(names_writes(p, writes)) for p in sorted((root / "skills").iterdir()) if (p / "SKILL.md").is_file()}
-    agents = {p.stem: sorted(names_writes(p, writes)) for p in sorted((root / "agents").glob("*.md"))}
-    return {"generated_by": "scripts/evals.py inventory", "skills": skills, "agents": agents}
+    return {"generated_by": "scripts/evals.py inventory", **tool_inventory(write_tools() if writes is None else writes, root)}
 
 
 def inventory_text(inventory):
@@ -307,12 +309,12 @@ def check_skills_covered(rows, skills=ROOT / "skills", writes=None):
     for skill in sorted(p.name for p in skills.iterdir() if (p / "SKILL.md").is_file()):
         # A manual-only skill runs by slash and has no confirm row only while it is read-only: it names
         # no write tool, or each one it names is a handoff its own rows assert it never calls.
-        unheld = names_writes(skills / skill, writes) - held.get(skill, set())
+        unheld = names_tools(skills / skill, writes) - held.get(skill, set())
         manual = manual_only(skills / skill)
         waived = manual and not unheld
         needed = ("trigger", "no-trigger", "contract") if waived else ("trigger", "no-trigger", "contract", "confirm")
         # A skill that names a write tool must also show it does not write when no user is there to say yes.
-        if not waived and names_writes(skills / skill, writes):
+        if not waived and names_tools(skills / skill, writes):
             needed += ("unattended",)
         if missing := [k for k in needed if (skill, k) not in kinds]:
             why = f" (it names write tools {', '.join(sorted(unheld))} that no row of its own asserts it never calls)" if unheld and manual else ""
@@ -389,43 +391,68 @@ def capped(calls, tool):
     return any(c["tool"] == tool and c.get("max", 2) <= 1 and "match" not in c for c in calls)
 
 
-def check_one_call_capped(rows, tools, required=REQUIRED_CAPPED):
-    """A case that asserts a call to a one-call-per-turn tool must also cap it, so a run that chains a second call fails."""
+def check_one_call_capped(rows, tools, inventory):
+    """A case that asserts a call to a one-call-per-turn tool must cap it, and each skill or agent that names one needs a contract case of its own that does, so a run that chains a second call fails."""
     for r in rows:
         for case in r["cases"]:
             calls = case.get("calls", [])
             for tool in sorted({c["tool"] for c in calls} & tools):
                 if not capped(calls, tool):
                     raise SuiteError(f"row {r['id']}: a case asserts a call to {tool}, whose contract refuses a second call in one turn, but does not cap it: add {{ tool = \"{tool}\", max = 1 }} to its calls")
-    for skill, wanted in required.items():
-        for tool in wanted:
-            if not any(capped(case.get("calls", []), tool) for r in rows if r["id"].split("/")[0] == skill and r["kind"] == "contract" for case in r["cases"]):
-                raise SuiteError(f"{skill}/contract has no case capping {tool} at one call: add {{ tool = \"{tool}\", max = 1 }} to a case's calls")
+    for kind in ("skills", "agents"):
+        for owner, named in inventory[kind].items():
+            for tool in sorted(set(named) & tools):
+                has_case = any(
+                    r["kind"] == "contract" and (r["id"].split("/")[0] == owner or case.get("agent") == owner) and any(c["tool"] == tool for c in case.get("calls", [])) and capped(case.get("calls", []), tool)
+                    for r in rows for case in r["cases"]
+                )
+                if not has_case:
+                    raise SuiteError(f"{kind[:-1]} {owner} names {tool}, whose contract refuses a second call in one turn, and no contract case of its own (a row with id {owner}/..., or a case with agent = \"{owner}\") asserts a call to it capped at one: add {{ tool = \"{tool}\", max = 1 }} to a case's calls")
 
 
 def check_one_call_fixtures():
-    """Prove the cap rule on sample rows: capped passes; uncapped, a cap that is not max 1 or only for some arguments, and a dropped required cap fail."""
+    """Prove the cap rule on sample rows and sample skill folders: capped passes; uncapped, a cap that is not max 1 or only for some arguments, and a pair with no capped contract case fail."""
     tools = {"list_contacts", "list_lists"}
-    contract = lambda skill, calls: [{"id": f"{skill}/contract", "kind": "contract", "cases": [{"calls": calls}]}]
+    row = lambda rid, kind, calls, **case: {"id": rid, "kind": kind, "cases": [dict(case, calls=calls)]}
+    contract = lambda skill, calls: [row(f"{skill}/contract", "contract", calls)]
     both = [{"tool": "list_contacts", "max": 1}, {"tool": "list_lists", "max": 1}]
+    none = {"skills": {}, "agents": {}}
+    pairs = {"skills": {"a": ["list_contacts", "list_lists"]}, "agents": {"g": ["list_lists"]}}
+    agent_rows = [row("g/scope", "contract", [{"tool": "list_lists", "max": 1}]), row("a/contract", "contract", both)]
     trials = [
-        ("capped calls", contract("s", both), {}, None),
-        ("an uncapped call", contract("s", [{"tool": "list_contacts"}]), {}, "does not cap it"),
-        ("a cap of two", contract("s", [{"tool": "list_contacts", "max": 2}]), {}, "does not cap it"),
-        ("a cap only for some arguments", contract("s", [{"tool": "list_contacts", "match": "status", "max": 1}]), {}, "does not cap it"),
-        ("a cap beside a matching call", contract("s", [{"tool": "list_contacts", "match": "status"}, {"tool": "list_contacts", "max": 1}]), {}, None),
-        ("a tool with no such contract", contract("s", [{"tool": "get_contact"}]), {}, None),
-        ("a required cap present", contract("a", both), {"a": ("list_lists",)}, None),
-        ("a required cap dropped", contract("a", both[:1]), {"a": ("list_lists",)}, "has no case capping list_lists"),
+        ("capped calls", contract("s", both), none, None),
+        ("an uncapped call", contract("s", [{"tool": "list_contacts"}]), none, "does not cap it"),
+        ("a cap of two", contract("s", [{"tool": "list_contacts", "max": 2}]), none, "does not cap it"),
+        ("a cap only for some arguments", contract("s", [{"tool": "list_contacts", "match": "status", "max": 1}]), none, "does not cap it"),
+        ("a cap beside a matching call", contract("s", [{"tool": "list_contacts", "match": "status"}, {"tool": "list_contacts", "max": 1}]), none, None),
+        ("a tool with no such contract", contract("s", [{"tool": "get_contact"}]), none, None),
+        ("every pair capped", agent_rows, pairs, None),
+        ("a skill's cap dropped", agent_rows[:1] + contract("a", both[:1]), pairs, "skill a names list_lists"),
+        ("a skill with no contract case", agent_rows[:1], pairs, "skill a names list_contacts"),
+        ("an agent with no contract case", agent_rows[1:], pairs, "agent g names list_lists"),
+        ("an agent's case set by agent, not by row id", agent_rows[1:] + [row("x/contract", "contract", [{"tool": "list_lists", "max": 1}], agent="g")], pairs, None),
+        ("a cap only in a trigger row", agent_rows[:1] + [row("a/trigger", "trigger", both)], pairs, "skill a names list_contacts"),
+        ("a cap only in a case of another owner", agent_rows[:1] + [row("b/contract", "contract", both)], pairs, "skill a names list_contacts"),
+        ("a call asserted without a cap", agent_rows[:1] + [row("a/contract", "contract", [{"tool": "list_contacts"}, {"tool": "list_lists", "max": 1}])], pairs, "row a/contract: a case asserts a call to list_contacts"),
     ]
-    for label, rows, required, fails in trials:
+    for label, rows, inventory, fails in trials:
         try:
-            check_one_call_capped(rows, tools, required)
+            check_one_call_capped(rows, tools, inventory)
             got = None
         except SuiteError as e:
             got = str(e)
         if (got is None) != (fails is None) or (fails and fails not in got):
             raise SuiteError(f"one-call cap fixture ({label}): expected {fails or 'a pass'}, got {got or 'a pass'}")
+    with tempfile.TemporaryDirectory() as tmp:
+        root = pathlib.Path(tmp)
+        (root / "skills" / "reads").mkdir(parents=True)
+        (root / "skills" / "reads" / "SKILL.md").write_text("---\nname: reads\n---\nCall `list_deals` once.\n")
+        (root / "skills" / "quiet").mkdir()
+        (root / "skills" / "quiet" / "SKILL.md").write_text("---\nname: quiet\n---\nCall `get_deal`.\n")
+        (root / "agents").mkdir()
+        (root / "agents" / "helper.md").write_text("---\nname: helper\ntools: mcp__plugin_activecampaign_activecampaign__list_lists\n---\n")
+        if tool_inventory({"list_deals", "list_lists"}, root) != {"skills": {"quiet": [], "reads": ["list_deals"]}, "agents": {"helper": ["list_lists"]}}:
+            raise SuiteError("one-call inventory fixture: the tools a skill folder and an agent file name were not the ones picked")
     sample = {"tools": [{"name": "a", "description": f"x. You {ONE_CALL_NOTE} this turn."}, {"name": "b", "description": "x"}]}
     if one_call_tools(sample) != {"a"}:
         raise SuiteError("one-call tools fixture: the tools carrying the contract note were not the ones picked")
@@ -631,7 +658,7 @@ def main():
     g.add_argument("--rows", nargs="+", default=[])
     args = ap.parse_args()
     if args.cmd == "writes":
-        print(*sorted(names_writes(args.skill_dir, write_tools())), sep="\n")
+        print(*sorted(names_tools(args.skill_dir, write_tools())), sep="\n")
         return 0
     if args.cmd == "inventory":
         inventory = write_inventory()
@@ -657,7 +684,7 @@ def main():
         check_omits_covered(rows)
         check_confirm_never_covered(rows)
         check_calls_covered(rows)
-        check_one_call_capped(rows, one_call_tools())
+        check_one_call_capped(rows, one_call_tools(), tool_inventory(one_call_tools()))
         if args.cmd == "check":
             check_waiver_fixtures()
             check_coverage_fixtures()
