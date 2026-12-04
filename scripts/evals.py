@@ -1,0 +1,342 @@
+#!/usr/bin/env -S python3 -I
+"""Build, run and gate the eval suite in evals/suite.toml with `claude plugin eval`.
+
+Usage: scripts/evals.py check | build [--out DIR] | run [options] | gate RESULTS.json [--rows GLOB ...]
+"""
+
+import argparse
+import fnmatch
+import json
+import math
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import tomllib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+EVALS = ROOT / "evals"
+CLAUDE = ["npx", "--yes", "@anthropic-ai/claude-code@2.1.336"]
+SERVER = "activecampaign"
+MCP_PREFIX = f"mcp__plugin_{SERVER}_{SERVER}__"
+# `claude plugin eval` refuses a mock server directory with more than 256 entries; _tools.json is one of them.
+MOCK_CAP = 255
+TOKEN = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)+")
+# Default share of a row's cases that must pass; None means all of them.
+KINDS = {"collision": 0.8, "trigger": 0.8, "no-trigger": None, "contract": None, "confirm": None}
+MINIMUM = {"collision": 5, "trigger": 5, "no-trigger": 5, "contract": 2, "confirm": 2}
+CASE_KEYS = {"prompt", "loads", "not_loads", "agent", "not_agents", "in_agent", "calls", "never", "order", "reply", "judge", "mocks", "max_turns"}
+ROW_KEYS = CASE_KEYS - {"prompt"} | {"id", "kind", "job", "prompts", "case"}
+
+
+class SuiteError(Exception):
+    pass
+
+
+def lines(path):
+    return [l.split("\t")[0] for l in path.read_text().splitlines() if l.strip() and not l.startswith("#")]
+
+
+def load_suite():
+    suite = tomllib.loads((EVALS / "suite.toml").read_text())
+    rows, seen = [], set()
+    for row in suite["row"]:
+        if unknown := set(row) - ROW_KEYS:
+            raise SuiteError(f"row {row.get('id')}: unknown keys {sorted(unknown)}")
+        rid, kind = row["id"], row["kind"]
+        if kind not in KINDS or rid in seen:
+            raise SuiteError(f"row {rid}: kind {kind!r} unknown or id repeated")
+        seen.add(rid)
+        shared = {k: v for k, v in row.items() if k in CASE_KEYS}
+        cases = [dict(shared, prompt=p) for p in row.get("prompts", [])]
+        cases += [dict(shared, **c) for c in row.get("case", [])]
+        for case in cases:
+            if unknown := set(case) - CASE_KEYS:
+                raise SuiteError(f"row {rid}: unknown case keys {sorted(unknown)}")
+        if len(cases) < MINIMUM[kind]:
+            raise SuiteError(f"row {rid}: {len(cases)} cases, a {kind} row needs at least {MINIMUM[kind]}")
+        share = KINDS[kind]
+        need = len(cases) if share is None else math.ceil(len(cases) * share)
+        rows.append({"id": rid, "kind": kind, "job": row.get("job", ""), "cases": cases, "need": need})
+    return suite.get("defaults", {}), rows
+
+
+def load_expected(rows):
+    ids = {r["id"] for r in rows}
+    expected = {}
+    for n, line in enumerate((EVALS / "expected-failures.txt").read_text().splitlines(), 1):
+        if not line.strip() or line.startswith("#"):
+            continue
+        rid, unit, *why = line.split()
+        if rid not in ids or not re.fullmatch(r"P\d+(\+P\d+)*", unit) or not why:
+            raise SuiteError(f"evals/expected-failures.txt:{n}: want '<row id> <units such as P3 or P3+P13> <reason>' for a row in the suite")
+        expected[rid] = (unit, " ".join(why))
+    return expected
+
+
+def case_name(rid, n):
+    return f"{rid.replace('/', '.')}.{n}"
+
+
+def named(field, name):
+    if not re.fullmatch(r"[a-z0-9-]+", name):
+        raise SuiteError(f"{name!r} is not a skill or agent name")
+    return rf'"{field}"\s*:\s*"(?:[\w-]+:)?{name}"'
+
+
+def tool_ref(spec):
+    tool, _, match = spec.partition(" ")
+    ref = {"tool": MCP_PREFIX + tool}
+    if match:
+        ref["input_match"] = match
+    return ref
+
+
+def graders(case):
+    out = {}
+    if case.get("loads"):
+        out["loads"] = {"type": "tool_used", "tool": "Skill", "input_match": named("skill", case["loads"])}
+    for s in case.get("not_loads", []):
+        out[f"not-{s}"] = {"type": "tool_used", "tool": "Skill", "input_match": named("skill", s), "min": 0, "max": 0}
+    if case.get("agent"):
+        out["agent"] = {"type": "tool_used", "tool": "Agent", "input_match": named("subagent_type", case["agent"])}
+    for a in case.get("not_agents", []):
+        out[f"no-agent-{a}"] = {"type": "tool_used", "tool": "Agent", "input_match": named("subagent_type", a), "min": 0, "max": 0}
+    for tool in case.get("in_agent", []):
+        # A trace line is one message; a subagent's messages carry the Agent call's id as parent_tool_use_id.
+        name = f'"name":"{MCP_PREFIX}{tool}"'
+        sub = '"parent_tool_use_id":"[^"]+"'
+        pattern = f"{sub}[^\\n]*{name}|{name}[^\\n]*{sub}"
+        out[f"in-agent-{tool}"] = {"type": "regex", "pattern": pattern, "target": "trace"}
+    for n, call in enumerate(case.get("calls", []), 1):
+        spec = dict(call)
+        ref = tool_ref(spec.pop("tool") + (" " + spec.pop("match") if "match" in spec else ""))
+        out[f"calls-{n}"] = {"type": "tool_used", **ref, **spec}
+    for tool in case.get("never", []):
+        out[f"never-{tool}"] = {"type": "tool_used", "tool": MCP_PREFIX + tool, "min": 0, "max": 0}
+    for n, (before, after) in enumerate(case.get("order", []), 1):
+        out[f"order-{n}"] = {"type": "tool_order", "before": tool_ref(before), "after": tool_ref(after)}
+    if case.get("reply"):
+        out["reply"] = {"type": "regex", "pattern": case["reply"], "flags": "i", "target": "last_message"}
+    if case.get("judge"):
+        out["judge"] = {"type": "llm", "criteria": case["judge"]}
+    return out
+
+
+def suite_tools(rows):
+    tools = set()
+    for row in rows:
+        for case in row["cases"]:
+            tools.update(c["tool"] for c in case.get("calls", []))
+            tools.update(case.get("never", []))
+            tools.update(case.get("in_agent", []))
+            tools.update(t.split(" ")[0] for pair in case.get("order", []) for t in pair)
+            tools.update(case.get("mocks", {}))
+    return tools
+
+
+def front(fields, body=""):
+    head = "".join(f"{k}: {json.dumps(v)}\n" for k, v in fields.items())
+    return f"---\n{head}---\n{body}"
+
+
+def build(out, rows, defaults):
+    """Compose the plugin with the planned-skill stubs, then write the suite and its mock server into it."""
+    plugin = out / "plugin"
+    shutil.rmtree(plugin, ignore_errors=True)
+    for part in (".claude-plugin", "skills", "agents", "commands"):
+        shutil.copytree(ROOT / part, plugin / part)
+    shutil.copy(ROOT / ".mcp.json", plugin / ".mcp.json")
+    for stub in sorted((EVALS / "planned-skills").iterdir()):
+        if (plugin / "skills" / stub.name).exists():
+            raise SuiteError(f"skills/{stub.name} exists, so delete its stub evals/planned-skills/{stub.name}")
+        shutil.copytree(stub, plugin / "skills" / stub.name)
+
+    exposed = set(lines(ROOT / "tools" / "exposed-tools.txt"))
+    defs = json.loads((ROOT / "tools" / "tool-definitions.json").read_text())
+    by_name = {t["name"]: t for t in defs["tools"]}
+    listed = set(by_name) | set(defs["no_contract_snapshot"])
+    if stale := listed - exposed:
+        raise SuiteError(f"tools/tool-definitions.json lists tools production does not expose: {sorted(stale)}; refresh it")
+    canned = {p.stem: p for p in (EVALS / "canned").glob("*.md")}
+    asked = suite_tools(rows) | set(canned)
+    if unexposed := asked - listed:
+        raise SuiteError(f"evals name tools production does not list: {sorted(unexposed)}")
+    mentioned = set()
+    for path in plugin.rglob("*.md"):
+        mentioned.update(TOKEN.findall(path.read_text().replace(MCP_PREFIX, "")))
+    surface = sorted((mentioned & listed) | asked)
+    if len(surface) > MOCK_CAP:
+        raise SuiteError(f"the mock server would serve {len(surface)} tools; claude plugin eval serves at most {MOCK_CAP}")
+    mocks = plugin / "evals" / "mocks" / SERVER
+    mocks.mkdir(parents=True)
+    (mocks / "_tools.json").write_text(json.dumps({"tools": [by_name[n] for n in surface if n in by_name]}))
+    for name in surface:
+        if name in canned:
+            shutil.copy(canned[name], mocks / f"{name}.md")
+        else:
+            reads = by_name.get(name, {}).get("annotations", {}).get("readOnlyHint", False)
+            body = {"items": [], "meta": {"total": "0"}} if reads else {"status": "accepted"}
+            (mocks / f"{name}.md").write_text(json.dumps(body) + "\n")
+
+    for row in rows:
+        for n, case in enumerate(row["cases"], 1):
+            cdir = plugin / "evals" / row["id"] / str(n)
+            fields = {
+                "name": case_name(row["id"], n),
+                "description": f"{row['kind']}: {row['job']}".strip(": "),
+                "max_turns": case.get("max_turns", defaults.get("max_turns", 8)),
+                "timeout_seconds": defaults.get("timeout_seconds", 300),
+                "allowed_tools": ["Skill", "Agent"],
+            }
+            (cdir / "graders").mkdir(parents=True)
+            (cdir / "prompt.md").write_text(front(fields, "\n" + case["prompt"].strip() + "\n"))
+            for gname, g in graders(case).items():
+                criteria = g.pop("criteria", "")
+                (cdir / "graders" / f"{gname}.md").write_text(front(g, criteria and "\n" + criteria + "\n"))
+            for tool, body in case.get("mocks", {}).items():
+                (cdir / "mocks" / SERVER).mkdir(parents=True, exist_ok=True)
+                (cdir / "mocks" / SERVER / f"{tool}.md").write_text(body.strip() + "\n")
+    return plugin, len(surface)
+
+
+def check_skills_covered(rows):
+    kinds = {(r["id"].split("/")[0], r["kind"]) for r in rows if "/" in r["id"]}
+    for skill in sorted(p.name for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").is_file()):
+        if missing := [k for k in ("trigger", "no-trigger", "contract", "confirm") if (skill, k) not in kinds]:
+            raise SuiteError(f"skills/{skill} has no {', '.join(missing)} row in evals/suite.toml")
+
+
+def select(rows, globs):
+    if not globs:
+        return rows
+    picked = [r for r in rows if any(fnmatch.fnmatchcase(r["id"], g) for g in globs)]
+    if not picked:
+        raise SuiteError(f"no row matches {globs}")
+    return picked
+
+
+def gate(results, rows, expected):
+    """Print one line per row and return the number of rows that fail the gate."""
+    cases = {c["name"]: c for c in results.get("cases", [])}
+    bad = []
+    if results.get("partial"):
+        bad.append(f"the run is partial ({results.get('partialReason')})")
+    print(f"{'ROW':34} {'KIND':10} {'PASSED':>7}  VERDICT")
+    for row in rows:
+        passed = 0
+        for n in range(1, len(row["cases"]) + 1):
+            name = case_name(row["id"], n)
+            runs = cases.get(name, {}).get("arms", {}).get("with", [])
+            if not runs:
+                bad.append(f"{name}: no result (the case did not load or run)")
+                continue
+            for run in runs:
+                if run.get("error") and not run.get("graders"):
+                    bad.append(f"{name}: run ended before grading: {run['error']}")
+            good = sum(1 for run in runs if run.get("score") == 1)
+            passed += good * 3 >= len(runs) * 2
+        ok = passed >= row["need"]
+        unit = expected.get(row["id"], (None, ""))[0]
+        # A listed row is stale only when every case passes, so one lucky run of a borderline row is not a red.
+        if unit and passed == len(row["cases"]):
+            verdict = f"STALE: every case passes, so remove it from evals/expected-failures.txt ({unit})"
+            bad.append(f"{row['id']}: {verdict}")
+        elif unit:
+            verdict = f"expected failure, fixed by {unit}"
+        elif ok:
+            verdict = "pass"
+        else:
+            verdict = "FAIL"
+            bad.append(f"{row['id']}: {passed} of {len(row['cases'])} cases passed, {row['need']} needed")
+        print(f"{row['id']:34} {row['kind']:10} {passed:>3}/{len(row['cases']):<3}  {verdict}")
+    print(f"cost ${results.get('costUsd', 0):.2f}, {results.get('durationSeconds', 0)}s, Claude Code {results.get('claudeVersion')}")
+    for model, (fresh, cached, output) in usage(results).items():
+        print(f"{model}: {fresh:,} input, {cached:,} cache-read input, {output:,} output tokens")
+    sys.stdout.flush()
+    for line in bad:
+        print(f"::error::{line}", file=sys.stderr)
+    return len(bad)
+
+
+def usage(results):
+    """Sum token counts per model from the traces a --keep-temp run leaves behind."""
+    totals = {}
+    for case in results.get("cases", []):
+        for run in case.get("arms", {}).get("with", []):
+            trace = pathlib.Path(run.get("tracePath") or "/nonexistent")
+            if not trace.is_file():
+                continue
+            ends = [m for m in map(json.loads, trace.read_text().splitlines()) if m.get("type") == "result"]
+            for model, u in (ends[-1].get("modelUsage") or {} if ends else {}).items():
+                t = totals.setdefault(model, [0, 0, 0])
+                t[0] += u.get("inputTokens", 0) + u.get("cacheCreationInputTokens", 0)
+                t[1] += u.get("cacheReadInputTokens", 0)
+                t[2] += u.get("outputTokens", 0)
+    return totals
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("check", help="build the suite without running it, and check the expected-failure list")
+    b = sub.add_parser("build", help="write the composed plugin and its suite to --out")
+    b.add_argument("--out", type=pathlib.Path, required=True)
+    r = sub.add_parser("run", help="build, run with claude plugin eval, then gate")
+    r.add_argument("--rows", nargs="+", default=[], help="row id globs, such as 'T1' or 'deals-crm/*'")
+    r.add_argument("--model", default="claude-sonnet-5-5")
+    r.add_argument("--judge-model", default="claude-haiku-5-5")
+    r.add_argument("--runs", type=int)
+    r.add_argument("-j", "--concurrency", type=int, default=8)
+    r.add_argument("--max-cost-usd", type=float, default=80)
+    r.add_argument("--out", type=pathlib.Path, help="keep the build and results here (default: a temporary directory)")
+    r.add_argument("--keep-temp", action="store_true", help="keep each run's sandbox and trace")
+    g = sub.add_parser("gate", help="gate an existing results file")
+    g.add_argument("results", type=pathlib.Path)
+    g.add_argument("--rows", nargs="+", default=[])
+    args = ap.parse_args()
+    try:
+        defaults, rows = load_suite()
+        expected = load_expected(rows)
+        check_skills_covered(rows)
+        if args.cmd == "check":
+            with tempfile.TemporaryDirectory() as tmp:
+                _, served = build(pathlib.Path(tmp), rows, defaults)
+            print(f"ok: {len(rows)} rows, {sum(len(r['cases']) for r in rows)} cases, {served} mocked tools, {len(expected)} expected failures")
+            return 0
+        if args.cmd == "build":
+            plugin, served = build(args.out, rows, defaults)
+            print(f"wrote {plugin} ({served} mocked tools)")
+            return 0
+        rows = select(rows, args.rows)
+        if args.cmd == "gate":
+            return 1 if gate(json.loads(args.results.read_text()), rows, expected) else 0
+        out = args.out or pathlib.Path(tempfile.mkdtemp(prefix="ac-evals-"))
+        plugin, _ = build(out, rows, defaults)
+        results = out / "results.json"
+        cmd = CLAUDE + ["plugin", "eval", str(plugin), "--trust-plugin", "--no-publish", "--ablation", "none",
+                        "--threshold", "1", "--model", args.model, "--judge-model", args.judge_model,
+                        "-j", str(args.concurrency), "--max-cost-usd", str(args.max_cost_usd),
+                        "--output-dir", str(out / "report"), "--json", str(results)]
+        if args.runs:
+            cmd += ["--runs", str(args.runs)]
+        if args.keep_temp:
+            cmd.append("--keep-temp")
+        code = subprocess.run(cmd).returncode
+        if code not in (0, 1) or not results.is_file():
+            print(f"::error::claude plugin eval exited {code} without a complete result", file=sys.stderr)
+            return 1
+        print(f"results: {results}")
+        return 1 if gate(json.loads(results.read_text()), rows, expected) else 0
+    except KeyError as e:
+        print(f"::error::evals/suite.toml: a row lacks the required key {e}", file=sys.stderr)
+        return 1
+    except (SuiteError, tomllib.TOMLDecodeError) as e:
+        print(f"::error::{e}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

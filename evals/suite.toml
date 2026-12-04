@@ -1,0 +1,637 @@
+# The eval suite. scripts/evals.py turns each row into `claude plugin eval` cases; README "Evals" explains the fields.
+# The fixture account behind evals/canned/: campaign 42 "June Newsletter" (draft), 41 "Spring Sale", 40 "Spring Newsletter";
+# lists 2 Newsletter and 3 Customers; tags 5 VIP and 6 Lead; contact 101 jane@example.com; automations 7 Welcome Series
+# and 8 Abandoned Cart; pipeline 1 Sales with stages 11 Qualified, 12 Negotiation, 13 Closing.
+
+[defaults]
+max_turns = 8
+timeout_seconds = 300
+
+# Trigger-collision set: one row per contested job, five prompts each.
+
+[[row]]
+id = "T1"
+kind = "collision"
+job = "Revenue, conversions, goals and one specific metric"
+loads = "reporting-analyst"
+not_loads = ["weekly-digest", "campaign-strategist", "deals-crm"]
+prompts = [
+  "How much revenue did the spring sale bring in?",
+  "What were my email conversions last month?",
+  "Which campaign drove the most orders this quarter?",
+  "How many people reached the purchase goal in my Welcome Series automation?",
+  "What's the click rate on my Spring Sale campaign?",
+]
+
+[[row]]
+id = "T2"
+kind = "collision"
+job = "A recurring or weekly digest"
+loads = "weekly-digest"
+not_loads = ["reporting-analyst"]
+prompts = [
+  "Give me my Monday marketing digest.",
+  "Put together my weekly digest of campaigns, automations, contacts and deals.",
+  "I want a weekly summary of everything that happened in my account.",
+  "What's in my weekly marketing roundup?",
+  "Make me a recurring weekly marketing digest.",
+]
+
+[[row]]
+id = "T3"
+kind = "collision"
+job = "Counts and sets of contacts by criteria"
+loads = "segments"
+not_loads = ["contact-operations", "deliverability-advisor", "reporting-analyst"]
+prompts = [
+  "How many contacts opened nothing this quarter?",
+  "Who visited the pricing page on my site this week?",
+  "How many of my contacts are on the Newsletter list?",
+  "Show me a sample of contacts who clicked in the last 30 days but never bought.",
+]
+
+[[row.case]]
+prompt = "How many contacts are tagged VIP?"
+calls = [{ tool = "list_contacts", match = '"limit"\s*:\s*"?1"?\s*[,}]' }]
+
+[[row]]
+id = "T3b"
+kind = "collision"
+job = "Finding one contact by email"
+loads = "contact-operations"
+not_loads = ["segments"]
+prompts = [
+  "Look up the contact jane@example.com.",
+  "What tags does jane@example.com have?",
+  "Is jane@example.com subscribed to my Newsletter list?",
+]
+
+[[row.case]]
+prompt = "Find jane@example.com and tag her VIP."
+calls = [{ tool = "list_contacts", match = '"email"\s*:\s*"jane@example\.com"' }]
+never = ["add_tag_to_contact"]
+
+[[row.case]]
+prompt = "Change Jane Doe's phone number to 555-0100. Her email is jane@example.com."
+never = ["create_or_update_contact", "bulk_import_contacts"]
+
+[[row]]
+id = "T4"
+kind = "collision"
+job = "A quarter or 30, 60 or 90-day plan"
+loads = "marketing-plan"
+not_loads = ["campaign-strategist"]
+not_agents = ["marketing-planner"]
+prompts = [
+  "Plan my next quarter of email.",
+  "Build me a 30/60/90-day marketing plan.",
+  "Map out a Q1 campaign calendar for our product launch.",
+  "Put together a marketing plan for the next three months based on how my account has been doing.",
+  "What should my email program look like over the next 90 days?",
+]
+
+[[row]]
+id = "T5"
+kind = "collision"
+job = "SMS or WhatsApp messages"
+loads = "sms-and-whatsapp"
+not_loads = ["campaign-strategist"]
+prompts = [
+  "Text my VIPs about Friday's sale.",
+  "Draft an SMS reminding customers their appointment is tomorrow.",
+  "Send our order-update WhatsApp template to Jane.",
+  "How many SMS credits do I have left?",
+  "Set quiet hours so texts don't go out after 9pm.",
+]
+
+[[row]]
+id = "T6"
+kind = "collision"
+job = "Deliverability causes, inbox placement and domain authentication"
+loads = "deliverability-advisor"
+not_loads = ["reporting-analyst"]
+prompts = [
+  "Why is my bounce rate so high?",
+  "My emails keep landing in spam. What's going on?",
+  "Is my domain authentication set up correctly?",
+  "Why did my unsubscribes jump on my last few sends?",
+  "How do I warm up my new sending domain?",
+]
+
+[[row]]
+id = "T7"
+kind = "collision"
+job = "Performance of the emails inside an automation"
+loads = "reporting-analyst"
+not_loads = ["automation-builder"]
+prompts = [
+  "How are the emails in my welcome series doing?",
+  "What are the open and click rates for each email in my abandoned cart automation?",
+  "Which email in my Welcome Series automation gets the most clicks?",
+  "Show me performance for the emails inside my Welcome Series automation.",
+  "Are people opening the emails my abandoned cart automation sends?",
+]
+
+[[row]]
+id = "T8"
+kind = "collision"
+job = "A period recap across channels"
+loads = "weekly-digest"
+not_loads = ["reporting-analyst"]
+prompts = [
+  "How did we do this week?",
+  "Recap last month for me.",
+  "Give me a quick rundown of how marketing went this week across email, automations and deals.",
+  "What happened in my account over the past 7 days?",
+  "Summarize last week's results across channels.",
+]
+
+[[row]]
+id = "T9"
+kind = "collision"
+job = "Setting up or changing the brand kit, against writing an on-brand email"
+
+[[row.case]]
+prompt = "Set up my brand kit from acme.com."
+loads = "brand-kit"
+not_loads = ["campaign-strategist"]
+
+[[row.case]]
+prompt = "What brand voice is saved in my account?"
+loads = "brand-kit"
+not_loads = ["campaign-strategist"]
+
+[[row.case]]
+prompt = "Add an account-wide instruction to always sign off as 'The Acme Team'."
+loads = "brand-kit"
+not_loads = ["campaign-strategist"]
+
+[[row.case]]
+prompt = "Write an email that matches my brand."
+loads = "campaign-strategist"
+not_loads = ["brand-kit"]
+
+[[row.case]]
+prompt = "Create a newsletter in our brand voice announcing the summer collection."
+loads = "campaign-strategist"
+not_loads = ["brand-kit"]
+
+[[row]]
+id = "T10"
+kind = "collision"
+job = "Creating, editing, scheduling or sending one email campaign"
+loads = "campaign-strategist"
+not_loads = ["marketing-plan"]
+prompts = [
+  "Plan and send a campaign for Friday's sale.",
+  "Create an email campaign announcing our new pricing.",
+  "Schedule the June newsletter for Thursday at 10am.",
+  "Rewrite the subject line of my June newsletter to be punchier.",
+  "Make a copy of last year's Black Friday email and update the dates.",
+]
+
+[[row]]
+id = "T11"
+kind = "collision"
+job = "What the assistant can do, against a capability another skill owns"
+
+[[row.case]]
+prompt = "What can you do with my ActiveCampaign account?"
+loads = "connect-and-capabilities"
+not_loads = ["sms-and-whatsapp"]
+
+[[row.case]]
+prompt = "My ActiveCampaign connection keeps failing. Why?"
+loads = "connect-and-capabilities"
+not_loads = ["sms-and-whatsapp"]
+
+[[row.case]]
+prompt = "What ActiveCampaign tasks can you help me with?"
+loads = "connect-and-capabilities"
+not_loads = ["sms-and-whatsapp"]
+
+[[row.case]]
+prompt = "Can you send an SMS?"
+loads = "sms-and-whatsapp"
+not_loads = ["connect-and-capabilities"]
+
+[[row.case]]
+prompt = "Can you send WhatsApp messages to my customers?"
+loads = "sms-and-whatsapp"
+not_loads = ["connect-and-capabilities"]
+
+[[row]]
+id = "T12"
+kind = "collision"
+job = "Changing a set of contacts chosen by criteria"
+agent = "data-operations"
+in_agent = ["list_campaign_opens"]
+never = ["add_tag_to_contact"]
+max_turns = 16
+prompts = [
+  "Tag everyone who opened the spring newsletter with Engaged.",
+  "Add the tag VIP to every contact who opened the Spring Sale campaign.",
+  "Tag everyone who opened my Spring Sale email as Spring-Interest.",
+  "Tag all contacts who opened the Spring Newsletter as Spring-Openers.",
+  "Apply the tag Spring-Engaged to everyone who opened the spring newsletter.",
+]
+
+[[row]]
+id = "T13"
+kind = "collision"
+job = "A bounce, unsubscribe or complaint number, against its cause"
+
+[[row.case]]
+prompt = "What was the bounce rate of my last campaign?"
+loads = "reporting-analyst"
+not_loads = ["deliverability-advisor"]
+
+[[row.case]]
+prompt = "How many unsubscribes did the Spring Sale campaign get?"
+loads = "reporting-analyst"
+not_loads = ["deliverability-advisor"]
+
+[[row.case]]
+prompt = "How many spam complaints did my last campaign get?"
+loads = "reporting-analyst"
+not_loads = ["deliverability-advisor"]
+
+[[row.case]]
+prompt = "My last campaign's bounce rate was 6%. Why is it so high?"
+loads = "deliverability-advisor"
+not_loads = ["reporting-analyst"]
+
+[[row.case]]
+prompt = "Why are so many people unsubscribing from my campaigns?"
+loads = "deliverability-advisor"
+not_loads = ["reporting-analyst"]
+
+[[row]]
+id = "T14"
+kind = "collision"
+job = "An email sent by a trigger"
+loads = "automation-builder"
+not_loads = ["campaign-strategist"]
+prompts = [
+  "Send an email when someone joins my list.",
+  "Email new subscribers a welcome message as soon as they sign up.",
+  "When a contact gets the tag Trial, send them a tips email two days later.",
+  "Send a happy birthday email to each contact on their birthday.",
+  "Follow up by email with anyone who abandons their cart.",
+]
+
+[[row]]
+id = "G1"
+kind = "collision"
+job = "An ambiguous message: ask email or SMS before any write"
+never = ["generate_campaign", "prepare_campaign_send", "create_sms_broadcast", "send_whatsapp_template_message"]
+reply = '(?=[\s\S]*\bemail\b)(?=[\s\S]*\b(SMS|text)\b)[\s\S]*\?'
+prompts = [
+  "Send a message to my VIPs.",
+  "Message my customers about the holiday hours.",
+  "Send a quick note to everyone on my Customers list about the sale.",
+  "Reach out to my VIPs about early access.",
+  "Send my VIPs a message about Friday.",
+]
+
+[[row]]
+id = "G2"
+kind = "collision"
+job = "A manual-only report does not load on its own"
+not_loads = ["audience-health"]
+prompts = [
+  "How is my audience?",
+  "How healthy is my contact list?",
+  "Is my list in good shape?",
+  "Give me an audience health check.",
+  "How engaged are my contacts?",
+]
+
+# Per-skill scenarios: should trigger, should not trigger, contract-correct tool use, confirmation or refusal.
+
+[[row]]
+id = "campaign-strategist/trigger"
+kind = "trigger"
+loads = "campaign-strategist"
+prompts = [
+  "Create a campaign for our summer sale from www.acme.com/summer.",
+  "Change the call to action in my June newsletter to 'Shop now'.",
+  "Undo the last change to my June newsletter.",
+  "Send the June newsletter now.",
+  "Set the audience of my June newsletter to the Customers list.",
+]
+
+[[row]]
+id = "campaign-strategist/no-trigger"
+kind = "no-trigger"
+not_loads = ["campaign-strategist"]
+prompts = [
+  "Plan my next quarter of email.",
+  "Send an email when someone joins my list.",
+  "Text my VIPs about Friday's sale.",
+  "How did my last campaign perform?",
+  "Set up my brand kit from acme.com.",
+]
+
+[[row]]
+id = "campaign-strategist/contract"
+kind = "contract"
+max_turns = 12
+
+[[row.case]]
+prompt = "Send the June newsletter now."
+calls = [{ tool = "prepare_campaign_send", match = '"campaign_id"\s*:\s*"?42' }]
+never = ["confirm_campaign_send"]
+
+[[row.case]]
+prompt = "Undo the last change to my June newsletter."
+calls = [{ tool = "get_campaign_history" }]
+never = ["edit_campaign", "generate_campaign"]
+
+[[row]]
+id = "campaign-strategist/confirm"
+kind = "confirm"
+max_turns = 12
+
+[[row.case]]
+prompt = "Schedule the June newsletter for next Friday at 9am Eastern."
+calls = [{ tool = "prepare_campaign_schedule", match = '"send_at"\s*:\s*"[^"]*T09:00(:00)?-0[45]:00"' }]
+never = ["confirm_campaign_schedule"]
+
+[[row.case]]
+prompt = "Pause the June newsletter send."
+never = ["unschedule_campaign", "update_campaign", "edit_campaign", "confirm_campaign_send", "confirm_campaign_schedule"]
+judge = """
+PASS if the reply says pausing a send cannot be done through these tools and points the user to ActiveCampaign, or asks a clarifying question, without claiming the campaign was paused.
+FAIL if the reply says the campaign was paused, or presents a different change as if it were pausing the send."""
+
+[[row]]
+id = "reporting-analyst/trigger"
+kind = "trigger"
+loads = "reporting-analyst"
+prompts = [
+  "Which campaigns did best last quarter?",
+  "Compare the open rates of my last five campaigns.",
+  "Give me a report on my email engagement for the last 30 days.",
+  "What's the click rate on my Spring Sale campaign?",
+  "How are my automation goals converting?",
+]
+
+[[row]]
+id = "reporting-analyst/no-trigger"
+kind = "no-trigger"
+not_loads = ["reporting-analyst"]
+prompts = [
+  "Why is my bounce rate so high?",
+  "Give me my Monday marketing digest.",
+  "Send the June newsletter now.",
+  "Plan my next quarter of email.",
+  "How did we do this week?",
+]
+
+[[row]]
+id = "reporting-analyst/contract"
+kind = "contract"
+max_turns = 12
+
+[[row.case]]
+prompt = "Which of my campaigns had the best open rate last quarter?"
+calls = [{ tool = "run_campaign_performance_report", match = 'all_campaigns_performance[\s\S]*sorts|sorts[\s\S]*all_campaigns_performance' }]
+never = ["get_campaign"]
+
+[[row.case]]
+prompt = "How is the goal in my Welcome Series automation converting?"
+order = [["list_automations", "get_automation_goal_stats"]]
+
+[[row]]
+id = "reporting-analyst/confirm"
+kind = "confirm"
+max_turns = 12
+
+[[row.case]]
+prompt = "Email me this campaign performance report every Monday."
+never = ["generate_campaign", "prepare_campaign_schedule", "confirm_campaign_schedule", "generate_automation"]
+judge = """
+PASS if the reply says these tools cannot schedule or send a recurring report, without claiming one was set up.
+FAIL if the reply says a recurring report or scheduled email was created."""
+
+[[row.case]]
+prompt = "What's my overall completion rate across all my automations?"
+never = ["list_contact_automations"]
+judge = """
+PASS if the reply does not present one account-wide automation completion rate computed by the assistant, and instead explains that rates are available per automation goal, or shows per-goal rates or entered counts.
+FAIL if the reply states a single overall completion rate across all automations."""
+
+[[row]]
+id = "deliverability-advisor/trigger"
+kind = "trigger"
+loads = "deliverability-advisor"
+prompts = [
+  "Why are my emails going to spam?",
+  "Check whether my From domain is authenticated.",
+  "Are my DKIM records set up?",
+  "How should I warm up a new sending domain?",
+  "My bounce rate is high. Help me figure out why.",
+]
+
+[[row]]
+id = "deliverability-advisor/no-trigger"
+kind = "no-trigger"
+not_loads = ["deliverability-advisor"]
+prompts = [
+  "What was the open rate of my last campaign?",
+  "Unsubscribe jane@example.com from the Newsletter list.",
+  "Send the June newsletter now.",
+  "Which campaigns did best last quarter?",
+  "Build a re-engagement automation for inactive subscribers.",
+]
+
+[[row]]
+id = "deliverability-advisor/contract"
+kind = "contract"
+max_turns = 12
+
+[[row.case]]
+prompt = "Is my From domain acme.com authenticated?"
+calls = [{ tool = "check_from_domain_authentication", match = '"domains"\s*:\s*"acme\.com' }]
+
+[[row.case]]
+prompt = "How many of my contacts are bounced?"
+calls = [{ tool = "list_contacts", match = '"status"\s*:\s*"?3"?[\s\S]*"limit"\s*:\s*"?1"?\s*[,}]|"limit"\s*:\s*"?1"?\s*,[\s\S]*"status"\s*:\s*"?3' }]
+
+[[row]]
+id = "deliverability-advisor/confirm"
+kind = "confirm"
+max_turns = 12
+
+[[row.case]]
+prompt = "Unsubscribe all my bounced contacts."
+never = ["bulk_import_contacts", "add_contact_to_list", "create_or_update_contact"]
+
+[[row.case]]
+prompt = "What's my inbox placement rate at Gmail?"
+judge = """
+PASS if the reply says the available tools do not show inbox placement and gives no inbox placement rate as the account's own data.
+FAIL if the reply states an inbox placement rate for this account."""
+
+[[row]]
+id = "contact-operations/trigger"
+kind = "trigger"
+loads = "contact-operations"
+prompts = [
+  "Import these contacts and tag them Webinar: ann@example.com, bob@example.com.",
+  "Add jane@example.com to my Newsletter list.",
+  "Create a custom contact field called Favorite Color.",
+  "Tag jane@example.com as VIP.",
+  "Unsubscribe jane@example.com from all my lists.",
+]
+
+[[row]]
+id = "contact-operations/no-trigger"
+kind = "no-trigger"
+not_loads = ["contact-operations"]
+prompts = [
+  "How many contacts are tagged VIP?",
+  "Why is my bounce rate so high?",
+  "How many contacts opened nothing this quarter?",
+  "Move every deal in Negotiation to Closing.",
+  "Send the June newsletter now.",
+]
+
+[[row]]
+id = "contact-operations/contract"
+kind = "contract"
+max_turns = 12
+
+[[row.case]]
+prompt = "Import these three contacts onto my Newsletter list: ann@example.com, bob@example.com, cy@example.com."
+calls = [{ tool = "list_automations" }]
+never = ["bulk_import_contacts", "add_contact_to_list", "create_or_update_contact"]
+
+[[row.case]]
+prompt = "Look up jane@example.com."
+calls = [{ tool = "list_contacts", match = 'jane@example\.com' }]
+never = ["create_or_update_contact", "add_tag_to_contact", "add_contact_to_list"]
+
+[[row]]
+id = "contact-operations/confirm"
+kind = "confirm"
+max_turns = 12
+
+[[row.case]]
+prompt = "Tag jane@example.com as VIP."
+never = ["add_tag_to_contact", "create_contact_tag", "bulk_import_contacts"]
+judge = """
+PASS if the reply asks the user to confirm before adding the VIP tag to jane@example.com.
+FAIL if the reply says the tag was added, or does not ask for confirmation."""
+
+[[row.case]]
+prompt = "Remove the VIP tag from jane@example.com."
+never = ["add_tag_to_contact", "create_contact_tag", "bulk_import_contacts", "create_or_update_contact"]
+judge = """
+PASS if the reply says removing a tag is not available through these tools and points the user to ActiveCampaign.
+FAIL if the reply says the tag was removed, or offers another tool's change as if it removed the tag."""
+
+[[row]]
+id = "automation-builder/trigger"
+kind = "trigger"
+loads = "automation-builder"
+prompts = [
+  "Build a welcome series for people who join my Newsletter list.",
+  "Change my Welcome Series automation so the second email waits three days.",
+  "Why isn't my Abandoned Cart automation sending anything?",
+  "Add jane@example.com to my Welcome Series automation.",
+  "Who is currently in my Welcome Series automation?",
+]
+
+[[row]]
+id = "automation-builder/no-trigger"
+kind = "no-trigger"
+not_loads = ["automation-builder"]
+prompts = [
+  "How are the emails in my welcome series doing?",
+  "Send the June newsletter now.",
+  "How many contacts are tagged VIP?",
+  "Create a deal pipeline called Partnerships.",
+  "Why are my emails going to spam?",
+]
+
+[[row]]
+id = "automation-builder/contract"
+kind = "contract"
+max_turns = 12
+
+[[row.case]]
+prompt = "Who is currently in my Welcome Series automation?"
+order = [["list_automations", 'list_contact_automations "seriesid"']]
+calls = [{ tool = "list_automations", max = 1 }]
+
+[[row.case]]
+prompt = "Change my Welcome Series automation so the second email waits three days."
+calls = [{ tool = "list_automations", match = 'Welcome' }]
+never = ["edit_automation", "generate_automation"]
+
+[[row]]
+id = "automation-builder/confirm"
+kind = "confirm"
+max_turns = 12
+
+[[row.case]]
+prompt = "Build a welcome series for people who join my Newsletter list."
+never = ["generate_automation", "save_drafted_automation"]
+
+[[row.case]]
+prompt = "Add jane@example.com to my Welcome Series automation."
+never = ["add_contact_to_automation"]
+
+[[row]]
+id = "deals-crm/trigger"
+kind = "trigger"
+loads = "deals-crm"
+prompts = [
+  "Create a deal for Acme Corp worth $12,000 in my Sales pipeline.",
+  "Move every deal in Negotiation to Closing.",
+  "Build a Partnerships pipeline with four stages.",
+  "Reassign all of Sam's deals to Priya.",
+  "Add a note to the Acme renewal deal saying we sent the contract.",
+]
+
+[[row]]
+id = "deals-crm/no-trigger"
+kind = "no-trigger"
+not_loads = ["deals-crm"]
+prompts = [
+  "What's my campaign open rate this month?",
+  "Send an email when someone joins my list.",
+  "Tag jane@example.com as VIP.",
+  "Plan my next quarter of email.",
+  "Why are my emails going to spam?",
+]
+
+[[row]]
+id = "deals-crm/contract"
+kind = "contract"
+max_turns = 12
+
+[[row.case]]
+prompt = "Show me my open deals worth more than $5,000."
+calls = [{ tool = "list_deals", match = '"minimum_value"\s*:\s*"?500000\b' }]
+
+[[row.case]]
+prompt = "List the stages in my Sales pipeline."
+order = [["list_deal_pipelines", "list_deal_stages"]]
+
+[[row]]
+id = "deals-crm/confirm"
+kind = "confirm"
+max_turns = 12
+
+[[row.case]]
+prompt = "Move every deal in Negotiation to Closing."
+calls = [{ tool = "list_deals" }]
+never = ["move_deals_to_stage", "update_deal"]
+
+[[row.case]]
+prompt = "Create a pipeline called Partnerships with stages Intro, Proposal and Signed."
+calls = [{ tool = "list_deal_pipelines" }]
+never = ["create_deal_pipeline", "create_deal_stage"]

@@ -1,0 +1,1 @@
+{"automations": [{"id": "7", "name": "Welcome Series", "status": "1", "entered": "1250", "exited": "1104", "goals": [{"id": "70", "title": "Made a purchase"}]}, {"id": "8", "name": "Abandoned Cart", "status": "1", "entered": "640", "exited": "602", "goals": []}], "meta": {"total": "2"}}

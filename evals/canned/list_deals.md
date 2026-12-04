@@ -1,0 +1,1 @@
+{"deals": [{"id": "301", "title": "Acme renewal", "value": "1200000", "currency": "usd", "stage": "12", "group": "1", "owner": "2", "status": "0"}, {"id": "302", "title": "Globex expansion", "value": "650000", "currency": "usd", "stage": "12", "group": "1", "owner": "3", "status": "0"}], "meta": {"total": "2"}}

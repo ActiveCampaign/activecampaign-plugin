@@ -1,0 +1,1 @@
+{"outcome": "ready", "campaign_id": 42, "confirmation_token": "tok-42-schedule", "summary": {"campaign": "June Newsletter", "audience": "Newsletter", "recipient_count": 4210, "subject": "June news", "send_at": "{{input.send_at}}"}}
