@@ -16,7 +16,8 @@ set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 out="$root/dist/openai"
-mcp_url=$(sed -nE 's/.*"url": *"([^"]+)".*/\1/p' "$root/mcp.json" | head -1)
+mcp_url=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["mcpServers"]["activecampaign"]["url"])' "$root/mcp.json") \
+  || { echo "no activecampaign url in mcp.json" >&2; exit 1; }
 [[ -n "$mcp_url" ]] || { echo "no url in mcp.json" >&2; exit 1; }
 
 rm -rf "$out"; mkdir -p "$out/.codex-plugin" "$out/skills"
