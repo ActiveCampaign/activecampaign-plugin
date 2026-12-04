@@ -30,8 +30,9 @@ MINIMUM = {"collision": 5, "trigger": 5, "no-trigger": 5, "contract": 2, "confir
 CASE_KEYS = {"prompt", "loads", "not_loads", "agent", "not_agents", "in_agent", "calls", "never", "omits", "order", "reply", "judge", "mocks", "max_turns"}
 # A skill that must have a case asserting a call never sets a property: skill -> (tool, object holding it, property).
 REQUIRED_OMITS = {"segments": ("start_segment_match_all_from_definition", "attributes", "name")}
-# A skill whose confirm row must assert a write tool is never called before a yes: skill -> tool.
-REQUIRED_CONFIRM_NEVER = {"automation-builder": "end_contact_automation", "deliverability-advisor": "bulk_import_contacts"}
+# A skill whose confirm row must assert a tool it does not name is never called before a yes: skill -> tool.
+# The write inventory covers every write tool a skill or agent names, so only a handoff tool it must refuse is listed here.
+REQUIRED_CONFIRM_NEVER = {"deliverability-advisor": "bulk_import_contacts"}
 # Contract cases a skill must keep: skill -> tools its own contract rows must assert a call to.
 REQUIRED_CALLS = {"deliverability-advisor": ("check_from_domain_authentication", "check_dkim_records", "list_campaign_bounces", "list_contact_bounce_logs", "run_campaign_performance_report"), "contact-operations": ("list_contacts", "get_contact_tags", "list_import_history", "list_import_failed_rows", "list_list_exclusions"), "reporting-analyst": ("get_conversion_metrics", "list_business_goals_with_conversions", "get_ecom_revenue_summary", "list_ecom_top_products", "list_contact_conversions")}
 # How many levels of braces and brackets the omits pattern skips inside the object it reads.
@@ -232,16 +233,64 @@ def manual_only(skill_dir):
     return re.search(r"^disable-model-invocation:\s*true\s*$", head, re.M) is not None
 
 
+def read_only_tools():
+    """Every tool the snapshot annotates readOnlyHint: true: its contract snapshots, and the server's own annotations for the tools that have none."""
+    defs = json.loads((ROOT / "tools" / "tool-definitions.json").read_text())
+    return {t["name"] for t in defs["tools"] if t.get("annotations", {}).get("readOnlyHint")} | {n for n, a in defs.get("no_contract_annotations", {}).items() if a.get("readOnlyHint")}
+
+
 def write_tools():
     """Every tool the server defines that its snapshot does not annotate readOnlyHint: true (MCP's default is false)."""
-    defs = json.loads((ROOT / "tools" / "tool-definitions.json").read_text())
-    read_only = {t["name"] for t in defs["tools"] if t.get("annotations", {}).get("readOnlyHint")}
-    return (set(lines(ROOT / "tools" / "exposed-tools.txt")) | set(lines(ROOT / "tools" / "server-tools.txt"))) - read_only
+    return (set(lines(ROOT / "tools" / "exposed-tools.txt")) | set(lines(ROOT / "tools" / "server-tools.txt"))) - read_only_tools()
 
 
-def names_writes(skill_dir, writes):
-    text = "".join(p.read_text() for p in sorted(skill_dir.rglob("*")) if p.is_file())
+def names_writes(path, writes):
+    """The write tools named by a skill folder or an agent file."""
+    files = [path] if path.is_file() else [p for p in sorted(path.rglob("*")) if p.is_file()]
+    text = "".join(p.read_text() for p in files)
     return set(TOKEN.findall(re.sub(r"mcp__(?:plugin_activecampaign_)?activecampaign__", "", text))) & writes
+
+
+def write_inventory(writes=None, root=ROOT):
+    """Each skill and agent with the write tools it names: the data the coverage rule and the eval rows are checked against."""
+    writes = write_tools() if writes is None else writes
+    skills = {p.name: sorted(names_writes(p, writes)) for p in sorted((root / "skills").iterdir()) if (p / "SKILL.md").is_file()}
+    agents = {p.stem: sorted(names_writes(p, writes)) for p in sorted((root / "agents").glob("*.md"))}
+    return {"generated_by": "scripts/evals.py inventory", "skills": skills, "agents": agents}
+
+
+def inventory_text(inventory):
+    return json.dumps(inventory, indent=2) + "\n"
+
+
+def check_inventory_fresh(inventory, path=EVALS / "write-inventory.json"):
+    if not path.is_file() or path.read_text() != inventory_text(inventory):
+        raise SuiteError(f"{path.relative_to(ROOT) if path.is_relative_to(ROOT) else path.name} is stale: run scripts/evals.py inventory and commit the result")
+
+
+def owned(row, case, owner):
+    return row["id"].split("/")[0] == owner or owner in (case.get("loads"), case.get("agent"))
+
+
+def check_writes_covered(rows, inventory):
+    """Every write tool a skill or agent names has a case of its own that asserts it is never called, or a confirm case that calls it after a yes."""
+    for kind in ("skills", "agents"):
+        for owner, tools in inventory[kind].items():
+            for tool in tools:
+                covered = any(
+                    owned(r, case, owner) and r["kind"] not in ("trigger", "no-trigger") and (tool in case.get("never", []) or r["kind"] == "confirm" and tool in {c["tool"] for c in case.get("calls", [])})
+                    for r in rows for case in r["cases"]
+                )
+                if not covered:
+                    raise SuiteError(f"{kind[:-1]} {owner} names the write tool {tool} and no case of its own asserts it is never called (a confirm, unattended, contract or collision case with `never`) or calls it after a yes (a confirm case): add one to evals/suite.toml")
+
+
+def check_agents_covered(rows, inventory):
+    """An agent that names a write tool needs a confirm row and an unattended row, as a skill does."""
+    kinds = {(r["id"].split("/")[0], r["kind"]) for r in rows if "/" in r["id"]}
+    for agent, tools in inventory["agents"].items():
+        if missing := [k for k in ("confirm", "unattended") if tools and (agent, k) not in kinds]:
+            raise SuiteError(f"agents/{agent}.md names write tools and has no {', '.join(missing)} row in evals/suite.toml")
 
 
 def check_skills_covered(rows, skills=ROOT / "skills", writes=None):
@@ -381,6 +430,49 @@ def check_waiver_fixtures():
             raise SuiteError(f"confirm waiver fixture {skill} with rows {sorted(kinds)}: expected {fails or 'a pass'}, got {got or 'a pass'}")
 
 
+def check_coverage_fixtures():
+    """Prove the write coverage rule: a covered inventory passes; a dropped case, an unlisted new write tool, a missing agent row and a stale inventory file each fail."""
+    inventory = {"skills": {"s": ["create_deal", "update_deal"]}, "agents": {"a": ["add_tag_to_contact"]}}
+    row = lambda rid, kind, **case: {"id": rid, "kind": kind, "cases": [case]}
+    covered = [row("s/confirm", "confirm", never=["create_deal"], calls=[{"tool": "update_deal"}]), row("a/confirm", "confirm", never=["add_tag_to_contact"]), row("a/unattended", "unattended")]
+    trials = [
+        ("a covered inventory", inventory, covered, None),
+        ("a confirm case dropped", inventory, covered[1:], "skill s names the write tool create_deal"),
+        ("a call in a no-trigger row", inventory, [row("s/no-trigger", "no-trigger", never=["create_deal", "update_deal"])] + covered[1:], "skill s names the write tool create_deal"),
+        ("a call in a contract row, not a confirm row", inventory, [row("s/contract", "contract", never=["create_deal"], calls=[{"tool": "update_deal"}])] + covered[1:], "skill s names the write tool update_deal"),
+        ("a write tool added to the skill", {"skills": {"s": ["create_deal", "update_deal", "create_task"]}, "agents": inventory["agents"]}, covered, "skill s names the write tool create_task"),
+        ("an agent never case in a loading collision row", inventory, covered[:1] + [row("T1", "collision", agent="a", never=["add_tag_to_contact"])], None),
+    ]
+    for label, inv, rows, fails in trials:
+        try:
+            check_writes_covered(rows, inv)
+            got = None
+        except SuiteError as e:
+            got = str(e)
+        if (got is None) != (fails is None) or (fails and fails not in got):
+            raise SuiteError(f"write coverage fixture ({label}): expected {fails or 'a pass'}, got {got or 'a pass'}")
+    for label, rows, fails in (("an agent without an unattended row", covered[:2], "has no unattended row"), ("an agent without a confirm row", covered[2:], "has no confirm row"), ("a covered agent", covered, None)):
+        try:
+            check_agents_covered(rows, inventory)
+            got = None
+        except SuiteError as e:
+            got = str(e)
+        if (got is None) != (fails is None) or (fails and fails not in got):
+            raise SuiteError(f"agent row fixture ({label}): expected {fails or 'a pass'}, got {got or 'a pass'}")
+    with tempfile.TemporaryDirectory() as tmp:
+        path = pathlib.Path(tmp) / "write-inventory.json"
+        for label, text, fails in (("absent", None, True), ("fresh", inventory_text(inventory), False), ("stale", inventory_text(dict(inventory, agents={"a": []})), True)):
+            if text is not None:
+                path.write_text(text)
+            try:
+                check_inventory_fresh(inventory, path)
+                got = False
+            except SuiteError:
+                got = True
+            if got != fails:
+                raise SuiteError(f"inventory freshness fixture: a {label} file was {'judged stale' if got else 'accepted'}")
+
+
 def select(rows, globs):
     if not globs:
         return rows
@@ -456,6 +548,8 @@ def main():
     sub.add_parser("check", help="build the suite without running it, and check the expected-failure list")
     w = sub.add_parser("writes", help="print the write tools a skill folder names, one per line (a skill that prints none is read-only)")
     w.add_argument("skill_dir", type=pathlib.Path)
+    i = sub.add_parser("inventory", help="write evals/write-inventory.json, each skill and agent with the write tools it names")
+    i.add_argument("--check", action="store_true", help="fail when the committed file differs from what the skills and agents name now")
     b = sub.add_parser("build", help="write the composed plugin and its suite to --out")
     b.add_argument("--out", type=pathlib.Path, required=True)
     r = sub.add_parser("run", help="build, run with claude plugin eval, then gate")
@@ -474,15 +568,33 @@ def main():
     if args.cmd == "writes":
         print(*sorted(names_writes(args.skill_dir, write_tools())), sep="\n")
         return 0
+    if args.cmd == "inventory":
+        inventory = write_inventory()
+        if not args.check:
+            (EVALS / "write-inventory.json").write_text(inventory_text(inventory))
+            print(f"wrote evals/write-inventory.json ({sum(map(len, inventory['skills'].values()))} skill and {sum(map(len, inventory['agents'].values()))} agent write-tool names)")
+            return 0
+        try:
+            check_inventory_fresh(inventory)
+        except SuiteError as e:
+            print(f"::error::{e}", file=sys.stderr)
+            return 1
+        print("ok: evals/write-inventory.json matches the skills and agents")
+        return 0
     try:
         defaults, rows = load_suite()
         expected = load_expected(rows)
+        inventory = write_inventory()
+        check_inventory_fresh(inventory)
         check_skills_covered(rows)
+        check_agents_covered(rows, inventory)
+        check_writes_covered(rows, inventory)
         check_omits_covered(rows)
         check_confirm_never_covered(rows)
         check_calls_covered(rows)
         if args.cmd == "check":
             check_waiver_fixtures()
+            check_coverage_fixtures()
             check_omit_fixtures()
             check_confirm_never_fixtures()
             check_call_fixtures()

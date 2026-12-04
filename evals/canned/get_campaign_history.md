@@ -1,1 +1,1 @@
-{"campaign_id": 42, "versions": [{"version": 2, "change": "Changed the call to action to Shop the sale", "at": "2026-12-01T15:02:00-05:00"}, {"version": 1, "change": "Generated from a prompt", "at": "2026-11-30T11:40:00-05:00"}]}
+{"outcome": "success", "message": "Campaign 42, June Newsletter, has 2 versions. Version 2 (2026-12-01 15:02 -05:00): Changed the call to action to Shop the sale. Version 1 (2026-11-30 11:40 -05:00): Generated from a prompt."}

@@ -44,8 +44,12 @@ jobs:
         run: npx --yes @anthropic-ai/claude-code@2.1.336 plugin validate .
       - name: ChatGPT package is reproducible and complete
         run: scripts/check-openai-package.sh
-      - name: Eval suite builds and its expected-failure list is well formed
+      - name: Write inventory matches the tools the skills and agents name
+        run: scripts/evals.py inventory --check
+      - name: Eval suite builds, every write tool has a case, and its expected-failure list is well formed
         run: scripts/evals.py check
+      - name: Eval fixtures match their tools' output schemas
+        run: scripts/check-fixture-schemas.sh
 
   publish:
     if: github.event_name != 'pull_request'
