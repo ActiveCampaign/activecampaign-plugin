@@ -1,0 +1,1 @@
+{"notes": [{"id": "81", "note": "Sent the contract to Acme on Tuesday.", "relid": "301", "reltype": "Deal", "owner": {"id": "301", "type": "deal"}, "userid": "2", "user": "2", "is_draft": "0", "cdate": "2026-12-01T09:30:00-05:00", "mdate": "2026-12-01T09:30:00-05:00"}]}

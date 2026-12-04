@@ -104,9 +104,60 @@ PY
 
   meta="$src/openai/$name.yaml"
   [[ -f "$meta" ]] || { echo "$name: missing openai/$name.yaml" >&2; status=1; continue; }
-  { cat "$meta"
-    if [[ -n "$manual" ]]; then printf '\npolicy:\n  allow_implicit_invocation: false\n'; fi
-    cat <<YAML
+  # A manual-only skill gets allow_implicit_invocation: false inside the one policy
+  # mapping, merged into the source's own when it has one.
+  python3 -I - "$name" "$meta" "$dest/agents/openai.yaml" "$manual" <<'PY' || { status=1; continue; }
+import re, sys
+try:
+    import yaml
+except ImportError:
+    sys.exit("export needs PyYAML to read openai/<skill>.yaml (pip install pyyaml)")
+name, meta, dst, manual = sys.argv[1:5]
+text = open(meta, encoding="utf-8").read()
+if text and not text.endswith("\n"):
+    text += "\n"
+
+def refuse(why):
+    sys.exit("%s: openai/%s.yaml %s" % (name, name, why))
+
+try:
+    data = yaml.safe_load(text)
+except yaml.YAMLError as e:
+    refuse("is not valid YAML: %s" % str(e).replace("\n", " "))
+lines = text.split("\n")
+at = [i for i, l in enumerate(lines) if re.match(r"policy[ \t]*:", l)]
+if len(at) > 1:
+    refuse("has %d top-level policy keys; keep one" % len(at))
+if manual:
+    if not at:
+        text += "\npolicy:\n  allow_implicit_invocation: false\n"
+    else:
+        policy = data.get("policy") if isinstance(data, dict) else None
+        if policy is not None and not isinstance(policy, dict):
+            refuse("has a policy that is not a mapping")
+        if policy and policy.get("allow_implicit_invocation", False) is not False:
+            refuse("sets policy.allow_implicit_invocation to %r, but the skill is manual-only (disable-model-invocation: true)" % policy["allow_implicit_invocation"])
+        if "allow_implicit_invocation" not in (policy or {}):
+            if not re.fullmatch(r"policy[ \t]*:[ \t]*(#.*)?", lines[at[0]]):
+                refuse("writes policy inline; write it as an indented block so the export can add allow_implicit_invocation")
+            last, indent = at[0], "  "
+            for j in range(at[0] + 1, len(lines)):
+                if lines[j].strip() == "":
+                    continue
+                if not lines[j][0].isspace():
+                    break
+                last = j
+                if indent == "  " and lines[j].strip()[0] != "#":
+                    indent = re.match(r"\s*", lines[j]).group(0)
+            lines.insert(last + 1, indent + "allow_implicit_invocation: false")
+            text = "\n".join(lines)
+    merged = yaml.safe_load(text)
+    if not isinstance(merged, dict) or (merged.get("policy") or {}).get("allow_implicit_invocation") is not False:
+        refuse("did not come out with policy.allow_implicit_invocation: false")
+with open(dst, "w", encoding="utf-8") as f:
+    f.write(text)
+PY
+  { cat <<YAML
 
 dependencies:
   tools:
@@ -116,7 +167,7 @@ dependencies:
       transport: "streamable_http"
       url: "$mcp_url"
 YAML
-  } > "$dest/agents/openai.yaml"
+  } >> "$dest/agents/openai.yaml"
 done
 (( status == 0 )) || { echo "export failed validation" >&2; exit 1; }
 

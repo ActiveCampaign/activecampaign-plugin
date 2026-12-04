@@ -1,0 +1,1 @@
+{"dealTasks": [{"id": "61", "title": "Follow up with Acme", "note": "Check that the contract arrived", "duedate": "2026-12-02T12:00:00-05:00", "edate": "2026-12-02T12:15:00-05:00", "status": "0", "assignee": "3", "dealTasktype": "2", "relid": "301", "reltype": "Deal", "owner": {"id": "301", "type": "deal"}}], "meta": {"total": "1"}}

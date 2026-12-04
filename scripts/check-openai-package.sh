@@ -104,7 +104,20 @@ for skill in sorted(os.listdir(os.path.join(src, "skills"))):
     kept = [k for k in frontmatter(os.path.join(packed, "SKILL.md")) if k in claude_only]
     if kept:
         bad.append("%s: packaged SKILL.md still has %s" % (skill, ", ".join(kept)))
-    policy = (yaml.safe_load(open(os.path.join(packed, "agents", "openai.yaml"), encoding="utf-8")) or {}).get("policy") or {}
+    packed_yaml = os.path.join(packed, "agents", "openai.yaml")
+    policy_keys = len(re.findall(r"^policy[ \t]*:", open(packed_yaml, encoding="utf-8").read(), re.M))
+    if policy_keys > 1:
+        bad.append("%s: agents/openai.yaml has %d policy keys; YAML readers silently drop all but the last" % (skill, policy_keys))
+    packed_meta = yaml.safe_load(open(packed_yaml, encoding="utf-8")) or {}
+    policy = packed_meta.get("policy") or {}
+    source_meta = yaml.safe_load(open(os.path.join(src, "openai", skill + ".yaml"), encoding="utf-8")) or {}
+    for key, value in source_meta.items():
+        if key == "policy" and is_manual and isinstance(value, dict):
+            lost = [k for k, v in value.items() if k not in policy or policy[k] != v]
+            if lost:
+                bad.append("%s: packaged policy dropped or changed %s from openai/%s.yaml" % (skill, ", ".join(lost), skill))
+        elif packed_meta.get(key) != value:
+            bad.append("%s: packaged agents/openai.yaml changed %s from openai/%s.yaml" % (skill, key, skill))
     if is_manual and policy.get("allow_implicit_invocation") is not False:
         bad.append("%s: manual-only skill lacks policy.allow_implicit_invocation: false" % skill)
     if not is_manual and "allow_implicit_invocation" in policy:
@@ -124,6 +137,14 @@ invocation_check "$root" "$work/pkg" skills || status=1
   || { echo "FAIL: export-openai.sh failed on tests/openai-export" >&2; exit 1; }
 unzip -q "$work/fixture-dist/activecampaign-chatgpt.zip" -d "$work/fixture-pkg"
 invocation_check "$root/tests/openai-export" "$work/fixture-pkg" fixture || status=1
+
+if "$root/scripts/export-openai.sh" "$root/tests/openai-export-conflict" "$work/conflict-dist" >/dev/null 2>"$work/conflict.err"; then
+  fail "export-openai.sh packaged a manual-only skill whose openai yaml sets allow_implicit_invocation: true"
+elif grep -q "manual-conflict.*allow_implicit_invocation" "$work/conflict.err"; then
+  echo "ok: export refuses a manual-only skill whose openai yaml contradicts the policy"
+else
+  fail "export-openai.sh failed on the conflicting fixture without naming the skill and key: $(tr '\n' ' ' < "$work/conflict.err")"
+fi
 
 python3 -I - "$work/pkg/.codex-plugin/plugin.json" <<'PY' || status=1
 import json, sys

@@ -33,10 +33,11 @@ Skills activate on their own when Claude detects relevant context, so you don't 
 | **Campaign Strategist** | Campaign planning, email content, targeting, sending | Plans the campaign from your account data, then generates it from a prompt or web page, imports an email you already have, edits or copies past sends, undoes changes, and sends or schedules after you confirm the summary |
 | **Automation Builder** | Workflow design, triggers, drip sequences | Designs automations, drafts them for review or builds and saves them, edits existing ones, and enrolls contacts |
 | **Contact Operations** | Segmentation, bulk updates, list/field management | Advises on organization strategy and executes contact/tag/list/field changes with a preview-and-confirm step |
-| **Deals & CRM** | Pipelines, stages, deals, owners, custom objects | Builds and operates your CRM: creates pipelines, stages, and deals, moves deals, reassigns owners, models custom objects, all with preview-and-confirm |
+| **Deals & CRM** | Pipelines, deals, tasks, companies, custom objects | Builds and operates your CRM: creates pipelines, stages, and deals, moves deals, reassigns owners, adds contacts and notes to deals, creates tasks and companies, models custom objects, all with preview-and-confirm. It can't complete or edit an existing task |
 | **Deliverability Advisor** | Spam issues, bounces, authentication | Diagnoses deliverability problems and provides SPF/DKIM/DMARC guidance |
 | **Weekly Digest** | "My Monday digest", "how did we do this week", period recaps | Read-only summary across campaigns, automations, contacts, and deals; also runs by `/activecampaign:weekly-digest` |
 | **Brand Kit** | Brand kit, brand voice, account-wide instructions | Reads your kits, their tone and competitors, and the account's custom instruction; creates a kit from a website, or saves the one account-wide instruction, after your yes. It doesn't write emails, and it can't edit or delete a kit or change the instruction |
+| **Connect and Capabilities** | "What can you do?", "why can't you do X?", a connection that fails | Says what your connection can read and change and where to do the rest in ActiveCampaign, checks which account you are connected to, and walks through the connector URL and sign-in; read-only, and never asks for an API key or password |
 
 ### Report skills (you trigger)
 
@@ -78,13 +79,13 @@ Clients that support Agent Skills but not the full plugin format can add the ski
 ## What the Plugin Can and Can't Do
 
 ### Can read
-Contacts, tags, custom fields, campaigns and their performance reports, email activities, automations, lists, deals, pipelines, stages, deal activities, custom objects, groups, and (for admins) your sending domain's DKIM and DMARC status.
+Contacts, tags, custom fields, campaigns and their performance reports, email activities, automations, lists, deals, pipelines, stages, deal activities, deal notes, tasks, companies, custom objects, groups, and (for admins) your sending domain's DKIM and DMARC status.
 
 Also brand kits, their voice and tone and competitors, the account branding, and the account's custom instruction.
 
 ### Can change (with a preview and your explicit yes)
 - **Contacts & data:** create/update contacts, create and apply tags, list membership, custom fields and values, bulk import contacts.
-- **CRM / deals:** create and update deals, deal notes, bulk owner reassignment, create/update pipelines and stages, move deals between stages, create custom objects.
+- **CRM / deals:** create and update deals, deal and company notes, deal custom field values, bulk owner reassignment, contacts on a deal, create/update pipelines and stages, move deals between stages, create tasks and task reminders, create companies and link contacts to them, create custom objects.
 - **Automations:** draft an automation for review, build and save one from a description, edit an existing one, and enroll or remove contacts.
 - **Campaigns:** generate a campaign from a prompt or web page (brand is applied automatically), import an email you already have, edit copy or design, copy a past campaign with changes, undo a change, set the audience, and send now or schedule a one-time or A/B campaign. Sending always shows you a summary first and waits for your yes.
 - **Brand:** create a brand kit from your website, or save the one custom instruction every user on the account follows.
@@ -95,6 +96,7 @@ Every change follows a **read, preview, confirm, execute, verify** flow, and not
 - **Send RSS, recurring, or date-based campaigns**, verify a sender domain, or lift contact limits. Those stay in ActiveCampaign.
 - **Compute automation or deal aggregates** (automation-wide completion rate, win rate, average deal value, totals). Reports show the records and counts; use ActiveCampaign's native reporting for those roll-ups. Campaign rates and rankings, and per-goal automation rates, are available.
 - **Edit or delete a brand kit**, change which kit is the default, or edit the custom instruction. Those stay in ActiveCampaign.
+- **Complete, edit, or delete an existing task**, edit or delete a company, or delete a deal, pipeline, stage, or note. Creating tasks and companies works; these changes stay in ActiveCampaign.
 - **See inbox placement.** The Deliverability Advisor checks authentication and campaign metrics, not where mail lands.
 
 Which tools are available can vary by client and account permissions; the skills only use tools the connected server lists.
@@ -251,7 +253,7 @@ The last one builds the ChatGPT package twice. It fails if the two builds differ
 
 The eval suite checks how Claude behaves with the plugin installed: which skill a prompt loads, which tools it calls with which arguments, and whether it asks before a change. `scripts/evals.py` turns `evals/suite.toml` into a [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals) suite and gates the result.
 
-- **Rows.** Each row in `evals/suite.toml` is one job with at least five prompts (two for `contract` and `confirm` rows). `collision` rows (T1 to T14, T3b, G1 and G2) give a prompt that two skills could claim and name the one that should load and the ones that should not. Each skill has a `trigger` row (it loads), a `no-trigger` row (it stays out of a nearby job), a `contract` row (tool calls carry the right arguments, in the right order) and a `confirm` row (no write without a yes). A manual-only skill is read-only and has no `confirm` row; its `trigger` prompts type the slash command and grade the tools its steps call, and its `no-trigger` prompts are the questions it must not load for. `collision` and `trigger` rows pass when 80% of their cases pass; the other kinds need every case.
+- **Rows.** Each row in `evals/suite.toml` is one job with at least five prompts (two for `contract` and `confirm` rows). `collision` rows (T1 to T14, T3b, G1 and G2) give a prompt that two skills could claim and name the one that should load and the ones that should not. Each skill has a `trigger` row (it loads), a `no-trigger` row (it stays out of a nearby job), a `contract` row (tool calls carry the right arguments, in the right order) and a `confirm` row (no write without a yes). A manual-only skill has no `confirm` row only while it is read-only: `scripts/evals.py check` requires one when it names a tool the snapshot in `tools/tool-definitions.json` does not mark `readOnlyHint: true`, unless one of its own rows lists that tool under `never` (a handoff it must not call), and it proves the rule on the skills in `tests/evals-waiver`. A waived skill's `trigger` prompts type the slash command and grade the tools its steps call, and its `no-trigger` prompts are the questions it must not load for. `collision` and `trigger` rows pass when 80% of their cases pass; the other kinds need every case.
 - **Runs.** Each case runs three times and passes when at least two runs pass every grader. The agent under test is `claude-sonnet-5-5`, and `claude-haiku-5-5` judges the few graders written as criteria.
 - **Mock server.** No case reaches ActiveCampaign. The suite replaces the plugin's MCP server with a mock that lists the real definitions from `tools/tool-definitions.json` and answers from `evals/canned/<tool>.md`, or with an empty list for a read tool and `{"status":"accepted"}` for a write without a canned answer. `claude plugin eval` allows 255 tools per mock server, so the mock serves the tools the plugin's text or the suite names, not all 443.
 - **Planned skills.** `evals/planned-skills/` holds a stand-in `SKILL.md` for each skill that is planned but not built, so collision rows can test the boundary before it exists. The build fails once a real skill of the same name lands, so delete its stand-in then.
@@ -279,7 +281,7 @@ GitHub only offers a dispatch for a workflow file that exists on the default bra
 
 ### ChatGPT package
 
-`scripts/export-openai.sh` builds `dist/activecampaign-chatgpt.zip` and its `.sha256` from this repo alone, with the version taken from the root `plugin.json`. The same commit always builds the same bytes. The export drops the Claude-only keys listed in `scripts/claude-only-keys.txt` from each `SKILL.md`, since the export's frontmatter validator allows only `name`, `description`, `license`, `allowed-tools`, and `metadata`. The check also builds the fixture skills in `tests/openai-export`, which set every one of those keys, and applies the same rules to them.
+`scripts/export-openai.sh` builds `dist/activecampaign-chatgpt.zip` and its `.sha256` from this repo alone, with the version taken from the root `plugin.json`. The same commit always builds the same bytes. The export drops the Claude-only keys listed in `scripts/claude-only-keys.txt` from each `SKILL.md`, since the export's frontmatter validator allows only `name`, `description`, `license`, `allowed-tools`, and `metadata`. The check also builds the fixture skills in `tests/openai-export`, which set every one of those keys, and applies the same rules to them. A manual-only skill's `policy.allow_implicit_invocation: false` is merged into the `policy` block its `openai/<skill>.yaml` already has, and the export refuses a skill whose yaml sets it to anything else (`tests/openai-export-conflict`).
 
 Every push to `main` that passes the checks rebuilds the zip and publishes it to the `chatgpt-latest` pre-release: [`activecampaign-chatgpt.zip`](https://github.com/ActiveCampaign/activecampaign-plugin/releases/download/chatgpt-latest/activecampaign-chatgpt.zip) and its `.sha256`. The release notes name the version, commit, and checksum. This is a rolling build of `main`, not a release: only a version you upload in the OpenAI platform reaches ChatGPT users.
 
