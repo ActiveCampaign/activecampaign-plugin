@@ -188,6 +188,7 @@ Reading your data is seamless. Anything that **changes** your account is preview
 - `scripts/export-openai.sh` builds the ChatGPT package from this repo alone and writes `dist/activecampaign-chatgpt.zip` with its `.sha256`. The listing identity (app id, publisher, descriptions, URLs) is `openai/plugin.json`, the version is the root `plugin.json`'s, and the release notes are the optional `openai/release-notes.md`. The same commit always builds the same bytes.
 - `scripts/check-openai-package.sh` builds the package twice and fails if the builds differ, if the zip holds anything but `.codex-plugin/plugin.json` and `skills/`, or if the manifest lacks a required listing field or the live listing's app id.
 - CI runs every check above on every pull request and push to `main`, plus schema validation of `plugin.json` and `mcp.json` and `claude plugin validate .`.
+- Every push to `main` that passes those checks publishes the ChatGPT package to the `chatgpt-latest` pre-release: [`activecampaign-chatgpt.zip`](https://github.com/ActiveCampaign/activecampaign-plugin/releases/download/chatgpt-latest/activecampaign-chatgpt.zip) and its `.sha256`, built from the latest `main`. The release notes name the version, commit and checksum; the version is still set by hand in the root `plugin.json`.
 
 ---
 
