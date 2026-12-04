@@ -1,0 +1,1 @@
+{"results": [{"id": "w1", "prompt": "Contacts added each week", "createdAt": "2026-11-02T10:00:00Z", "design": {"graph_type": "line", "label": "week", "value_labels": ["new_contacts"], "title": "New contacts per week", "graph_data": [{"week": "2026-11-02", "new_contacts": 120}, {"week": "2026-11-09", "new_contacts": 98}]}, "hidden": false, "isCustom": true, "autoRefresh": true}]}

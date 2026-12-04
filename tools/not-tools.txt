@@ -71,3 +71,7 @@ brand_kit_id
 branding_id
 created_timestamp
 not_started
+# Parameters and fields of the report tools named in the reporting-analyst skill.
+filters_automation_ids
+list_id
+unsubscribe_total

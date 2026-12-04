@@ -29,7 +29,7 @@ Skills activate on their own when Claude detects relevant context, so you don't 
 
 | Skill | Helps with | What it does |
 |-------|------------|--------------|
-| **Reporting Analyst** | Performance questions, metrics, reports | Ranks and compares campaigns by opens, clicks, bounces, and unsubscribes over any date range, and reads automation and deal records, grounded in your real data |
+| **Reporting Analyst** | Performance questions, metrics, reports, dashboard widgets | Answers from your report data: a campaign's sends, opens, clicks, bounces, unsubscribes and attributed revenue, who opened, didn't open, unsubscribed or bounced, split-test variations, the emails inside an automation, SMS broadcast and automation SMS results, contact growth and automation goal rates, and rankings over any date range. Creates a dashboard widget after your yes (each one runs a billable design pass). Read-only otherwise; recaps go to Weekly Digest and bounce causes to Deliverability Advisor |
 | **Forms** | Signup forms, embed code, why a form isn't working | Reads your forms: what each does on submit, its thank-you or redirect, opt-in and blocked-domain settings, sign-up counts, and the embed code. Read-only: it can't create or change a form |
 | **Campaign Strategist** | Campaign planning, email content, targeting, sending | Plans the campaign from your account data, then generates it from a prompt or web page, imports an email you already have, edits or copies past sends, undoes changes, and sends or schedules after you confirm the summary |
 | **Automation Builder** | Workflow design, triggers, drip sequences | Designs automations, drafts them for review or builds and saves them, edits existing ones, and enrolls contacts |

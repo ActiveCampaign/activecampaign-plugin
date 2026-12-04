@@ -1,0 +1,1 @@
+{"meta": {"start_date": null, "end_date": null}, "snapshot": {"automations": 2, "blocks": 3, "sends": 1200, "deliveries": 1180, "clicks": 140, "replies": 21, "failures": 20, "optOuts": 9, "credits": 1200}}
