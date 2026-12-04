@@ -216,7 +216,7 @@ For people who change or release the plugin. You need bash and python3. `scripts
 - **Shared facts.** The root `plugin.json` holds the name, version, description, author, homepage, repository, license, and keywords. `scripts/sync-manifests.sh` copies them into `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json`, which keep their own client-only keys; `--check` exits 1 if any differ. Edit these facts in the root file, then run the script.
 - **Safety rules.** `shared/safety.md` holds the rules every skill and agent shares. Edit it there, then run `scripts/sync-shared.sh` to copy it into each one; `--check` exits 1 if any copy is out of date.
 - **Skills.** A skill's frontmatter must not set `allowed-tools`; CI fails any that does.
-- **ChatGPT listing.** `openai/plugin.json` is the listing identity (app id, publisher, descriptions, URLs). Each skill has an `openai/<skill>.yaml`. The optional `openai/release-notes.md` becomes the package's release notes.
+- **ChatGPT listing.** `openai/plugin.json` is the listing identity (app id, publisher, descriptions, URLs). Each skill has an `openai/<skill>.yaml`, whose `icon_small` and `icon_large` point at the copy of `assets/activecampaign-icon.png` the export places in the skill's own `assets/` folder. The optional `openai/release-notes.md` becomes the package's release notes.
 
 ### Tool names
 
@@ -236,7 +236,7 @@ scripts/sync-manifests.sh --check
 scripts/check-openai-package.sh
 ```
 
-The last one builds the ChatGPT package twice. It fails if the two builds differ, if the zip holds anything but `.codex-plugin/plugin.json` and `skills/`, or if the manifest lacks a required listing field or the live listing's app id. CI runs all four on every pull request and every push to `main`, plus schema validation of `plugin.json` and `mcp.json` and `claude plugin validate .`.
+The last one builds the ChatGPT package twice. It fails if the two builds differ, if the zip holds anything but `.codex-plugin/plugin.json` and `skills/`, if a skill's declared icon is missing or an undeclared file sits in its `assets/`, or if the manifest lacks a required listing field or the live listing's app id. CI runs all four on every pull request and every push to `main`, plus schema validation of `plugin.json` and `mcp.json` and `claude plugin validate .`.
 
 ### ChatGPT package
 

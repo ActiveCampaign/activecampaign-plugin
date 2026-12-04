@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Build the ChatGPT package twice and fail unless it is reproducible and has the
 # shape of the published listing: .codex-plugin/plugin.json plus skills/ only,
-# with the manifest fields the listing needs.
+# with the manifest fields the listing needs and an icon file for every icon
+# each skill's agents/openai.yaml declares.
 #
 # Usage: scripts/check-openai-package.sh
 set -euo pipefail
@@ -35,6 +36,50 @@ if [[ -n "$stray" ]]; then
 else
   echo "ok: only .codex-plugin/plugin.json and skills/ entries"
 fi
+
+python3 -I - "$work/pkg" "$zip_path" <<'PY' || status=1
+import os, struct, sys, zipfile
+import yaml
+pkg, zip_path = sys.argv[1:3]
+entries = zipfile.ZipFile(zip_path).namelist()
+bad = []
+for skill in sorted(d for d in os.listdir(os.path.join(pkg, "skills"))):
+    base = os.path.join(pkg, "skills", skill)
+    meta = yaml.safe_load(open(os.path.join(base, "agents", "openai.yaml"), encoding="utf-8")) or {}
+    iface = meta.get("interface") or {}
+    declared = set()
+    for key in ("icon_small", "icon_large"):
+        rel = iface.get(key)
+        if not isinstance(rel, str) or not rel:
+            bad.append("%s: interface.%s is not declared" % (skill, key))
+            continue
+        norm = os.path.normpath(rel)
+        if not rel.startswith("./") or norm.startswith("..") or os.path.isabs(norm):
+            bad.append("%s: interface.%s %r must start with ./ and stay inside the skill" % (skill, key, rel))
+            continue
+        declared.add("skills/%s/%s" % (skill, norm))
+        path = os.path.join(base, norm)
+        if not os.path.isfile(path):
+            bad.append("%s: interface.%s %r is not in the zip" % (skill, key, rel))
+            continue
+        if os.path.getsize(path) > 5 * 1024 * 1024:
+            bad.append("%s: %s is over 5 MiB" % (skill, norm))
+        head = open(path, "rb").read(24)
+        if not norm.endswith(".png") or head[:8] != b"\x89PNG\r\n\x1a\n":
+            bad.append("%s: %s is not a PNG file named .png" % (skill, norm))
+            continue
+        w, h = struct.unpack(">II", head[16:24])
+        if w != h or not 48 <= w <= 4096:
+            bad.append("%s: %s is %dx%d, not a square between 48 and 4096 pixels" % (skill, norm, w, h))
+    stray = [e for e in entries if e.startswith("skills/%s/assets/" % skill) and e not in declared]
+    if stray:
+        bad.append("%s: files in assets/ that no icon field declares: %s" % (skill, " ".join(stray)))
+for line in bad:
+    print("FAIL: " + line, file=sys.stderr)
+if bad:
+    sys.exit(1)
+print("ok: every skill declares icon_small and icon_large, and each file is in the zip")
+PY
 
 python3 -I - "$work/pkg/.codex-plugin/plugin.json" <<'PY' || status=1
 import json, sys

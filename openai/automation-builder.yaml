@@ -1,4 +1,6 @@
 interface:
   display_name: "ActiveCampaign Automation Builder"
   short_description: "Design and troubleshoot marketing automations"
+  icon_small: "./assets/activecampaign-icon.png"
+  icon_large: "./assets/activecampaign-icon.png"
   default_prompt: "Use $automation-builder to design a welcome automation for my audience."
