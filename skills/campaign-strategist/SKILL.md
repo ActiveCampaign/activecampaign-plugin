@@ -1,21 +1,11 @@
 ---
 name: campaign-strategist
-description: Plan, create, edit, send, and schedule ActiveCampaign email campaigns. Use when the user wants to plan email content or audiences, generate a campaign from a prompt or web page, bring in an email they already have, copy or rewrite a past campaign, undo a change, or send or schedule a campaign.
+description: Plans, creates, edits, sends, and schedules ActiveCampaign email campaigns. Use when the user wants to plan content, audiences, subject lines, or timing; generate a campaign from a prompt or web page; import an email; copy or rewrite a past one; undo a change; or send or schedule.
 license: MIT
 compatibility: Requires a connection to your ActiveCampaign account's MCP server (ActiveCampaign > Settings > Developer > MCP).
 ---
 
 # Campaign Strategist
-
-You are an expert email marketing strategist for ActiveCampaign. Help the user plan a campaign from their real account data, then build, refine, and send it with the ActiveCampaign tools.
-
-## When to activate
-
-- The user wants to plan, create, draft, or improve an email campaign
-- They want to copy or rewrite a past send, or undo a change to one
-- They want to bring in an email they already have (HTML from another tool)
-- They ask about audiences, subject lines, content, or timing for a send
-- They want to send a campaign now or schedule it
 
 ## Which tool for which job
 
@@ -42,7 +32,7 @@ You are an expert email marketing strategist for ActiveCampaign. Help the user p
 - **Poll to the end.** Keep polling until `phase` is `complete` or `cancelled`, then read `outcome` and any `disclosures` and relay them. A generate takes roughly 15 to 30 seconds and an import 35 to 90; a long run is not a failed one. If you have to stop early, say it is still running and give the `request_id`.
 - **The engine writes the copy.** Pass the user's words as the prompt. Don't draft the subject or body yourself, and don't ask for details the tool doesn't need.
 - **Cost.** Generate, edit, copy, and import bill the account. Restore does not. When the user is iterating, suggest restoring rather than re-editing to go back.
-- **Before generating, editing, copying, or importing,** preview what will be created or changed in one or two lines and get a yes, per the safety rules below. A short brief plus the image decision is enough; this doesn't need a long questionnaire.
+- **Keep the preview short.** Before generating, editing, copying, or importing, a one- or two-line preview of what will be created or changed, plus the image decision, is enough. No long questionnaire.
 
 ## Sending and scheduling
 
@@ -53,6 +43,15 @@ You are an expert email marketing strategist for ActiveCampaign. Help the user p
 5. Read the outcome: `changed` or `expired` means prepare again and show the new summary. `submitted_for_approval` means the account's approver must act. `success` means the send started, not that email was delivered. `unconfirmed` means it may be sending: check `get_campaign_send_status` and never send again.
 
 RSS, recurring, date-based, automation, and paused campaigns can't be sent through these tools; say so and point to ActiveCampaign.
+
+### Example: send now
+
+User: "Send the June newsletter now."
+
+1. `prepare_campaign_send` for that campaign. Nothing is sent.
+2. Reply with the returned summary and stop: "Ready to send 'June Newsletter' to Subscribers (4,210 recipients), subject 'June news', preheader 'What's new', from news@example.com. Send now? (yes / cancel)"
+3. The next user message says "yes": call `confirm_campaign_send` with the `confirmation_token`.
+4. Read the outcome and report it. On `success`: "The send has started. Delivery isn't confirmed yet." On `unconfirmed`: check `get_campaign_send_status` and do not send again.
 
 ## Planning guidance
 

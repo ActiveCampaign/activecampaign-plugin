@@ -1,11 +1,10 @@
 ---
-description: Review deal pipeline structure and surface deals by stage, top deals by value, and likely stuck deals.
+description: Reviews deal pipeline structure and shows deals by stage, top deals by value, and likely stuck deals.
 argument-hint: "[pipeline name]"
+disable-model-invocation: true
 ---
 
 # /deal-pipeline-review
-
-Review deal pipeline structure and show deals by stage, top deals by value, and likely stuck deals.
 
 ## Instructions
 
@@ -34,13 +33,13 @@ When the user runs `/deal-pipeline-review`, produce a comprehensive analysis of 
 - **Open deals**: [N]
 - **Won (in the window queried)**: [N]
 - **Lost (in the window queried)**: [N]
-> Win rate and average deal value aren't computed here — see AC's native deal reporting.
+> Win rate and average deal value aren't computed here; see AC's native deal reporting.
 
 #### Stage Breakdown
 | Stage | Deals (as returned) | Notable deals |
 |-------|---------------------|---------------|
 | ...   | ...                 | ...           |
-(Counts and deals as returned — not summed values or conversion rates.)
+(Counts and deals as returned, not summed values or conversion rates.)
 
 #### Pipeline Flow
 [Stage 1] → [Stage 2] → [Stage 3] → [Won]
@@ -48,9 +47,9 @@ When the user runs `/deal-pipeline-review`, produce a comprehensive analysis of 
 (Deal counts per stage as returned. No value totals.)
 
 #### Top Deals (sorted by value, as returned)
-1. **[Deal Title]** — $[Value] — Stage: [Stage] — Owner: [Owner]
-2. **[Deal Title]** — $[Value] — Stage: [Stage] — Owner: [Owner]
-3. **[Deal Title]** — $[Value] — Stage: [Stage] — Owner: [Owner]
+1. **[Deal Title]**, $[Value], Stage: [Stage], Owner: [Owner]
+2. **[Deal Title]**, $[Value], Stage: [Stage], Owner: [Owner]
+3. **[Deal Title]**, $[Value], Stage: [Stage], Owner: [Owner]
 
 #### Observations (qualitative)
 - **Possible bottleneck**: [stage with conspicuously many open deals, from the counts]
@@ -62,7 +61,7 @@ When the user runs `/deal-pipeline-review`, produce a comprehensive analysis of 
 3. [Third priority]
 ```
 
-> **Acting on the review:** This command is read-only. If the user then wants to *act* — reorganize stages, move stuck deals, or reassign owners — hand off to the **deals-crm** skill, which uses the write tools (`create_deal_stage`, `move_deals_to_stage`, `deal_owner_bulk_update`) with a preview-and-confirm step.
+> **Acting on the review:** This command is read-only. If the user then wants to *act* (reorganize stages, move stuck deals, or reassign owners), hand off to the **deals-crm** skill, which uses the write tools (`create_deal_stage`, `move_deals_to_stage`, `deal_owner_bulk_update`) with a preview-and-confirm step.
 
 ### Handling edge cases
 - If no pipelines exist, explain what deal pipelines are and offer to set one up (via the deals-crm skill)
@@ -70,5 +69,5 @@ When the user runs `/deal-pipeline-review`, produce a comprehensive analysis of 
 - If there are very few deals (<5), focus on pipeline structure rather than reading patterns into thin data
 
 ### Arguments
-- `/deal-pipeline-review` — review all pipelines
-- `/deal-pipeline-review [pipeline name]` — review a specific pipeline
+- `/deal-pipeline-review`: review all pipelines
+- `/deal-pipeline-review [pipeline name]`: review a specific pipeline

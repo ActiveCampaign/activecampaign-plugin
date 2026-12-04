@@ -1,11 +1,9 @@
 ---
-description: Generate a performance report for recent email campaigns with metrics, trends, and recommendations.
+description: Generates a performance report for recent email campaigns with metrics, trends, recommendations.
 argument-hint: "[campaign name, count, or date range]"
 ---
 
 # /campaign-report
-
-Generate a performance report for recent email campaigns.
 
 ## Instructions
 

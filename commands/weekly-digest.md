@@ -1,11 +1,10 @@
 ---
-description: Generate a weekly marketing digest summarizing activity across campaigns, automations, contacts, and deals.
+description: Generates a weekly digest of activity across campaigns, automations, contacts, and deals.
 argument-hint: "[time range]"
+disable-model-invocation: true
 ---
 
 # /weekly-digest
-
-Generate a weekly marketing digest summarizing activity across campaigns, automations, contacts, and deals.
 
 ## Instructions
 
@@ -21,7 +20,7 @@ When the user runs `/weekly-digest`, produce a comprehensive weekly summary of t
 
 3. **Contact growth**: Use `list_contacts` with date filters to find contacts added in the last 7 days (show the count the query returns / the records). Use `list_lists` for list names and the subscriber counts the API returns per list.
 
-4. **Deal activity**: Use `list_deals` filtered by date (and status: 0 = open, 1 = won, 2 = lost) to show deals in the window as records, sorted by value where useful. Deal values are in cents; convert for display. Use `list_deal_pipelines` / `list_deal_stages` for pipeline context. Do not total the values — list the deals.
+4. **Deal activity**: Use `list_deals` filtered by date (and status: 0 = open, 1 = won, 2 = lost) to show deals in the window as records, sorted by value where useful. Deal values are in cents; convert for display. Use `list_deal_pipelines` / `list_deal_stages` for pipeline context. Do not total the values; list the deals.
 
 5. **Present the digest** in this format:
 
@@ -43,13 +42,13 @@ When the user runs `/weekly-digest`, produce a comprehensive weekly summary of t
 
 ### Automations
 - **Active automations**: [N]
-- Per-automation totals, all-time and not limited to this week (from the records): [e.g. "Welcome series — 1,240 entered, 1,100 exited"]
+- Per-automation totals, all-time and not limited to this week (from the records): [e.g. "Welcome series: 1,240 entered, 1,100 exited"]
 
 ---
 
 ### Contacts
 - **New contacts this week**: [N returned by the dated query]
-- **Lists**: [list name — subscriber count as returned], …
+- **Lists**: [list name: subscriber count as returned], …
 
 ---
 
@@ -57,7 +56,7 @@ When the user runs `/weekly-digest`, produce a comprehensive weekly summary of t
 | Deal | Status | Value | Stage |
 |------|--------|-------|-------|
 | ...  | won/open/lost | [as returned] | ... |
-(Individual deals — not summed. For total pipeline value, see AC's native deal reporting.)
+(Individual deals, not summed. For total pipeline value, see AC's native deal reporting.)
 
 ---
 
@@ -67,7 +66,7 @@ When the user runs `/weekly-digest`, produce a comprehensive weekly summary of t
 3. [Suggested action for next week]
 
 ### Not measured here
-- Totals, averages, and blended rates aren't available via MCP — see AC's native reporting.
+- Totals, averages, and blended rates aren't available via MCP; see AC's native reporting.
 - This week's automation entries and exits: the counts on each automation are all-time.
 ```
 
