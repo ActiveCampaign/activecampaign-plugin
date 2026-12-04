@@ -1,6 +1,6 @@
 ---
 name: contact-operations
-description: Manages ActiveCampaign contacts, lists, tags, segments, and custom fields. Use to add, update, tag, or import contacts in bulk, change subscriptions, clean up data, or choose lists, tags, or segments.
+description: Changes ActiveCampaign contacts, only after the user confirms a preview. Tags or untags a contact, adds or updates one contact or many, imports contacts, changes list subscriptions, and manages lists and custom fields. Use for "tag jane@example.com as VIP", "add her to my Newsletter list", "unsubscribe him", or an import, and to look up one contact by email. Does not count contacts or build segments by criteria.
 license: MIT
 compatibility: Requires a connection to your ActiveCampaign account's MCP server (ActiveCampaign > Settings > Developer > MCP).
 ---
@@ -15,7 +15,7 @@ compatibility: Requires a connection to your ActiveCampaign account's MCP server
 | Create, update, tag, subscribe, or unsubscribe many contacts | `bulk_import_contacts` | One call. Rows can carry tags, field values, `subscribe` and `unsubscribe` lists. Then check `get_bulk_import_status` with the returned batch id. |
 | Subscribe, unsubscribe, or mark unconfirmed | `add_contact_to_list` | Status 1 = active, 2 = unsubscribed, 0 = unconfirmed. |
 | Tag contacts | `list_tags`, `create_contact_tag`, `add_tag_to_contact` | Create the tag first if it doesn't exist. Removing a tag isn't available through these tools; it's done in ActiveCampaign. |
-| Count contacts matching a filter | `list_contacts` with `limit=1` | Read `meta.total`. Never page the whole database to count. |
+| Size a change before you preview it | `list_contacts` with `limit=1` | Read `meta.total`. Never page the whole database to count. Answering a "how many contacts" question on its own is not this skill's job. |
 | Look at one contact | `get_contact`, `get_contact_tags`, `get_contact_list_memberships` | |
 | Manage lists | `list_lists`, `get_list`, `create_list`, `update_list` | |
 | Manage custom fields | `list_contact_custom_fields`, `create_contact_custom_field`, `create_field_options`, `list_contact_field_values`, `create_contact_field_value`, `update_contact_field_value`, `create_contact_field_relationship` | Reuse an existing field when one is close; ask before creating a new one. |
