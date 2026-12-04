@@ -183,7 +183,7 @@ Reading your data is seamless. Anything that **changes** your account is preview
 ## Maintaining the plugin
 
 - `shared/safety.md` holds the safety rules every skill shares. Edit it there, then run `scripts/sync-shared.sh` to copy it into each skill.
-- `scripts/check-tool-refs.sh` fails if a skill, agent, or command names a tool the server doesn't define (`tools/server-tools.txt`). Refresh that list with `scripts/refresh-tool-snapshot.sh <path-to-ac-mcp-server>`.
+- `scripts/check-tool-refs.sh` fails if a skill, agent, or command names a tool the server doesn't define (`tools/server-tools.txt`). Refresh that list with `scripts/refresh-tool-snapshot.sh <path-to-ac-mcp-server> [ref]`: it fetches, reads the contract file names at that commit (default `origin/main`) without touching the checkout, and records the full sha and commit date in the file header. A snake_case word that is a parameter or report field, not a tool, goes in `tools/not-tools.txt`.
 - `scripts/export-openai.sh` builds the ChatGPT package from this repo alone and writes `dist/activecampaign-chatgpt.zip` with its `.sha256`. The listing identity (app id, publisher, descriptions, URLs) is `openai/plugin.json`, the version is the root `plugin.json`'s, and the release notes are the optional `openai/release-notes.md`. The same commit always builds the same bytes.
 - `scripts/check-openai-package.sh` builds the package twice and fails if the builds differ, if the zip holds anything but `.codex-plugin/plugin.json` and `skills/`, or if the manifest lacks a required listing field or the live listing's app id.
 - CI runs the first two checks on every pull request.
