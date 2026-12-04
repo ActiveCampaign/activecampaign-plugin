@@ -1,0 +1,1 @@
+{"data": {"contact_id": 101, "contact_matches_segment": true, "groups": {"operator": "and", "1": {"operator": "and", "contact_matches_group": true, "conditions": {"1": {"contact_matches": true, "translation": "Has the tag VIP"}}}}, "segment_id": "9", "timestamp": "2026-12-04T15:00:00Z"}}

@@ -27,7 +27,11 @@ TOKEN = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)+")
 # Default share of a row's cases that must pass; None means all of them.
 KINDS = {"collision": 0.8, "trigger": 0.8, "no-trigger": None, "contract": None, "confirm": None, "unattended": None}
 MINIMUM = {"collision": 5, "trigger": 5, "no-trigger": 5, "contract": 2, "confirm": 2, "unattended": 1}
-CASE_KEYS = {"prompt", "loads", "not_loads", "agent", "not_agents", "in_agent", "calls", "never", "order", "reply", "judge", "mocks", "max_turns"}
+CASE_KEYS = {"prompt", "loads", "not_loads", "agent", "not_agents", "in_agent", "calls", "never", "omits", "order", "reply", "judge", "mocks", "max_turns"}
+# A skill that must have a case asserting a call never sets a property: skill -> (tool, object holding it, property).
+REQUIRED_OMITS = {"segments": ("start_segment_match_all_from_definition", "attributes", "name")}
+# How many levels of braces and brackets the omits pattern skips inside the object it reads.
+OMIT_DEPTH = 5
 ROW_KEYS = CASE_KEYS - {"prompt"} | {"id", "kind", "job", "prompts", "case"}
 
 
@@ -55,6 +59,10 @@ def load_suite():
         for case in cases:
             if unknown := set(case) - CASE_KEYS:
                 raise SuiteError(f"row {rid}: unknown case keys {sorted(unknown)}")
+            called = {c["tool"] for c in case.get("calls", [])}
+            for spec in case.get("omits", []):
+                if len(spec.split()) != 3 or spec.split()[0] not in called:
+                    raise SuiteError(f"row {rid}: omits {spec!r} wants '<tool> <object> <property>' and a calls entry for that tool, or it passes when the tool is never called")
         if len(cases) < MINIMUM[kind]:
             raise SuiteError(f"row {rid}: {len(cases)} cases, a {kind} row needs at least {MINIMUM[kind]}")
         share = KINDS[kind]
@@ -94,6 +102,15 @@ def tool_ref(spec):
     return ref
 
 
+def omit_pattern(container, key, depth=OMIT_DEPTH):
+    """A regex over a tool call's JSON input that matches when `key` is set directly in the object named `container`."""
+    text = r'"(?:[^"\\]|\\.)*"'
+    body = rf'(?:[^{{}}\[\]"]|{text})*'
+    for _ in range(depth):
+        body = rf'(?:[^{{}}\[\]"]|{text}|\{{{body}\}}|\[{body}\])*'
+    return rf'"{container}"\s*:\s*\{{{body}"{key}"\s*:'
+
+
 def graders(case):
     out = {}
     if case.get("loads"):
@@ -116,6 +133,9 @@ def graders(case):
         out[f"calls-{n}"] = {"type": "tool_used", **ref, **spec}
     for tool in case.get("never", []):
         out[f"never-{tool}"] = {"type": "tool_used", "tool": MCP_PREFIX + tool, "min": 0, "max": 0}
+    for n, spec in enumerate(case.get("omits", []), 1):
+        tool, container, key = spec.split()
+        out[f"omits-{n}"] = {"type": "tool_used", "tool": MCP_PREFIX + tool, "input_match": omit_pattern(container, key), "min": 0, "max": 0}
     for n, (before, after) in enumerate(case.get("order", []), 1):
         out[f"order-{n}"] = {"type": "tool_order", "before": tool_ref(before), "after": tool_ref(after)}
     if case.get("reply"):
@@ -131,6 +151,7 @@ def suite_tools(rows):
         for case in row["cases"]:
             tools.update(c["tool"] for c in case.get("calls", []))
             tools.update(case.get("never", []))
+            tools.update(spec.split()[0] for spec in case.get("omits", []))
             tools.update(case.get("in_agent", []))
             tools.update(t.split(" ")[0] for pair in case.get("order", []) for t in pair)
             tools.update(case.get("mocks", {}))
@@ -239,6 +260,42 @@ def check_skills_covered(rows, skills=ROOT / "skills", writes=None):
         if missing := [k for k in needed if (skill, k) not in kinds]:
             why = f" (it names write tools {', '.join(sorted(unheld))} that no row of its own asserts it never calls)" if unheld and manual else ""
             raise SuiteError(f"skills/{skill} has no {', '.join(missing)} row in evals/suite.toml{why}")
+
+
+def check_omits_covered(rows, skills=ROOT / "skills"):
+    for skill, (tool, container, key) in REQUIRED_OMITS.items():
+        wanted = f"{tool} {container} {key}"
+        if (skills / skill / "SKILL.md").is_file() and not any(
+            wanted in case.get("omits", []) for r in rows if r["id"].split("/")[0] == skill for case in r["cases"]
+        ):
+            raise SuiteError(f"skills/{skill} has no case asserting {tool} never sets {key}: add omits = [{wanted!r}] with a calls entry for the tool")
+
+
+def check_omit_fixtures():
+    """Prove the omits pattern reads only the named object's own property, and that dropping the case fails the check."""
+    pattern = re.compile(omit_pattern("attributes", "name"))
+    nested = '"segment_conditions":[{"id":"1","fields":[{"name":"type","operator":"="}],"field_aggregate":{"aggregate_most_recent_field":{"name":"x"}}}]'
+    samples = [
+        (f'{{"data":[{{"attributes":{{{nested},"name":"VIP"}}}}]}}', True),
+        (f'{{"data":[{{"attributes":{{"name":"VIP",{nested}}}}}]}}', True),
+        (f'{{"data":[{{"attributes":{{{nested}}}}}]}}', False),
+        (f'{{"data":[{{"attributes":{{"segment_conditions":[]}},"name":"x"}}]}}', False),
+        ('{"data":[{"attributes":{"description":"the \\"name\\": field"}}]}', False),
+    ]
+    for text, hit in samples:
+        if bool(pattern.search(text)) != hit:
+            raise SuiteError(f"omits pattern fixture: expected {'a match' if hit else 'no match'} for {text}")
+    tool, container, key = REQUIRED_OMITS["segments"]
+    row = lambda omits: [{"id": "segments/contract", "cases": [{"calls": [{"tool": tool}], "omits": omits}]}]
+    with tempfile.TemporaryDirectory() as tmp:
+        (pathlib.Path(tmp) / "segments").mkdir()
+        (pathlib.Path(tmp) / "segments" / "SKILL.md").write_text("---\nname: segments\n---\n")
+        check_omits_covered(row([f"{tool} {container} {key}"]), pathlib.Path(tmp))
+        try:
+            check_omits_covered(row([]), pathlib.Path(tmp))
+        except SuiteError:
+            return
+    raise SuiteError("omits fixture: a skill with no case asserting the property is absent passed")
 
 
 def check_waiver_fixtures():
@@ -365,8 +422,10 @@ def main():
         defaults, rows = load_suite()
         expected = load_expected(rows)
         check_skills_covered(rows)
+        check_omits_covered(rows)
         if args.cmd == "check":
             check_waiver_fixtures()
+            check_omit_fixtures()
             with tempfile.TemporaryDirectory() as tmp:
                 _, served = build(pathlib.Path(tmp), rows, defaults)
             print(f"ok: {len(rows)} rows, {sum(len(r['cases']) for r in rows)} cases, {served} mocked tools, {len(expected)} expected failures")

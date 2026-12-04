@@ -1,0 +1,1 @@
+{"data": [{"id": "9101", "type": "match", "attributes": {"created_timestamp": "2026-12-04T15:00:00Z", "entity_id": "101", "match": true, "segment_id": "9", "segment_timestamp": "2026-11-30T12:00:00Z"}}]}
