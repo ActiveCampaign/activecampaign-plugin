@@ -53,7 +53,7 @@ These four skills run only when you type their name; a matching question does no
 | Agent | What it does |
 |-------|-------------|
 | **Marketing Planner** | Creates 30/60/90-day marketing plans grounded in your account data. Read-only: it produces the plan, it doesn't execute. |
-| **Data Operations** | Runs bulk contact operations (mass tagging, list migration, field cleanup, bulk import) with safety previews and automation-trigger warnings. |
+| **Data Operations** | Tags or moves a set of contacts chosen by criteria (everyone who opened a campaign, everyone in a saved segment) and migrates contacts between lists, with safety previews and automation-trigger warnings. One contact and imports go to Contact Operations. |
 
 ---
 

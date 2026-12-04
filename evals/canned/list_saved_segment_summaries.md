@@ -1,0 +1,1 @@
+{"data": [{"id": "9", "type": "segment", "attributes": {"segment_id": "9", "name": "VIP Customers", "category": "audience", "created_date": "2026-10-01T12:00:00Z", "updated_date": "2026-11-30T12:00:00Z", "last_used_date": "2026-11-30T12:00:00Z", "counts": {"last_total": {"count": 312, "last_total_updated": "2026-11-30T12:00:00Z"}}}}]}
