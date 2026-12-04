@@ -1,6 +1,6 @@
 ---
 name: deliverability-advisor
-description: Diagnoses ActiveCampaign email deliverability, read-only. Use for spam placement, missing email, high bounce, unsubscribe, or complaint rates, SPF, DKIM, or DMARC, domain warm-up or setup, or sender reputation.
+description: Diagnoses ActiveCampaign email deliverability, read-only. Use for spam placement, missing email, why bounce, unsubscribe, or complaint rates are high, SPF, DKIM, or DMARC, domain warm-up or setup, or sender reputation. Does not report campaign performance numbers, such as how many unsubscribes a campaign got; reporting-analyst does.
 license: MIT
 compatibility: Requires a connection to your ActiveCampaign account's MCP server (ActiveCampaign > Settings > Developer > MCP).
 ---

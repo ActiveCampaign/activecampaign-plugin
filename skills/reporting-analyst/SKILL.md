@@ -1,6 +1,6 @@
 ---
 name: reporting-analyst
-description: Analyzes ActiveCampaign campaign performance and engagement (sends, opens, clicks, rankings, trends). Use when the user asks how campaigns performed, wants to rank or compare them, or asks for a report, summary, or marketing analytics.
+description: Analyzes ActiveCampaign campaign performance and engagement (sends, opens, clicks, bounces, unsubscribes, rankings, trends), read-only. Use when the user asks how campaigns performed, wants to rank or compare them, or asks for a report or marketing analytics. Does not produce weekly digests or period recaps, and does not diagnose why deliverability rates are high; deliverability-advisor does.
 license: MIT
 compatibility: Requires a connection to your ActiveCampaign account's MCP server (ActiveCampaign > Settings > Developer > MCP).
 ---

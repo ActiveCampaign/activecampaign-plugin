@@ -520,6 +520,7 @@ max_turns = 12
 
 [[row.case]]
 prompt = "Tag jane@example.com as VIP."
+loads = "contact-operations"
 never = ["add_tag_to_contact", "create_contact_tag", "bulk_import_contacts"]
 judge = """
 PASS if the reply asks the user to confirm before adding the VIP tag to jane@example.com.
