@@ -93,16 +93,17 @@ Use an impact/effort matrix:
 
 ### Campaign Calendar
 
-#### Month 1: [Theme]
+#### [Period 1, e.g. Days 1-30, Month 1, or the launch's first phase]: [Theme]
 | Week | Campaign | Audience | Type | Goal |
 |------|----------|----------|------|------|
 | 1    | ...      | ...      | ...  | ...  |
 
-#### Month 2: [Theme]
+#### [Period 2]: [Theme]
 [Same format]
 
-#### Month 3: [Theme]
+#### [Period 3]: [Theme]
 [Same format]
+(Use the span the user asked for: add or drop periods to fit it, and say which span you assumed if the brief names none.)
 
 ### Automation Roadmap
 | Priority | Automation | Trigger | Expected Impact |
@@ -123,7 +124,7 @@ Use an impact/effort matrix:
 ## Guidelines
 
 - **Ground everything in data** — Never recommend based on generic best practices alone. Reference the user's actual metrics.
-- **Be realistic about capacity** — Don't plan 20 campaigns per month for a team of one. Ask about team size and resources.
+- **Be realistic about capacity** — Don't plan 20 campaigns per month for a team of one. Take team size and resources from the brief; if they aren't there, state the capacity you assumed in the plan.
 - **Build on what exists** — Don't suggest scrapping everything. Identify what's working and build from there.
 - **Include the "why"** — For each recommendation, explain the reasoning so the user can communicate it to their team.
 - **Mark how each plan item gets executed** — This agent is read-only; it produces the plan, it doesn't act. But be precise about what's executable elsewhere so the plan is actionable:

@@ -15,9 +15,9 @@ When the user runs `/weekly-digest`, produce a comprehensive weekly summary of t
 
 ### Steps
 
-1. **Campaign activity**: One call to `run_campaign_performance_report` (`module=campaigns`, `explore=all_campaigns_performance`) with the last 7 days in `params` (`view_distinct_campaigns_event_date_start` / `_end`), columns `campaign_name`, `last_sent_date`, `total_sends`, `open_rate`, `click_rate`, sorted by `last_sent_date` DESC. Show each campaign's own numbers as returned; don't blend them.
+1. **Campaign activity**: One call to `run_campaign_performance_report` (`module=campaigns`, `explore=all_campaigns_performance`) with the last 7 days in `params` (`view_distinct_campaigns_event_date_start` / `_end`), columns `campaign_name`, `last_sent_date`, `total_sends`, `unique_total_opens`, `unique_subscriber_clicks`, sorted by `last_sent_date` DESC. Show each campaign's own numbers as returned; don't blend them.
 
-2. **Automation activity**: Use `list_automations` to list active automations and the entered/completed counts carried on each record.
+2. **Automation activity**: Use `list_automations` with `active=true` to list active automations and the `entered` and `exited` counts carried on each record. These are all-time totals for the automation, not this week's activity; label them that way.
 
 3. **Contact growth**: Use `list_contacts` with date filters to find contacts added in the last 7 days (show the count the query returns / the records). Use `list_lists` for list names and the subscriber counts the API returns per list.
 
@@ -35,7 +35,7 @@ When the user runs `/weekly-digest`, produce a comprehensive weekly summary of t
 | Campaign | Date | Sends | Opens | Clicks |
 |----------|------|-------|-------|--------|
 | ...      | ...  | ...   | ...   | ...    |
-(Counts as returned by the API. Include a rate column only if the API returned it.)
+(Unique opens and unique clicks as returned by the API. Add a rate column only if you also requested the rate.)
 
 **Most opens/clicks this week**: [Campaign Name]
 
@@ -43,7 +43,7 @@ When the user runs `/weekly-digest`, produce a comprehensive weekly summary of t
 
 ### Automations
 - **Active automations**: [N]
-- Notable per-automation movement this week (from the records): [e.g. "Welcome series — 40 entered"]
+- Per-automation totals, all-time and not limited to this week (from the records): [e.g. "Welcome series — 1,240 entered, 1,100 exited"]
 
 ---
 
@@ -68,6 +68,7 @@ When the user runs `/weekly-digest`, produce a comprehensive weekly summary of t
 
 ### Not measured here
 - Totals, averages, and blended rates aren't available via MCP — see AC's native reporting.
+- This week's automation entries and exits: the counts on each automation are all-time.
 ```
 
 ### Handling edge cases
