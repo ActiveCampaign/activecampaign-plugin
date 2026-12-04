@@ -30,6 +30,8 @@ MINIMUM = {"collision": 5, "trigger": 5, "no-trigger": 5, "contract": 2, "confir
 CASE_KEYS = {"prompt", "loads", "not_loads", "agent", "not_agents", "in_agent", "calls", "never", "omits", "order", "reply", "judge", "mocks", "max_turns"}
 # A skill that must have a case asserting a call never sets a property: skill -> (tool, object holding it, property).
 REQUIRED_OMITS = {"segments": ("start_segment_match_all_from_definition", "attributes", "name")}
+# Contract cases a skill must keep: skill -> tools its own contract rows must assert a call to.
+REQUIRED_CALLS = {"reporting-analyst": ("get_conversion_metrics", "list_business_goals_with_conversions", "get_ecom_revenue_summary", "list_ecom_top_products", "list_contact_conversions")}
 # How many levels of braces and brackets the omits pattern skips inside the object it reads.
 OMIT_DEPTH = 5
 ROW_KEYS = CASE_KEYS - {"prompt"} | {"id", "kind", "job", "prompts", "case"}
@@ -271,6 +273,30 @@ def check_omits_covered(rows, skills=ROOT / "skills"):
             raise SuiteError(f"skills/{skill} has no case asserting {tool} never sets {key}: add omits = [{wanted!r}] with a calls entry for the tool")
 
 
+def check_calls_covered(rows, skills=ROOT / "skills"):
+    for skill, tools in REQUIRED_CALLS.items():
+        if not (skills / skill / "SKILL.md").is_file():
+            continue
+        asserted = {c["tool"] for r in rows if r["id"].split("/")[0] == skill and r["kind"] == "contract" for case in r["cases"] for c in case.get("calls", [])}
+        if missing := [t for t in tools if t not in asserted]:
+            raise SuiteError(f"skills/{skill} has no contract case asserting a call to {', '.join(missing)}: add a case with a calls entry for each")
+
+
+def check_call_fixtures():
+    """Prove the required-call check passes with every tool asserted and fails when one case is dropped."""
+    skill, tools = next(iter(REQUIRED_CALLS.items()))
+    row = lambda have: [{"id": f"{skill}/contract", "kind": "contract", "cases": [{"calls": [{"tool": t}]} for t in have]}]
+    with tempfile.TemporaryDirectory() as tmp:
+        (pathlib.Path(tmp) / skill).mkdir()
+        (pathlib.Path(tmp) / skill / "SKILL.md").write_text(f"---\nname: {skill}\n---\n")
+        check_calls_covered(row(tools), pathlib.Path(tmp))
+        try:
+            check_calls_covered(row(tools[1:]), pathlib.Path(tmp))
+        except SuiteError:
+            return
+    raise SuiteError("required-calls fixture: a skill missing a required contract case passed")
+
+
 def check_omit_fixtures():
     """Prove the omits pattern reads only the named object's own property, and that dropping the case fails the check."""
     pattern = re.compile(omit_pattern("attributes", "name"))
@@ -423,9 +449,11 @@ def main():
         expected = load_expected(rows)
         check_skills_covered(rows)
         check_omits_covered(rows)
+        check_calls_covered(rows)
         if args.cmd == "check":
             check_waiver_fixtures()
             check_omit_fixtures()
+            check_call_fixtures()
             with tempfile.TemporaryDirectory() as tmp:
                 _, served = build(pathlib.Path(tmp), rows, defaults)
             print(f"ok: {len(rows)} rows, {sum(len(r['cases']) for r in rows)} cases, {served} mocked tools, {len(expected)} expected failures")
