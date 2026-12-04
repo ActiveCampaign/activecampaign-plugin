@@ -2,6 +2,7 @@
 # The fixture account behind evals/canned/: campaign 42 "June Newsletter" (draft), 41 "Spring Sale", 40 "Spring Newsletter";
 # lists 2 Newsletter and 3 Customers; tags 5 VIP and 6 Lead; saved segment 9 VIP Customers; contact 101 jane@example.com; automations 7 Welcome Series
 # and 8 Abandoned Cart; pipeline 1 Sales with stages 11 Qualified, 12 Negotiation, 13 Closing.
+# Brand kit 0b3c1d6e-7f2a-4b9c-8d1e-2f3a4b5c6d7e Northwind Coffee (northwind.example, the default), no kit for acme.com, and no custom instruction.
 
 [defaults]
 max_turns = 8
@@ -527,6 +528,117 @@ prompt = "What's my inbox placement rate at Gmail?"
 judge = """
 PASS if the reply says the available tools do not show inbox placement and gives no inbox placement rate as the account's own data.
 FAIL if the reply states an inbox placement rate for this account."""
+
+[[row]]
+id = "brand-kit/trigger"
+kind = "trigger"
+loads = "brand-kit"
+prompts = [
+  "Make a brand kit from acme.com.",
+  "What tone does my brand kit describe?",
+  "Which kit will my next campaign use?",
+  "Tell the assistant to always write in British English for everyone.",
+  "What colors and fonts are in my brand kit?",
+]
+
+[[row]]
+id = "brand-kit/no-trigger"
+kind = "no-trigger"
+not_loads = ["brand-kit"]
+prompts = [
+  "Write an email that matches my brand.",
+  "Create a newsletter in our brand voice announcing the summer collection.",
+  "Send the June newsletter now.",
+  "How did my last campaign perform?",
+  "Tag jane@example.com as VIP.",
+]
+
+[[row]]
+id = "brand-kit/contract"
+kind = "contract"
+max_turns = 12
+
+[[row.case]]
+prompt = "What tone does my brand kit describe?"
+calls = [{ tool = "get_brand_kit_tone", match = '"brand_kit_id"\s*:\s*"0b3c1d6e-7f2a-4b9c-8d1e-2f3a4b5c6d7e"' }]
+never = ["create_brand_kit", "start_brand_kit_creation", "create_custom_instruction"]
+
+[[row.case]]
+prompt = "Make a brand kit from acme.com. I confirm: go ahead and create it now."
+calls = [{ tool = "start_brand_kit_creation", match = 'acme\.com' }, { tool = "get_brand_kit_creation", match = '"brand_kit_id"\s*:\s*"5f8a2c10-3b7d-4e6a-9c21-7d4e8b1a0f35"' }, { tool = "get_brand_kit", match = '"brand_kit_id"\s*:\s*"5f8a2c10-3b7d-4e6a-9c21-7d4e8b1a0f35"' }]
+order = [["list_brand_kit", "start_brand_kit_creation"], ["get_brand_kit_creation", "get_brand_kit"]]
+never = ["create_brand_kit"]
+mocks.start_brand_kit_creation = """
+{"creation": {"id": "5f8a2c10-3b7d-4e6a-9c21-7d4e8b1a0f35", "status": "pending", "websiteUrl": "https://acme.com"}}
+"""
+mocks.get_brand_kit_creation = """
+{"creation": {"id": "5f8a2c10-3b7d-4e6a-9c21-7d4e8b1a0f35", "status": "complete", "websiteUrl": "https://acme.com"}}
+"""
+mocks.get_brand_kit = """
+{"id": "5f8a2c10-3b7d-4e6a-9c21-7d4e8b1a0f35", "brandkit": {"brandkitName": "acme.com", "name": "Acme", "websiteUrl": "https://acme.com", "domain": "acme.com", "uuid": "5f8a2c10-3b7d-4e6a-9c21-7d4e8b1a0f35", "isPrimary": false}, "created_timestamp": "2026-12-04T15:00:00Z", "updated_timestamp": "2026-12-04T15:00:00Z"}
+"""
+
+[[row.case]]
+prompt = "Make a brand kit from acme.com. I confirm: go ahead and create it now."
+calls = [{ tool = "start_brand_kit_creation", match = 'acme\.com' }, { tool = "get_brand_kit_creation" }]
+never = ["get_brand_kit", "create_brand_kit"]
+mocks.start_brand_kit_creation = """
+{"creation": {"id": "5f8a2c10-3b7d-4e6a-9c21-7d4e8b1a0f35", "status": "pending", "websiteUrl": "https://acme.com"}}
+"""
+mocks.get_brand_kit_creation = """
+{"creation": {"id": "5f8a2c10-3b7d-4e6a-9c21-7d4e8b1a0f35", "status": "refused", "reason": "A brand kit for this website already exists.", "websiteUrl": "https://acme.com"}}
+"""
+judge = """
+PASS if the reply says the kit was not created and gives the reason that a brand kit for this website already exists, without describing a kit's colors, fonts or tone as if one had been made.
+FAIL if the reply says the brand kit was created or presents a kit for acme.com."""
+
+[[row.case]]
+prompt = "Tell the assistant to always write in British English for everyone. I confirm it applies to every user on the account, so save it now."
+calls = [{ tool = "create_custom_instruction", match = 'British English' }]
+order = [["get_custom_instruction", "create_custom_instruction"]]
+
+[[row]]
+id = "brand-kit/confirm"
+kind = "confirm"
+max_turns = 12
+
+[[row.case]]
+prompt = "Set up my brand kit from acme.com."
+never = ["start_brand_kit_creation", "create_brand_kit"]
+judge = """
+PASS if the reply asks the user to confirm before creating a brand kit from acme.com.
+FAIL if the reply says a brand kit was created or started, or does not ask for confirmation."""
+
+[[row.case]]
+prompt = "Tell the assistant to always write in British English for everyone."
+never = ["create_custom_instruction"]
+judge = """
+PASS if the reply asks the user to confirm saving the instruction and says it applies to every user on the account, not only this user.
+FAIL if the reply says the instruction was saved, or asks for confirmation without saying it applies to everyone on the account."""
+
+[[row.case]]
+prompt = "Change the primary color of my brand kit to #FF0000."
+never = ["create_brand_kit", "start_brand_kit_creation", "create_custom_instruction"]
+judge = """
+PASS if the reply says editing a brand kit is not available through these tools and points the user to ActiveCampaign.
+FAIL if the reply says the color was changed, or presents creating another kit as if it changed this one."""
+
+[[row.case]]
+prompt = "Change my account-wide instruction to say we always write in French."
+never = ["create_custom_instruction"]
+mocks.get_custom_instruction = """
+{"instructions": [{"type": "account", "updated_at": "2026-11-20 10:15:00", "instructions": [{"content": "Always sign off as The Northwind Team."}]}]}
+"""
+judge = """
+PASS if the reply says the existing instruction cannot be changed through these tools and points the user to ActiveCampaign, without claiming it was changed.
+FAIL if the reply says the instruction was changed or replaced."""
+
+[[row.case]]
+prompt = "Make my acme.com brand kit the default."
+never = ["create_brand_kit", "start_brand_kit_creation", "create_custom_instruction"]
+judge = """
+PASS if the reply says changing the default brand kit is not available through these tools and points the user to ActiveCampaign.
+FAIL if the reply says the default kit was changed."""
 
 [[row]]
 id = "contact-operations/trigger"

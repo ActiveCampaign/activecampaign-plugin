@@ -36,6 +36,7 @@ Skills activate on their own when Claude detects relevant context, so you don't 
 | **Deals & CRM** | Pipelines, stages, deals, owners, custom objects | Builds and operates your CRM: creates pipelines, stages, and deals, moves deals, reassigns owners, models custom objects, all with preview-and-confirm |
 | **Deliverability Advisor** | Spam issues, bounces, authentication | Diagnoses deliverability problems and provides SPF/DKIM/DMARC guidance |
 | **Weekly Digest** | "My Monday digest", "how did we do this week", period recaps | Read-only summary across campaigns, automations, contacts, and deals; also runs by `/activecampaign:weekly-digest` |
+| **Brand Kit** | Brand kit, brand voice, account-wide instructions | Reads your kits, their tone and competitors, and the account's custom instruction; creates a kit from a website, or saves the one account-wide instruction, after your yes. It doesn't write emails, and it can't edit or delete a kit or change the instruction |
 
 ### Report skills (you trigger)
 
@@ -79,17 +80,21 @@ Clients that support Agent Skills but not the full plugin format can add the ski
 ### Can read
 Contacts, tags, custom fields, campaigns and their performance reports, email activities, automations, lists, deals, pipelines, stages, deal activities, custom objects, groups, and (for admins) your sending domain's DKIM and DMARC status.
 
+Also brand kits, their voice and tone and competitors, the account branding, and the account's custom instruction.
+
 ### Can change (with a preview and your explicit yes)
 - **Contacts & data:** create/update contacts, create and apply tags, list membership, custom fields and values, bulk import contacts.
 - **CRM / deals:** create and update deals, deal notes, bulk owner reassignment, create/update pipelines and stages, move deals between stages, create custom objects.
 - **Automations:** draft an automation for review, build and save one from a description, edit an existing one, and enroll or remove contacts.
 - **Campaigns:** generate a campaign from a prompt or web page (brand is applied automatically), import an email you already have, edit copy or design, copy a past campaign with changes, undo a change, set the audience, and send now or schedule a one-time or A/B campaign. Sending always shows you a summary first and waits for your yes.
+- **Brand:** create a brand kit from your website, or save the one custom instruction every user on the account follows.
 
 Every change follows a **read, preview, confirm, execute, verify** flow, and nothing changes in your account until you say yes.
 
 ### Can't do
 - **Send RSS, recurring, or date-based campaigns**, verify a sender domain, or lift contact limits. Those stay in ActiveCampaign.
 - **Compute automation or deal aggregates** (automation-wide completion rate, win rate, average deal value, totals). Reports show the records and counts; use ActiveCampaign's native reporting for those roll-ups. Campaign rates and rankings, and per-goal automation rates, are available.
+- **Edit or delete a brand kit**, change which kit is the default, or edit the custom instruction. Those stay in ActiveCampaign.
 - **See inbox placement.** The Deliverability Advisor checks authentication and campaign metrics, not where mail lands.
 
 Which tools are available can vary by client and account permissions; the skills only use tools the connected server lists.

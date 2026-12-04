@@ -50,3 +50,8 @@ unique_subscriber_clicks
 unique_total_opens
 unsubscribe_rate
 view_distinct_campaigns_event_date_start
+# Brand kit and branding parameters and status values.
+brand_kit_id
+branding_id
+created_timestamp
+not_started
