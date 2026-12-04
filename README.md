@@ -36,6 +36,7 @@ Skills activate on their own when Claude detects relevant context, so you don't 
 | **Deals & CRM** | Pipelines, stages, deals, owners, custom objects | Builds and operates your CRM: creates pipelines, stages, and deals, moves deals, reassigns owners, models custom objects, all with preview-and-confirm |
 | **Deliverability Advisor** | Spam issues, bounces, authentication | Diagnoses deliverability problems and provides SPF/DKIM/DMARC guidance |
 | **Weekly Digest** | "My Monday digest", "how did we do this week", period recaps | Read-only summary across campaigns, automations, contacts, and deals; also runs by `/activecampaign:weekly-digest` |
+| **Connect and Capabilities** | "What can you do?", "why can't you do X?", a connection that fails | Says what your connection can read and change and where to do the rest in ActiveCampaign, checks which account you are connected to, and walks through the connector URL and sign-in; read-only, and never asks for an API key or password |
 
 ### Report skills (you trigger)
 
