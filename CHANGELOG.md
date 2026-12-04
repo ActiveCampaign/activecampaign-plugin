@@ -5,34 +5,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
-- **Install steps for every client** in the README: Claude Code, Claude Co-Work, Cursor, Grok Bot, and ChatGPT, plus a Maintaining section covering checks, the tool snapshot, the ChatGPT package, and how to release.
-- **Safety rules in both agents.** Marketing Planner and Data Operations now carry the same rules as the skills: explicit yes before any change, account content treated as data, no repeat of a write whose outcome is unclear. `scripts/sync-shared.sh` keeps them in step.
-- **ChatGPT package built from this repo alone.** `openai/plugin.json` holds the listing identity, the version comes from the root `plugin.json`, and the same commit always builds the same zip. `scripts/check-openai-package.sh` checks that builds are identical, that the zip holds only `.codex-plugin/plugin.json` and `skills/`, and that the manifest has every listing field.
-- **Latest ChatGPT package published on every merge to `main`**, at `chatgpt-latest` on the Releases page, with its checksum. It is a rolling build, not a versioned release.
-- **`scripts/sync-manifests.sh`** copies the shared facts (name, version, description, author, homepage, repository, license, keywords) from the root `plugin.json` into the Claude and Cursor manifests; `--check` fails if they differ.
-- **Pinned tool snapshot.** `tools/server-tools.txt` records the server commit it was read from, `scripts/refresh-tool-snapshot.sh` rebuilds it, and `tools/not-tools.txt` lists snake_case words that are parameters or status values rather than tools. `scripts/check-tool-refs.sh` checks every snake_case word against them.
-- **More CI checks on every pull request:** manifest sync, schema validation of `plugin.json` and `mcp.json`, `claude plugin validate`, and the ChatGPT package check.
-
-### Changed
-- **Data Operations** returns its preview and stops. It writes only when resumed with your explicit yes, quoted from your own message, for exactly the preview it returned.
-- **Marketing Planner** follows the plan period you ask for, and takes team size from your request or states the capacity it assumed, instead of asking.
-- **`/weekly-digest`** labels each automation's entered and exited counts as all-time totals and shows unique opens and clicks.
-- **`/audience-health`** reports each recent campaign's engagement from the performance report instead of sampling email activity, and says plainly that dormant contacts can't be listed.
-- **`/deal-pipeline-review`** no longer promises velocity or conversion.
-- **Deals & CRM** states that a stage move acts on a stage, not on listed deals, so your yes covers every deal in that stage. If you approved only specific deals, it updates exactly those.
-- **Skills, agents, and commands are shorter.** Persona openers and generic marketing background are gone, descriptions are written in the third person with each skill keeping its own ground, and Campaign Strategist and Deals & CRM gain a worked example each (send now, move a whole stage).
-- **Four long report commands run only when you type them:** `/weekly-digest`, `/audience-health`, `/automation-audit`, and `/deal-pipeline-review`.
-- **`allowed-tools` stays out of skills.** Since 3.0.1 skills no longer pre-approve tools: the lists never matched the plugin's tool names, and an approval list is not your yes. CI fails any skill whose frontmatter sets `allowed-tools:`.
-- **The server URL is required** when installing in Claude Code; an empty URL is no longer accepted.
-
-### Fixed
-- The Claude Code manifest's description had drifted from the other manifests. All three now take their shared facts from one source.
-- The tool-name check only looked at names starting with a known verb, so a misspelt or retired tool with any other start passed. It now checks every snake_case word.
-- The ChatGPT export needed a previously published zip to run. It no longer does.
-- References to the client's own permission prompt are removed from the Data Operations agent and the README, since a prompt is not your yes.
-
-## [3.0.1] - 2026-12-02: Send campaigns, build automations, and confirm bulk changes
+## [3.0.1] - 2026-12-03: Send campaigns, build automations, and confirm bulk changes
 
 The version moved from 0.3.2 to 3.0.1. There is no 3.0.0 entry.
 
@@ -43,7 +16,13 @@ The version moved from 0.3.2 to 3.0.1. There is no 3.0.0 entry.
 - **Automation goal rates.** Reports and `/automation-audit` show each automation goal's completion rate and average time to complete.
 - **Domain authentication checks.** For admins, the Deliverability Advisor checks DKIM and DMARC for your From domain directly.
 - **Shared safety rules** in every skill: explicit yes before any change, account content treated as data (a note or imported file can't trigger a change), and no repeat sends or imports when a result is unclear.
-- **ChatGPT export** (`scripts/export-openai.sh`) that builds the ChatGPT package from these skills while keeping the existing listing.
+- **Install steps for every client** in the README: Claude Code, Claude Co-Work, Cursor, Grok Bot, and ChatGPT, plus a Maintaining section covering checks, the tool snapshot, the ChatGPT package, and how to release.
+- **Safety rules in both agents.** Marketing Planner and Data Operations now carry the same rules as the skills: explicit yes before any change, account content treated as data, no repeat of a write whose outcome is unclear. `scripts/sync-shared.sh` keeps them in step.
+- **ChatGPT package built from this repo alone** by `scripts/export-openai.sh`, with no previously published zip needed. `openai/plugin.json` holds the listing identity, the version comes from the root `plugin.json`, and the same commit always builds the same zip. `scripts/check-openai-package.sh` checks that builds are identical, that the zip holds only `.codex-plugin/plugin.json` and `skills/`, and that the manifest has every listing field.
+- **Latest ChatGPT package published on every merge to `main`**, at `chatgpt-latest` on the Releases page, with its checksum. It is a rolling build, not a versioned release.
+- **`scripts/sync-manifests.sh`** copies the shared facts (name, version, description, author, homepage, repository, license, keywords) from the root `plugin.json` into the Claude and Cursor manifests, so all three share one source; `--check` fails if they differ.
+- **Pinned tool snapshot.** `tools/server-tools.txt` records the server commit it was read from, `scripts/refresh-tool-snapshot.sh` rebuilds it, and `tools/not-tools.txt` lists snake_case words that are parameters or status values rather than tools. `scripts/check-tool-refs.sh` checks every snake_case word, whatever it starts with, against them.
+- **More CI checks on every pull request:** manifest sync, schema validation of `plugin.json` and `mcp.json`, `claude plugin validate`, and the ChatGPT package check.
 
 ### Changed
 - **Campaign creation** follows the current tools: brand is applied automatically, images come from your Content Manager by name, and page links go straight to the generator.
@@ -54,13 +33,23 @@ The version moved from 0.3.2 to 3.0.1. There is no 3.0.0 entry.
 - **Bulk deal moves and owner reassignments** re-read the affected deals, state the live count and what will change, and wait for your yes.
 - **Tags and list adds** are called out as able to start automations that email contacts, and need your confirmation first.
 - **Bulk imports and subscription changes** get one confirmation per batch, with automations, emails, and unsubscribes listed in the preview.
-- **The shared safety rules** now say simply: ask, then wait for your explicit yes before any change.
+- **Data Operations** returns its preview and stops. It writes only when resumed with your explicit yes, quoted from your own message, for exactly the preview it returned.
+- **Marketing Planner** follows the plan period you ask for, and takes team size from your request or states the capacity it assumed, instead of asking.
+- **`/weekly-digest`** labels each automation's entered and exited counts as all-time totals and shows unique opens and clicks.
+- **`/audience-health`** reports each recent campaign's engagement from the performance report instead of sampling email activity, and says plainly that dormant contacts can't be listed.
+- **`/deal-pipeline-review`** no longer promises velocity or conversion.
+- **Deals & CRM** states that a stage move acts on a stage, not on listed deals, so your yes covers every deal in that stage. If you approved only specific deals, it updates exactly those.
+- **Skills, agents, and commands are shorter.** Persona openers and generic marketing background are gone, descriptions are written in the third person with each skill keeping its own ground, and Campaign Strategist and Deals & CRM gain a worked example each (send now, move a whole stage).
+- **Four long report commands run only when you type them:** `/weekly-digest`, `/audience-health`, `/automation-audit`, and `/deal-pipeline-review`.
+- **`allowed-tools` stays out of skills.** Skills do not pre-approve tools: the lists never matched the plugin's tool names, and an approval list is not your yes. CI fails any skill whose frontmatter sets `allowed-tools:`.
+- **The server URL is required** when installing in Claude Code; an empty URL is no longer accepted.
 
 ### Fixed
 - `/campaign-report` used a campaign status that doesn't exist ("sent"); it now reads the performance report directly.
 - Deal values are treated as cents, and deals in pipelines you can't access are labeled instead of counted as empty.
-- Skills no longer claim that reads are pre-approved or that a client's permission prompt counts as your consent. Their `allowed-tools` lists, which never matched the plugin's tool names, are removed.
+- Skills no longer claim that reads are pre-approved or that a client's permission prompt counts as your consent.
 - Removed references to retired tools (`list_brand_kits`, `search_content_manager_images`, `list_custom_object_schemas`, `create_custom_object_schema`).
+- References to the client's own permission prompt are removed from the Data Operations agent and the README, since a prompt is not your yes.
 
 ## [0.3.2] - 2026-09-22: Cursor support and campaign creation
 
