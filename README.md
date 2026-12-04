@@ -187,7 +187,7 @@ Reading your data is seamless. Anything that **changes** your account is preview
 - `scripts/sync-manifests.sh` copies the shared facts (name, version, description, author, homepage, repository, license, keywords) from the root `plugin.json` into `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json`, leaving each file's client-only keys alone; `--check` exits 1 if any of them differ. Edit those facts in the root `plugin.json`, then run it.
 - `scripts/export-openai.sh` builds the ChatGPT package from this repo alone and writes `dist/activecampaign-chatgpt.zip` with its `.sha256`. The listing identity (app id, publisher, descriptions, URLs) is `openai/plugin.json`, the version is the root `plugin.json`'s, and the release notes are the optional `openai/release-notes.md`. The same commit always builds the same bytes.
 - `scripts/check-openai-package.sh` builds the package twice and fails if the builds differ, if the zip holds anything but `.codex-plugin/plugin.json` and `skills/`, or if the manifest lacks a required listing field or the live listing's app id.
-- CI runs the first two checks on every pull request.
+- CI runs every check above on every pull request and push to `main`, plus schema validation of `plugin.json` and `mcp.json` and `claude plugin validate .`.
 
 ---
 

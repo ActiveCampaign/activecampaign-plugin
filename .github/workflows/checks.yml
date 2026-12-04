@@ -5,11 +5,18 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   skills:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Shared safety rules are in sync
         run: scripts/sync-shared.sh --check
       - name: Every tool name exists on the server
@@ -20,3 +27,15 @@ jobs:
             echo "Skills must not pre-approve tools; see CHANGELOG (Unreleased)." >&2
             exit 1
           fi
+      - name: Client manifests match the root plugin.json
+        run: scripts/sync-manifests.sh --check
+      - name: plugin.json and mcp.json match their published schemas
+        run: |
+          pipx run --spec check-jsonschema==0.40.0 check-jsonschema \
+            --schemafile https://agent-plugins.org/schemas/1.0.0/plugin.schema.json plugin.json
+          pipx run --spec check-jsonschema==0.40.0 check-jsonschema \
+            --schemafile https://agent-plugins.org/schemas/1.0.0/mcp.schema.json mcp.json
+      - name: Claude Code accepts the plugin
+        run: npx --yes @anthropic-ai/claude-code@2.1.336 plugin validate .
+      - name: ChatGPT package is reproducible and complete
+        run: scripts/check-openai-package.sh
