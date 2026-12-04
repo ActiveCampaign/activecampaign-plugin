@@ -126,3 +126,6 @@ total_revenue
 total_revenue_formatted
 total_revenue_usd_segment_orders_in_period
 with_counts
+# Parameters and fields of the deliverability tools named in the deliverability-advisor skill.
+contact_id
+status_message

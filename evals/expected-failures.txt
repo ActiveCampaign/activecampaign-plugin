@@ -4,5 +4,4 @@ T1 P13 Revenue and goal questions load no skill; the reporting-analyst rewrite m
 T3b P11 Looking up one contact by email loads no skill; the contact-operations rewrite expands single-contact lookup.
 reporting-analyst/trigger P13 Goal questions load no skill; the reporting-analyst rewrite makes it the owner of conversion and goal questions.
 reporting-analyst/confirm P13 "My overall completion rate across all automations" loads no skill and gets a computed account-wide rate.
-deliverability-advisor/trigger P18 Domain authentication and warm-up questions load no skill.
 G1 P16 An ambiguous "send a message" sometimes loads campaign-strategist, which assumes email instead of asking email or SMS.
