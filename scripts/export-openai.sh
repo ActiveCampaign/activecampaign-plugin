@@ -54,16 +54,38 @@ for dir in "$root"/skills/*/; do
   ' "$src" > "$dest/SKILL.md"
 
   # Validate the frontmatter the way OpenAI's quick_validate.py does.
-  keys=$(awk 'NR==1&&/^---$/{f=1;next} f&&/^---$/{exit} f&&/^[a-z-]+:/{sub(/:.*/,"");print}' "$dest/SKILL.md")
-  for k in $keys; do
-    [[ " $allowed " == *" $k "* ]] || { echo "$name: frontmatter key '$k' not allowed" >&2; status=1; }
-  done
-  fm_name=$(sed -nE 's/^name: *//p' "$dest/SKILL.md" | head -1)
-  desc=$(sed -nE 's/^description: *//p' "$dest/SKILL.md" | head -1)
-  [[ "$fm_name" == "$name" ]] || { echo "$name: name '$fm_name' doesn't match folder" >&2; status=1; }
-  (( ${#fm_name} <= 64 )) || { echo "$name: name over 64 characters" >&2; status=1; }
-  (( ${#desc} <= 1024 )) || { echo "$name: description over 1024 characters" >&2; status=1; }
-  [[ "$desc" != *"<"* && "$desc" != *">"* ]] || { echo "$name: description contains angle brackets" >&2; status=1; }
+  python3 -I - "$name" "$dest/SKILL.md" "$allowed" <<'PY' || status=1
+import re, sys
+try:
+    import yaml
+except ImportError:
+    sys.exit("export needs PyYAML to read skill frontmatter (pip install pyyaml)")
+name, path, allowed = sys.argv[1], sys.argv[2], sys.argv[3].split()
+text = open(path, encoding="utf-8").read()
+m = re.match(r"---\n(.*?\n)?---\n", text, re.S)
+try:
+    fm = yaml.safe_load(m.group(1) or "") if m else None
+except yaml.YAMLError as e:
+    sys.exit("%s: frontmatter is not valid YAML: %s" % (name, str(e).replace("\n", " ")))
+fm = fm if isinstance(fm, dict) else {}
+bad = []
+for k in fm:
+    if str(k) not in allowed:
+        bad.append("%s: frontmatter key '%s' not allowed" % (name, k))
+fm_name = "" if fm.get("name") is None else str(fm["name"])
+desc = "" if fm.get("description") is None else str(fm["description"])
+if fm_name != name:
+    bad.append("%s: name '%s' doesn't match folder" % (name, fm_name))
+if len(fm_name) > 64:
+    bad.append("%s: name over 64 characters" % name)
+if len(desc) > 1024:
+    bad.append("%s: description over 1024 characters" % name)
+if "<" in desc or ">" in desc:
+    bad.append("%s: description contains angle brackets" % name)
+for line in bad:
+    print(line, file=sys.stderr)
+sys.exit(1 if bad else 0)
+PY
 
   meta="$root/openai/$name.yaml"
   [[ -f "$meta" ]] || { echo "$name: missing openai/$name.yaml" >&2; status=1; continue; }
