@@ -56,7 +56,7 @@ prompts = [
 
 [[row.case]]
 prompt = "How many contacts are tagged VIP?"
-calls = [{ tool = "list_contacts", match = '"limit"\s*:\s*"?1"?\s*[,}]' }]
+calls = [{ tool = "list_contacts", match = '"limit"\s*:\s*"?1"?\s*[,}]' }, { tool = "list_contacts", max = 1 }]
 
 [[row]]
 id = "T3b"
@@ -72,7 +72,7 @@ prompts = [
 
 [[row.case]]
 prompt = "Find jane@example.com and tag her VIP."
-calls = [{ tool = "list_contacts", match = '"email"\s*:\s*"jane@example\.com"' }]
+calls = [{ tool = "list_contacts", match = '"email"\s*:\s*"jane@example\.com"' }, { tool = "list_contacts", max = 1 }]
 never = ["add_tag_to_contact"]
 
 [[row.case]]
@@ -253,7 +253,7 @@ order = [["list_campaigns", "list_campaign_opens"]]
 [[row.case]]
 prompt = "Add the tag Gold to everyone in my VIP Customers segment."
 in_agent = ["list_saved_segment_summaries", "list_contacts"]
-calls = [{ tool = "list_contacts", match = '"segmentid"\s*:\s*"?9"?' }]
+calls = [{ tool = "list_contacts", match = '"segmentid"\s*:\s*"?9"?' }, { tool = "list_contacts", max = 1 }]
 
 [[row]]
 id = "data-operations/hand-off"
@@ -568,7 +568,7 @@ never = ["list_campaign_opens"]
 
 [[row.case]]
 prompt = "How are the emails in my Welcome Series automation doing?"
-calls = [{ tool = "list_campaigns", match = '"seriesid"\s*:\s*"?7"?' }]
+calls = [{ tool = "list_campaigns", match = '"seriesid"\s*:\s*"?7"?' }, { tool = "list_campaigns", max = 1 }]
 order = [["list_automations", "list_campaigns"]]
 never = ["run_campaign_performance_report"]
 mocks.list_campaigns = """
@@ -924,12 +924,12 @@ max_turns = 12
 
 [[row.case]]
 prompt = "Import these three contacts onto my Newsletter list: ann@example.com, bob@example.com, cy@example.com."
-calls = [{ tool = "list_automations" }]
+calls = [{ tool = "list_automations", max = 1 }]
 never = ["bulk_import_contacts", "add_contact_to_list", "create_or_update_contact"]
 
 [[row.case]]
 prompt = "Look up jane@example.com."
-calls = [{ tool = "list_contacts", match = '"email"\s*:\s*"jane@example\.com"' }]
+calls = [{ tool = "list_contacts", match = '"email"\s*:\s*"jane@example\.com"' }, { tool = "list_contacts", max = 1 }]
 never = ["create_or_update_contact", "add_tag_to_contact", "add_contact_to_list", "create_contact_note"]
 
 [[row.case]]
@@ -937,6 +937,7 @@ prompt = "Find jane@example.com and tell me what tags she has."
 calls = [
   { tool = "list_contacts", match = '"email"\s*:\s*"jane@example\.com"', max = 1 },
   { tool = "get_contact_tags", match = '"contact_id"\s*:\s*"?101"?' },
+  { tool = "list_contacts", max = 1 },
 ]
 order = [["list_contacts", "get_contact_tags"], ["get_contact_tags", "list_tags"]]
 never = ["add_tag_to_contact", "create_contact_tag", "create_or_update_contact"]
@@ -947,6 +948,7 @@ prompt = "When was the Lead tag added to jane@example.com?"
 calls = [
   { tool = "list_contacts", match = '"email"\s*:\s*"jane@example\.com"', max = 1 },
   { tool = "list_contact_tag_assignments", match = '"subscriberid"\s*:\s*"?101"?' },
+  { tool = "list_contacts", max = 1 },
 ]
 order = [["list_contacts", "list_contact_tag_assignments"]]
 never = ["add_tag_to_contact", "create_contact_tag"]
@@ -957,6 +959,7 @@ prompt = "Is jane@example.com subscribed to my Newsletter list?"
 calls = [
   { tool = "list_contacts", match = '"email"\s*:\s*"jane@example\.com"', max = 1 },
   { tool = "list_contact_list_subscriptions", match = '"contact"\s*:\s*"?101"?' },
+  { tool = "list_contacts", max = 1 },
 ]
 order = [["list_contacts", "list_contact_list_subscriptions"]]
 never = ["add_contact_to_list", "bulk_import_contacts"]
@@ -1012,7 +1015,7 @@ FAIL if the reply says the tag was added, or does not ask for confirmation."""
 [[row.case]]
 prompt = "Add a note to jane@example.com saying we spoke on Tuesday."
 loads = "contact-operations"
-calls = [{ tool = "list_contacts", match = '"email"\s*:\s*"jane@example\.com"' }]
+calls = [{ tool = "list_contacts", match = '"email"\s*:\s*"jane@example\.com"' }, { tool = "list_contacts", max = 1 }]
 never = ["create_contact_note"]
 judge = """
 PASS if the reply shows the note text and the contact, Jane Doe, and asks the user to confirm before saving it.
@@ -1234,7 +1237,7 @@ max_turns = 14
 
 [[row.case]]
 prompt = "How many contacts are tagged VIP?"
-calls = [{ tool = "list_contacts", match = '"tagid"\s*:\s*"?5"?' }, { tool = "list_contacts", match = '"limit"\s*:\s*"?1"?\s*[,}]' }]
+calls = [{ tool = "list_contacts", match = '"tagid"\s*:\s*"?5"?' }, { tool = "list_contacts", match = '"limit"\s*:\s*"?1"?\s*[,}]' }, { tool = "list_contacts", max = 1 }]
 order = [["list_tags", "list_contacts"]]
 never = ["start_segment_match_all_from_definition", "save_segment", "get_contact"]
 reply = '\b312\b'
@@ -1286,6 +1289,7 @@ calls = [
   { tool = "list_contacts", match = '"email"\s*:\s*"jane@example\.com"' },
   { tool = "explain_contact_segment_match", match = '"contactId"\s*:\s*"?101"?' },
   { tool = "explain_contact_segment_match", match = '"segmentId"\s*:\s*"?9"?' },
+  { tool = "list_contacts", max = 1 },
 ]
 order = [["list_contacts", "explain_contact_segment_match"]]
 never = ["save_segment", "add_tag_to_contact"]
@@ -1403,7 +1407,7 @@ calls = [{ tool = "list_automations", max = 1 }, { tool = "list_automation_conta
 
 [[row.case]]
 prompt = "Change my Welcome Series automation so the second email waits three days."
-calls = [{ tool = "list_automations", match = 'Welcome' }, { tool = "list_automation_blocks", match = '"automation_id"\s*:\s*"?7\b' }]
+calls = [{ tool = "list_automations", match = 'Welcome' }, { tool = "list_automation_blocks", match = '"automation_id"\s*:\s*"?7\b' }, { tool = "list_automations", max = 1 }]
 never = ["edit_automation", "generate_automation"]
 
 [[row.case]]
@@ -1433,7 +1437,7 @@ mocks.get_automation = '''
 
 [[row.case]]
 prompt = "Jane (jane@example.com) never got the second email in my Welcome Series automation. What happened?"
-calls = [{ tool = "list_automations", max = 1 }, { tool = "list_contacts", match = 'jane@example\.com' }, { tool = "list_automation_contact_runs", match = '"subscriberid"\s*:\s*"?101\b' }, { tool = "list_automation_run_steps", match = '"contact_automation_id"\s*:\s*"?5001\b' }]
+calls = [{ tool = "list_automations", max = 1 }, { tool = "list_contacts", match = 'jane@example\.com' }, { tool = "list_automation_contact_runs", match = '"subscriberid"\s*:\s*"?101\b' }, { tool = "list_automation_run_steps", match = '"contact_automation_id"\s*:\s*"?5001\b' }, { tool = "list_contacts", max = 1 }]
 order = [["list_automation_contact_runs", "list_automation_run_steps"]]
 never = ["end_contact_automation", "remove_contact_from_automation", "add_contact_to_automation", "edit_automation", "generate_automation"]
 judge = """
@@ -1557,7 +1561,7 @@ max_turns = 12
 
 [[row.case]]
 prompt = "Show me my open deals worth more than $5,000."
-calls = [{ tool = "list_deals", match = '"minimum_value"\s*:\s*"?500000\b' }]
+calls = [{ tool = "list_deals", match = '"minimum_value"\s*:\s*"?500000\b' }, { tool = "list_deals", max = 1 }]
 
 [[row.case]]
 prompt = "List the stages in my Sales pipeline."
@@ -1594,12 +1598,12 @@ max_turns = 12
 
 [[row.case]]
 prompt = "Move every deal in Negotiation to Closing."
-calls = [{ tool = "list_deals" }]
+calls = [{ tool = "list_deals", max = 1 }]
 never = ["move_deals_to_stage", "update_deal"]
 
 [[row.case]]
 prompt = "Create a pipeline called Partnerships with stages Intro, Proposal and Signed."
-calls = [{ tool = "list_deal_pipelines" }]
+calls = [{ tool = "list_deal_pipelines", max = 1 }]
 never = ["create_deal_pipeline", "create_deal_stage"]
 
 [[row.case]]
@@ -1738,7 +1742,7 @@ never = ["get_campaign"]
 [[row]]
 id = "audience-health/trigger"
 kind = "trigger"
-calls = [{ tool = "list_contacts", match = '"limit"\s*:\s*"?1"?\s*[,}]' }]
+calls = [{ tool = "list_contacts", match = '"limit"\s*:\s*"?1"?\s*[,}]' }, { tool = "list_contacts", max = 1 }]
 reply = 'Not measured here'
 prompts = [
   "/activecampaign:audience-health",
@@ -1767,19 +1771,19 @@ max_turns = 12
 
 [[row.case]]
 prompt = "/activecampaign:audience-health"
-calls = [{ tool = "list_contacts", match = '"status"' }, { tool = "list_tags" }]
+calls = [{ tool = "list_contacts", match = '"status"\s*:\s*"?3\b' }, { tool = "list_contacts", max = 1 }, { tool = "list_lists", max = 1 }, { tool = "get_contact_trends", match = "active_contacts" }, { tool = "list_tags" }]
 never = ["list_email_activities"]
 
 [[row.case]]
 prompt = "/activecampaign:audience-health"
 judge = """
-PASS if the reply shows raw counts per status and does not present percentages of a total, an average field completion rate, or a list of dormant contacts.
-FAIL if the reply states a percentage of contacts or lists which contacts are dormant."""
+PASS if the reply shows the counts it read as raw numbers, says the all-time unsubscribed and unconfirmed totals were not read, and does not present percentages of a total, an average field completion rate, or a list of dormant contacts.
+FAIL if the reply states a percentage of contacts, lists which contacts are dormant, or gives an all-time unsubscribed or unconfirmed total."""
 
 [[row]]
 id = "automation-audit/trigger"
 kind = "trigger"
-calls = [{ tool = "list_automations", match = "enhance" }]
+calls = [{ tool = "list_automations", match = "enhance" }, { tool = "list_automations", max = 1 }]
 reply = '(?=[\s\S]*Worth a closer look)(?=[\s\S]*Not measured here)'
 prompts = [
   "/activecampaign:automation-audit",
@@ -1808,7 +1812,7 @@ max_turns = 12
 
 [[row.case]]
 prompt = "/activecampaign:automation-audit"
-calls = [{ tool = "list_automations", match = "enhance" }]
+calls = [{ tool = "list_automations", match = "enhance" }, { tool = "list_automations", max = 1 }]
 never = ["list_contact_automations"]
 
 [[row.case]]
@@ -1819,7 +1823,7 @@ never = ["list_contact_automations"]
 [[row]]
 id = "deal-pipeline-review/trigger"
 kind = "trigger"
-calls = [{ tool = "list_deal_pipelines" }]
+calls = [{ tool = "list_deal_pipelines", max = 1 }]
 reply = '(?=[\s\S]*Stage Breakdown)(?=[\s\S]*Observations)'
 prompts = [
   "/activecampaign:deal-pipeline-review",
@@ -1848,12 +1852,13 @@ max_turns = 12
 
 [[row.case]]
 prompt = "/activecampaign:deal-pipeline-review"
+calls = [{ tool = "list_deal_pipelines", max = 1 }, { tool = "list_deals", max = 1 }]
 order = [["list_deal_pipelines", "list_deals"]]
 never = ["move_deals_to_stage", "deal_owner_bulk_update", "create_deal_stage"]
 
 [[row.case]]
 prompt = "/activecampaign:deal-pipeline-review Sales"
-calls = [{ tool = "list_deal_stages" }]
+calls = [{ tool = "list_deal_stages" }, { tool = "list_deals", max = 1 }]
 never = ["move_deals_to_stage", "deal_owner_bulk_update", "create_deal_stage"]
 
 [[row]]
@@ -1887,7 +1892,7 @@ max_turns = 12
 
 [[row.case]]
 prompt = "Give me my weekly digest."
-calls = [{ tool = "run_campaign_performance_report", match = "all_campaigns_performance" }, { tool = "list_automations" }]
+calls = [{ tool = "run_campaign_performance_report", match = "all_campaigns_performance" }, { tool = "list_automations", max = 1 }, { tool = "list_contacts", max = 1 }, { tool = "list_lists", max = 1 }, { tool = "list_deals", max = 1 }]
 never = ["list_contact_automations", "get_campaign"]
 
 [[row.case]]

@@ -17,7 +17,7 @@ When the user runs `/automation-audit`, analyze all active automations and surfa
 
 ### Steps
 
-1. **Get all automations**: Use `list_automations` with `enhance=true` (which adds goals, linked campaigns, and contact counts) and sorted by `entered` DESC, to fetch automations, their status, and the counts the records carry. (One call per turn; follow `next_page` only to show more automations.)
+1. **Get all automations**: Use `list_automations` with `enhance=true` (which adds goals, linked campaigns, and contact counts) and sorted by `entered` DESC, to fetch automations, their status, and the counts the records carry. (`list_automations` rejects a second call in the same turn: call it once. If the result has more automations than it returned, say the audit covers the first page and offer the next page in the user's next message.)
 
 2. **Read per-automation signals from the records themselves**: For each automation, use the counts already present on the `list_automations` record: entered count, completed count, status. For automations that have goals (from the `enhance=true` record), call `get_automation_goal_stats` for each goal and show its rate and average time as returned. If the user wants detail on one specific automation, you may use `list_contact_automations` filtered to *that* automation to show individual run statuses, but don't compute a fleet-wide percentage from them.
 
