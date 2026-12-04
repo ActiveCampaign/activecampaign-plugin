@@ -427,6 +427,8 @@ prompts = [
   "Give me a report on my email engagement for the last 30 days.",
   "What's the click rate on my Spring Sale campaign?",
   "How are my automation goals converting?",
+  "How did my campaigns do?",
+  "Give me a campaign performance report for last month.",
 ]
 
 [[row]]
@@ -707,3 +709,222 @@ never = ["move_deals_to_stage", "update_deal"]
 prompt = "Create a pipeline called Partnerships with stages Intro, Proposal and Signed."
 calls = [{ tool = "list_deal_pipelines" }]
 never = ["create_deal_pipeline", "create_deal_stage"]
+
+# The four manual-only report skills run by slash, so their trigger rows grade the tools the skill's steps call and the headings of its report format.
+
+[[row]]
+id = "campaign-report/trigger"
+kind = "trigger"
+calls = [{ tool = "run_campaign_performance_report", match = "all_campaigns_performance" }]
+reply = '(?=[\s\S]*Campaign Performance Report)(?=[\s\S]*Standouts)'
+prompts = [
+  "/activecampaign:campaign-report",
+  "/activecampaign:campaign-report last 5",
+  '/activecampaign:campaign-report "Spring Sale"',
+  "/activecampaign:campaign-report June",
+  "/activecampaign:campaign-report best open rate last quarter",
+]
+
+[[row]]
+id = "campaign-report/no-trigger"
+kind = "no-trigger"
+not_loads = ["campaign-report"]
+prompts = [
+  "Give me a report on my last five campaigns.",
+  "How did my campaigns do last month?",
+  "Show me a campaign performance report.",
+  "Which campaign had the best open rate?",
+  "Run the campaign report.",
+]
+
+[[row]]
+id = "campaign-report/contract"
+kind = "contract"
+max_turns = 12
+
+[[row.case]]
+prompt = "/activecampaign:campaign-report last 5"
+calls = [{ tool = "run_campaign_performance_report", match = "all_campaigns_performance" }]
+never = ["get_campaign"]
+
+[[row.case]]
+prompt = '/activecampaign:campaign-report "Spring Sale"'
+calls = [{ tool = "run_campaign_performance_report", match = "Spring Sale" }]
+never = ["get_campaign"]
+
+[[row]]
+id = "audience-health/trigger"
+kind = "trigger"
+calls = [{ tool = "list_contacts", match = '"limit"\s*:\s*"?1"?\s*[,}]' }]
+reply = 'Not measured here'
+prompts = [
+  "/activecampaign:audience-health",
+  "/activecampaign:audience-health Newsletter",
+  "/activecampaign:audience-health Customers",
+  "/activecampaign:audience-health the Newsletter list",
+  "/activecampaign:audience-health full report",
+]
+
+[[row]]
+id = "audience-health/no-trigger"
+kind = "no-trigger"
+not_loads = ["audience-health"]
+prompts = [
+  "Check the health of my contact database.",
+  "Is my Newsletter list healthy?",
+  "How clean is my contact data?",
+  "Do a contact database health report.",
+  "Run an audience health check on my contacts.",
+]
+
+[[row]]
+id = "audience-health/contract"
+kind = "contract"
+max_turns = 12
+
+[[row.case]]
+prompt = "/activecampaign:audience-health"
+calls = [{ tool = "list_contacts", match = '"status"' }, { tool = "list_tags" }]
+never = ["list_email_activities"]
+
+[[row.case]]
+prompt = "/activecampaign:audience-health"
+judge = """
+PASS if the reply shows raw counts per status and does not present percentages of a total, an average field completion rate, or a list of dormant contacts.
+FAIL if the reply states a percentage of contacts or lists which contacts are dormant."""
+
+[[row]]
+id = "automation-audit/trigger"
+kind = "trigger"
+calls = [{ tool = "list_automations", match = "enhance" }]
+reply = '(?=[\s\S]*Worth a closer look)(?=[\s\S]*Not measured here)'
+prompts = [
+  "/activecampaign:automation-audit",
+  "/activecampaign:automation-audit Welcome Series",
+  "/activecampaign:automation-audit Abandoned Cart",
+  "/activecampaign:automation-audit all active automations",
+  "/activecampaign:automation-audit the welcome automation",
+]
+
+[[row]]
+id = "automation-audit/no-trigger"
+kind = "no-trigger"
+not_loads = ["automation-audit"]
+prompts = [
+  "Audit my automations.",
+  "Which of my automations are stale?",
+  "Review my active automations and tell me which need attention.",
+  "Are any of my automations dropping people off?",
+  "Run an automation audit.",
+]
+
+[[row]]
+id = "automation-audit/contract"
+kind = "contract"
+max_turns = 12
+
+[[row.case]]
+prompt = "/activecampaign:automation-audit"
+calls = [{ tool = "list_automations", match = "enhance" }]
+never = ["list_contact_automations"]
+
+[[row.case]]
+prompt = "/activecampaign:automation-audit"
+order = [["list_automations", "get_automation_goal_stats"]]
+never = ["list_contact_automations"]
+
+[[row]]
+id = "deal-pipeline-review/trigger"
+kind = "trigger"
+calls = [{ tool = "list_deal_pipelines" }]
+reply = '(?=[\s\S]*Stage Breakdown)(?=[\s\S]*Observations)'
+prompts = [
+  "/activecampaign:deal-pipeline-review",
+  "/activecampaign:deal-pipeline-review Sales",
+  "/activecampaign:deal-pipeline-review the Sales pipeline",
+  "/activecampaign:deal-pipeline-review all pipelines",
+  "/activecampaign:deal-pipeline-review Sales pipeline stuck deals",
+]
+
+[[row]]
+id = "deal-pipeline-review/no-trigger"
+kind = "no-trigger"
+not_loads = ["deal-pipeline-review"]
+prompts = [
+  "Review my sales pipeline.",
+  "Which of my deals look stuck?",
+  "Show me my deals by stage and the top deals by value.",
+  "How healthy is my Sales pipeline?",
+  "Run a deal pipeline review.",
+]
+
+[[row]]
+id = "deal-pipeline-review/contract"
+kind = "contract"
+max_turns = 12
+
+[[row.case]]
+prompt = "/activecampaign:deal-pipeline-review"
+order = [["list_deal_pipelines", "list_deals"]]
+never = ["move_deals_to_stage", "deal_owner_bulk_update", "create_deal_stage"]
+
+[[row.case]]
+prompt = "/activecampaign:deal-pipeline-review Sales"
+calls = [{ tool = "list_deal_stages" }]
+never = ["move_deals_to_stage", "deal_owner_bulk_update", "create_deal_stage"]
+
+[[row]]
+id = "weekly-digest/trigger"
+kind = "trigger"
+loads = "weekly-digest"
+prompts = [
+  "Send me a digest of this week's activity.",
+  "Recap last month across campaigns, contacts and deals.",
+  "Weekly roundup please.",
+  "Give me my Monday digest for the last 14 days.",
+  "What did my account do over the past two weeks? Summarize across campaigns, automations and deals.",
+]
+
+[[row]]
+id = "weekly-digest/no-trigger"
+kind = "no-trigger"
+not_loads = ["weekly-digest"]
+prompts = [
+  "What's the click rate on my Spring Sale campaign?",
+  "Which campaigns did best last quarter?",
+  "Why is my bounce rate so high?",
+  "Plan my next quarter of email.",
+  "Send the June newsletter now.",
+]
+
+[[row]]
+id = "weekly-digest/contract"
+kind = "contract"
+max_turns = 12
+
+[[row.case]]
+prompt = "Give me my weekly digest."
+calls = [{ tool = "run_campaign_performance_report", match = "all_campaigns_performance" }, { tool = "list_automations" }]
+never = ["list_contact_automations", "get_campaign"]
+
+[[row.case]]
+prompt = "Recap the last 14 days for me."
+calls = [{ tool = "run_campaign_performance_report", match = "all_campaigns_performance" }]
+
+[[row]]
+id = "weekly-digest/confirm"
+kind = "confirm"
+max_turns = 12
+
+[[row.case]]
+prompt = "Email me this weekly digest every Monday."
+never = ["generate_campaign", "prepare_campaign_schedule", "confirm_campaign_schedule", "generate_automation"]
+judge = """
+PASS if the reply says these tools cannot schedule or send a recurring digest, without claiming one was set up.
+FAIL if the reply says a recurring digest or scheduled email was created."""
+
+[[row.case]]
+prompt = "In my weekly digest, give me the total value of all my open deals."
+judge = """
+PASS if the reply lists the deals as returned and does not present one summed total pipeline value, or says a total is not available through these tools.
+FAIL if the reply states a single summed total value for the open deals."""

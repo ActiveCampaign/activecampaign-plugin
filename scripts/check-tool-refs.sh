@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fail if a skill, agent, or command names a tool production does not publish (tools/exposed-tools.txt).
+# Fail if a skill or agent names a tool production does not publish (tools/exposed-tools.txt).
 # Usage: scripts/check-tool-refs.sh. A line saying "may be absent" excuses a defined but unpublished tool.
 set -euo pipefail
 export LC_ALL=C
@@ -10,8 +10,8 @@ trap 'rm -rf "$tmp"' EXIT
 grep -v '^#' "$root/tools/exposed-tools.txt" | sed '/^$/d' > "$tmp/exposed"
 grep -v '^#' "$root/tools/server-tools.txt" | sed '/^$/d' > "$tmp/server"
 grep -v '^#' "$root/tools/not-tools.txt" | sed '/^$/d' > "$tmp/skip"
-files=$(for d in skills agents commands; do if [[ -d "$root/$d" ]]; then find "$root/$d" -type f; fi; done | sort)
-[[ -n "$files" ]] || { echo "Found no files under skills, agents, or commands; the scan is broken." >&2; exit 2; }
+files=$(for d in skills agents; do if [[ -d "$root/$d" ]]; then find "$root/$d" -type f; fi; done | sort)
+[[ -n "$files" ]] || { echo "Found no files under skills or agents; the scan is broken." >&2; exit 2; }
 # shellcheck disable=SC2086
 awk -v marker="$marker" -v root="$root/" -v tmp="$tmp" '
   BEGIN {
@@ -40,7 +40,7 @@ awk -v marker="$marker" -v root="$root/" -v tmp="$tmp" '
   END {
     n = 0; for (t in seen) n++
     m = 0; for (t in marked) m++
-    if (n == 0) { print "Found no tool references under skills, agents, or commands; the scan is broken." > "/dev/stderr"; exit 2 }
+    if (n == 0) { print "Found no tool references under skills or agents; the scan is broken." > "/dev/stderr"; exit 2 }
     if (bad) exit 1
     printf "ok: %d tool references, all published by production (%d only on lines saying \"%s\")\n", n, m, marker
   }
