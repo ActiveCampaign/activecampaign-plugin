@@ -1,55 +1,38 @@
 #!/usr/bin/env bash
-# Build the ChatGPT (OpenAI) plugin package from this repo's skills.
+# Build the ChatGPT (OpenAI) plugin package from this repo alone.
 #
 # The skills here are the source of truth. This script reshapes them for
-# OpenAI's skill format and keeps the existing ChatGPT listing's identity
-# (app id, publisher, descriptions) by reusing the previous package's manifest.
+# OpenAI's skill format. The listing identity (app id, publisher, descriptions)
+# is openai/plugin.json, the version is the root plugin.json, and the release
+# notes are the optional openai/release-notes.md.
 #
 # Usage:
-#   scripts/export-openai.sh <previous-package.zip|dir> <new-version> [release-notes-file]
+#   scripts/export-openai.sh
 # Output:
-#   dist/openai/                              the unpacked package
-#   dist/activecampaign-chatgpt-<version>.zip the zip to submit
+#   dist/openai/                            the unpacked package
+#   dist/activecampaign-chatgpt.zip         the zip to submit (same bytes for the same commit)
+#   dist/activecampaign-chatgpt.zip.sha256  its checksum
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-prev=${1:?usage: $0 <previous-package.zip|dir> <new-version> [release-notes-file]}
-version=${2:?usage: $0 <previous-package.zip|dir> <new-version> [release-notes-file]}
-notes=${3:-}
 out="$root/dist/openai"
 mcp_url=$(sed -nE 's/.*"url": *"([^"]+)".*/\1/p' "$root/mcp.json" | head -1)
 [[ -n "$mcp_url" ]] || { echo "no url in mcp.json" >&2; exit 1; }
 
-# Previous package: unzip into a scratch dir if needed.
-work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
-if [[ -f "$prev" ]]; then unzip -q "$prev" -d "$work/prev"; prev="$work/prev"; fi
-[[ -f "$prev/.codex-plugin/plugin.json" ]] || { echo "no .codex-plugin/plugin.json in previous package" >&2; exit 1; }
+rm -rf "$out"; mkdir -p "$out/.codex-plugin" "$out/skills"
 
-rm -rf "$out"; mkdir -p "$out/.codex-plugin" "$out/assets" "$out/skills"
-
-# Manifest: same identity, new version, optional new release notes.
-python3 - "$prev/.codex-plugin/plugin.json" "$out/.codex-plugin/plugin.json" "$version" "$notes" <<'PY'
-import json, sys
-src, dst, version, notes = sys.argv[1:5]
-m = json.load(open(src))
-m["version"] = version
-if notes:
+# Manifest: listing identity from openai/plugin.json, version from plugin.json.
+python3 -I - "$root/openai/plugin.json" "$root/plugin.json" "$root/openai/release-notes.md" "$out/.codex-plugin/plugin.json" <<'PY'
+import json, os, sys
+listing, root_manifest, notes, dst = sys.argv[1:5]
+m = json.load(open(listing))
+m["version"] = json.load(open(root_manifest))["version"]
+if os.path.isfile(notes):
     m.setdefault("extensions", {}).setdefault("com.openai", {}).setdefault("publication", {})["release_notes"] = open(notes).read().strip()
-else:
-    print("warning: release_notes kept from the previous package; pass a notes file to replace them", file=sys.stderr)
-json.dump(m, open(dst, "w"), indent=2)
-open(dst, "a").write("\n")
+with open(dst, "w") as f:
+    json.dump(m, f, indent=2, sort_keys=True)
+    f.write("\n")
 PY
-cat > "$out/.mcp.json" <<JSON
-{
-  "mcpServers": {
-    "activecampaign": {
-      "url": "$mcp_url"
-    }
-  }
-}
-JSON
-cp "$root/assets/activecampaign-icon.png" "$out/assets/"
 
 allowed='name description license allowed-tools metadata'
 status=0
@@ -97,7 +80,12 @@ YAML
 done
 (( status == 0 )) || { echo "export failed validation" >&2; exit 1; }
 
-zip_path="$root/dist/activecampaign-chatgpt-$version.zip"
-rm -f "$zip_path"
-(cd "$out" && zip -qr "$zip_path" .codex-plugin .mcp.json assets skills)
+# Reproducible zip: sorted entries, fixed mtime and zone, fixed modes, no extra fields.
+find "$out" -type d -exec chmod 755 {} +
+find "$out" -type f -exec chmod 644 {} +
+find "$out" -exec env TZ=UTC touch -t 198001010000 {} +
+zip_path="$root/dist/activecampaign-chatgpt.zip"
+rm -f "$zip_path" "$zip_path.sha256"
+(cd "$out" && find .codex-plugin skills -type f | LC_ALL=C sort | TZ=UTC zip -q -X -D "$zip_path" -@)
+(cd "$root/dist" && { sha256sum activecampaign-chatgpt.zip 2>/dev/null || shasum -a 256 activecampaign-chatgpt.zip; } > activecampaign-chatgpt.zip.sha256)
 echo "built $zip_path"
