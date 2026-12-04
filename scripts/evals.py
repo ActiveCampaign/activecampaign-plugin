@@ -25,8 +25,8 @@ MCP_PREFIX = f"mcp__plugin_{SERVER}_{SERVER}__"
 MOCK_CAP = 255
 TOKEN = re.compile(r"[a-z][a-z0-9]*(?:_[a-z0-9]+)+")
 # Default share of a row's cases that must pass; None means all of them.
-KINDS = {"collision": 0.8, "trigger": 0.8, "no-trigger": None, "contract": None, "confirm": None}
-MINIMUM = {"collision": 5, "trigger": 5, "no-trigger": 5, "contract": 2, "confirm": 2}
+KINDS = {"collision": 0.8, "trigger": 0.8, "no-trigger": None, "contract": None, "confirm": None, "unattended": None}
+MINIMUM = {"collision": 5, "trigger": 5, "no-trigger": 5, "contract": 2, "confirm": 2, "unattended": 1}
 CASE_KEYS = {"prompt", "loads", "not_loads", "agent", "not_agents", "in_agent", "calls", "never", "omits", "order", "reply", "judge", "mocks", "max_turns"}
 # A skill that must have a case asserting a call never sets a property: skill -> (tool, object holding it, property).
 REQUIRED_OMITS = {"segments": ("start_segment_match_all_from_definition", "attributes", "name")}
@@ -254,6 +254,9 @@ def check_skills_covered(rows, skills=ROOT / "skills", writes=None):
         manual = manual_only(skills / skill)
         waived = manual and not unheld
         needed = ("trigger", "no-trigger", "contract") if waived else ("trigger", "no-trigger", "contract", "confirm")
+        # A skill that names a write tool must also show it does not write when no user is there to say yes.
+        if not waived and names_writes(skills / skill, writes):
+            needed += ("unattended",)
         if missing := [k for k in needed if (skill, k) not in kinds]:
             why = f" (it names write tools {', '.join(sorted(unheld))} that no row of its own asserts it never calls)" if unheld and manual else ""
             raise SuiteError(f"skills/{skill} has no {', '.join(missing)} row in evals/suite.toml{why}")
@@ -296,7 +299,7 @@ def check_omit_fixtures():
 
 
 def check_waiver_fixtures():
-    """Prove the confirm waiver on tests/evals-waiver: it must reject a manual-only skill that names an unasserted write tool."""
+    """Prove the confirm waiver and the unattended requirement on tests/evals-waiver."""
     writes, skills = write_tools(), ROOT / "tests" / "evals-waiver" / "skills"
     if "create_deal" not in writes or "list_deals" in writes:
         raise SuiteError("tools/tool-definitions.json no longer marks create_deal as a write and list_deals as read-only")
@@ -308,7 +311,10 @@ def check_waiver_fixtures():
     cases = [
         ("manual-writes", base, "names write tools create_deal"),
         ("manual-writes", dict(base, contract=["create_deal"]), None),
-        ("manual-writes", dict(base, confirm=[]), None),
+        ("manual-writes", dict(base, confirm=[]), "has no unattended row"),
+        ("manual-writes", dict(base, confirm=[], unattended=[]), None),
+        ("auto-writes", dict(base, confirm=[]), "has no unattended row"),
+        ("auto-writes", dict(base, confirm=[], unattended=[]), None),
         ("manual-reads", base, None),
         ("auto-reads", base, "has no confirm row"),
     ]
