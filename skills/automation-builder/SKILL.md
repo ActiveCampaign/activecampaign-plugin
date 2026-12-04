@@ -1,6 +1,6 @@
 ---
 name: automation-builder
-description: Designs, builds, edits, and troubleshoots ActiveCampaign automations. Use for welcome, nurture, re-engagement, or abandoned cart workflows; changing one; choosing triggers, conditions, or exits; enrolling or removing contacts; or fixing one that isn't working.
+description: Designs, builds, edits, and troubleshoots ActiveCampaign automations. Use for welcome, nurture, re-engagement, or abandoned cart workflows; changing one; choosing triggers, conditions, or exits; enrolling or removing contacts; or fixing one that isn't working. Does not report automation email performance (opens and clicks per automation email); reporting-analyst does.
 license: MIT
 compatibility: Requires a connection to your ActiveCampaign account's MCP server (ActiveCampaign > Settings > Developer > MCP).
 ---
