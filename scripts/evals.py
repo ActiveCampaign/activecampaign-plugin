@@ -33,7 +33,7 @@ REQUIRED_OMITS = {"segments": ("start_segment_match_all_from_definition", "attri
 # A skill whose confirm row must assert a write tool is never called before a yes: skill -> tool.
 REQUIRED_CONFIRM_NEVER = {"automation-builder": "end_contact_automation"}
 # Contract cases a skill must keep: skill -> tools its own contract rows must assert a call to.
-REQUIRED_CALLS = {"reporting-analyst": ("get_conversion_metrics", "list_business_goals_with_conversions", "get_ecom_revenue_summary", "list_ecom_top_products", "list_contact_conversions")}
+REQUIRED_CALLS = {"contact-operations": ("list_contacts", "get_contact_tags", "list_import_history", "list_import_failed_rows", "list_list_exclusions"), "reporting-analyst": ("get_conversion_metrics", "list_business_goals_with_conversions", "get_ecom_revenue_summary", "list_ecom_top_products", "list_contact_conversions")}
 # How many levels of braces and brackets the omits pattern skips inside the object it reads.
 OMIT_DEPTH = 5
 ROW_KEYS = CASE_KEYS - {"prompt"} | {"id", "kind", "job", "prompts", "case"}

@@ -1,6 +1,6 @@
 interface:
   display_name: "ActiveCampaign Contact Operations"
-  short_description: "Safely manage contacts, tags, lists, and fields"
+  short_description: "Find one contact, read it, and change it safely"
   icon_small: "./assets/activecampaign-icon.png"
   icon_large: "./assets/activecampaign-icon.png"
-  default_prompt: "Use $contact-operations to organize and safely update my contacts."
+  default_prompt: "Use $contact-operations to find a contact and show me its tags and notes."
