@@ -1,0 +1,1 @@
+{"notes": [{"id": "61", "note": "Called about renewal and asked for annual billing.", "is_draft": "0", "cdate": "2026-11-20T10:00:00-05:00", "mdate": "2026-11-20T10:00:00-05:00", "relid": "101", "reltype": "Subscriber", "owner": {"id": "101", "type": "contact"}, "user": "1", "userid": "1"}]}
