@@ -31,9 +31,9 @@ CASE_KEYS = {"prompt", "loads", "not_loads", "agent", "not_agents", "in_agent", 
 # A skill that must have a case asserting a call never sets a property: skill -> (tool, object holding it, property).
 REQUIRED_OMITS = {"segments": ("start_segment_match_all_from_definition", "attributes", "name")}
 # A skill whose confirm row must assert a write tool is never called before a yes: skill -> tool.
-REQUIRED_CONFIRM_NEVER = {"automation-builder": "end_contact_automation"}
+REQUIRED_CONFIRM_NEVER = {"automation-builder": "end_contact_automation", "deliverability-advisor": "bulk_import_contacts"}
 # Contract cases a skill must keep: skill -> tools its own contract rows must assert a call to.
-REQUIRED_CALLS = {"contact-operations": ("list_contacts", "get_contact_tags", "list_import_history", "list_import_failed_rows", "list_list_exclusions"), "reporting-analyst": ("get_conversion_metrics", "list_business_goals_with_conversions", "get_ecom_revenue_summary", "list_ecom_top_products", "list_contact_conversions")}
+REQUIRED_CALLS = {"deliverability-advisor": ("check_from_domain_authentication", "check_dkim_records", "list_campaign_bounces", "list_contact_bounce_logs", "run_campaign_performance_report"), "contact-operations": ("list_contacts", "get_contact_tags", "list_import_history", "list_import_failed_rows", "list_list_exclusions"), "reporting-analyst": ("get_conversion_metrics", "list_business_goals_with_conversions", "get_ecom_revenue_summary", "list_ecom_top_products", "list_contact_conversions")}
 # How many levels of braces and brackets the omits pattern skips inside the object it reads.
 OMIT_DEPTH = 5
 ROW_KEYS = CASE_KEYS - {"prompt"} | {"id", "kind", "job", "prompts", "case"}
@@ -454,6 +454,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check", help="build the suite without running it, and check the expected-failure list")
+    w = sub.add_parser("writes", help="print the write tools a skill folder names, one per line (a skill that prints none is read-only)")
+    w.add_argument("skill_dir", type=pathlib.Path)
     b = sub.add_parser("build", help="write the composed plugin and its suite to --out")
     b.add_argument("--out", type=pathlib.Path, required=True)
     r = sub.add_parser("run", help="build, run with claude plugin eval, then gate")
@@ -469,6 +471,9 @@ def main():
     g.add_argument("results", type=pathlib.Path)
     g.add_argument("--rows", nargs="+", default=[])
     args = ap.parse_args()
+    if args.cmd == "writes":
+        print(*sorted(names_writes(args.skill_dir, write_tools())), sep="\n")
+        return 0
     try:
         defaults, rows = load_suite()
         expected = load_expected(rows)
