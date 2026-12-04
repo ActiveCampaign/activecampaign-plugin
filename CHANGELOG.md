@@ -6,6 +6,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Connect and Capabilities skill.** Ask "what can you do with my account", "why can't you do X" or "why does the connector fail after I authorize" and the plugin now answers from the connection itself: the tools the client lists plus `find_tools`, `get_current_account_user`, `get_activecampaign_account_settings` and `get_profile` for which account you are on. It names the ActiveCampaign screen for what the connection can't do (removing a tag, pausing a campaign), walks through which URL each client wants, and never asks for an API key or password. It makes no changes and is in the ChatGPT package. Before, the plugin had no skill for these questions; the new eval rows (`connect-and-capabilities/*`) cover when it loads, which tools it reads, and that it makes no change when asked to.
 - **Eval suite.** `scripts/evals.py` runs `evals/suite.toml` through `claude plugin eval` against a mock ActiveCampaign server: which skill each of 85 overlapping prompts loads, plus trigger, non-trigger, tool-argument and confirm-before-write cases for each of the six skills. Rows that fail today are listed in `evals/expected-failures.txt` with the unit that fixes them. A full run costs about $41, so CI runs it only when a maintainer starts the `evals` workflow by hand; `scripts/evals.py check` runs in the `skills` job on every pull request.
 
 ### Changed
