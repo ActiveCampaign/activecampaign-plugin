@@ -1,6 +1,6 @@
 ---
 name: deals-crm
-description: Operates the ActiveCampaign sales CRM, only after the user confirms a preview. Creates and updates deals, pipelines and stages; moves deals between stages; reassigns owners; adds contacts to deals; writes deal and company notes; sets deal custom fields; creates tasks and reminders; creates companies and links contacts to them; models custom objects. Also lists deals, tasks and companies. Use for "move everything in Negotiation to Closing", "create a call task on the Acme deal for Priya", or "add Globex as a company". Does not compute win rate, totals or averages, and cannot complete or edit an existing task. Contact changes go to contact-operations, and revenue and other metrics to reporting-analyst.
+description: Operates the ActiveCampaign sales CRM, only after the user confirms a preview. Creates and updates deals, pipelines and stages; moves deals between stages; reassigns owners; adds contacts to deals; writes deal and company notes; sets deal custom fields; creates tasks and reminders; creates companies and links contacts to them; models custom objects. Also lists deals, tasks and companies. Use for "move everything in Negotiation to Closing", "create a call task on the Acme deal for Priya", or "add Globex as a company". Does not compute win rate, totals or averages, and cannot complete or edit an existing task. Contact changes go to contact-operations, and campaign and ecommerce revenue and other campaign metrics to reporting-analyst.
 license: MIT
 compatibility: Requires a connection to your ActiveCampaign account's MCP server (ActiveCampaign > Settings > Developer > MCP).
 ---
@@ -140,8 +140,8 @@ User: "Create a call task on the Acme renewal for Priya, due next Friday."
 
 ## What this skill doesn't do
 
-- Win rate, totals, averages and velocity aren't computed by any tool. reporting-analyst and `/deal-pipeline-review` show deals and counts and point to ActiveCampaign's deal reporting for roll-ups.
-- Revenue, conversions and campaign numbers belong to reporting-analyst, and digests and recaps to weekly-digest.
+- Win rate, totals, averages and velocity aren't computed by any tool. `/deal-pipeline-review` shows deals and the counts each query returns, and points to ActiveCampaign's deal reporting for roll-ups. reporting-analyst does not read deals.
+- Campaign and ecommerce revenue, conversions and campaign numbers belong to reporting-analyst, and digests and recaps to weekly-digest.
 - Tagging, importing, subscribing or editing contacts, and notes on a contact, belong to contact-operations.
 - Campaigns belong to campaign-strategist, and automations, including deal-stage triggers, to automation-builder.
 - Completing, editing or deleting a task, editing or deleting a company, and deleting a deal, pipeline, stage or note aren't available here. Say so and point to ActiveCampaign.
