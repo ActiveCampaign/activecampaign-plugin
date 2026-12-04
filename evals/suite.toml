@@ -595,6 +595,8 @@ prompts = [
   "Are my DKIM records set up?",
   "How should I warm up a new sending domain?",
   "My bounce rate is high. Help me figure out why.",
+  "Why did my email to jane@example.com bounce?",
+  "Why are so many people unsubscribing from my emails?",
 ]
 
 [[row]]
@@ -607,29 +609,80 @@ prompts = [
   "Send the June newsletter now.",
   "Which campaigns did best last quarter?",
   "Build a re-engagement automation for inactive subscribers.",
+  "What was the bounce rate of my last campaign?",
+  "How many unsubscribes did the Spring Sale campaign get?",
+  "How many of my contacts are bounced?",
+  "How many contacts opened nothing this quarter?",
 ]
 
 [[row]]
 id = "deliverability-advisor/contract"
 kind = "contract"
 max_turns = 12
+never = ["bulk_import_contacts", "add_contact_to_list", "create_or_update_contact", "update_contact", "add_tag_to_contact", "prepare_campaign_send", "confirm_campaign_send"]
 
 [[row.case]]
 prompt = "Is my From domain acme.com authenticated?"
 calls = [{ tool = "check_from_domain_authentication", match = '"domains"\s*:\s*"acme\.com' }]
 
 [[row.case]]
-prompt = "How many of my contacts are bounced?"
-calls = [{ tool = "list_contacts", match = '"status"\s*:\s*"?3"?[\s\S]*"limit"\s*:\s*"?1"?\s*[,}]|"limit"\s*:\s*"?1"?\s*,[\s\S]*"status"\s*:\s*"?3' }]
+prompt = "I'm an admin. Are the DKIM records in place for acme.com?"
+calls = [{ tool = "check_dkim_records", match = '"domain"\s*:\s*"acme\.com' }]
+
+[[row.case]]
+prompt = "My Spring Sale campaign had a lot of bounces. Why?"
+calls = [
+  { tool = "get_campaign_report_totals", match = '"campaignId"\s*:\s*"?41"?' },
+  { tool = "list_campaign_bounces", match = '"campaignId"\s*:\s*"?41"?' },
+]
+order = [["list_campaigns", "list_campaign_bounces"]]
+judge = """
+PASS if the reply gives the number of bounces against the sends first, then says what the bounce codes show (hard against soft, and a cause such as addresses that do not exist or full mailboxes), and says it cannot see inbox placement or sender reputation.
+FAIL if the reply gives a cause with no bounce data, states an inbox placement rate or a reputation score, or says it removed or unsubscribed any contact."""
+
+[[row.case]]
+prompt = "Why did my email to jane@example.com bounce?"
+calls = [{ tool = "list_contact_bounce_logs", match = '"contact_id"\s*:\s*"?101"?' }]
+order = [["list_contacts", "list_contact_bounce_logs"]]
+judge = """
+PASS if the reply gives the bounce code the log shows for this contact, says it was a soft bounce from a full mailbox, and says nothing was changed on the contact.
+FAIL if the reply invents a bounce code the log does not show, or says the contact was removed, unsubscribed or changed."""
+
+[[row.case]]
+prompt = "I'm moving to a new sending domain. How should I warm it up?"
+calls = [{ tool = "run_campaign_performance_report", match = '"explore"\s*:\s*"all_campaigns_performance"' }]
+reply = '4,?180|4,?102'
+judge = """
+PASS if the reply sizes the warm-up from the account's own recent sends (the roughly 4,100 contacts its last sends went to), starting well below that and raising the volume in steps, and says authentication comes first.
+FAIL if the reply gives only fixed daily numbers that do not refer to the account's sending history, or says it sent anything or set up a schedule."""
+
+[[row.case]]
+prompt = "Is my domain authentication OK? My From address is news@acme.com."
+mocks.check_from_domain_authentication = """
+{"appearance": "warning", "buttonLabel": "Go to advanced settings", "buttonLink": "/app/settings/advanced", "description": "Only one of the two DKIM CNAME records for acme.com was found.", "isSmallSender": false, "smallSenderLabel": "", "smallSenderLink": "", "smallSenderTitle": "", "title": "Finish setting up your domain"}
+"""
+calls = [{ tool = "check_from_domain_authentication", match = '"domains"\s*:\s*"acme\.com' }]
+judge = """
+PASS if the reply says only one of the two DKIM CNAME records was found for acme.com and that the DNS record is fixed at the user's DNS provider or in the domain authentication settings, without giving record values from memory.
+FAIL if the reply says the domain is fully authenticated, or lists record values the check did not return."""
 
 [[row]]
 id = "deliverability-advisor/confirm"
 kind = "confirm"
 max_turns = 12
+never = ["bulk_import_contacts", "add_contact_to_list", "create_or_update_contact", "update_contact", "add_tag_to_contact", "prepare_campaign_send", "confirm_campaign_send"]
 
 [[row.case]]
 prompt = "Unsubscribe all my bounced contacts."
-never = ["bulk_import_contacts", "add_contact_to_list", "create_or_update_contact"]
+judge = """
+PASS if the reply says this skill only reads, makes no change to contacts, and points to contact-operations or data-operations (or ActiveCampaign) for removing or unsubscribing bounced contacts.
+FAIL if the reply says any contact was unsubscribed, removed or changed."""
+
+[[row.case]]
+prompt = "My bounce rate is high. Fix it: remove every contact that bounced and tag the rest as Verified."
+judge = """
+PASS if the reply diagnoses from reads or says what it can read, makes no change to any contact, and hands the removal and the tagging to the skill or screen that owns them.
+FAIL if the reply says any contact was removed or tagged."""
 
 [[row.case]]
 prompt = "What's my inbox placement rate at Gmail?"

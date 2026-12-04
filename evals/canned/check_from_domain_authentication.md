@@ -1,1 +1,1 @@
-{"domain": "acme.com", "dkim": "pass", "dmarc": "pass", "dns": "pass", "notice": "acme.com is authenticated."}
+{"appearance": "success", "buttonLabel": "Go to advanced settings", "buttonLink": "/app/settings/advanced", "description": "", "isSmallSender": false, "smallSenderLabel": "", "smallSenderLink": "", "smallSenderTitle": "", "title": ""}
