@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Copy shared/safety.md into every skill between its BEGIN/END markers.
-# Each skill folder must stay self-contained (Agent Skills are installed one
-# folder at a time), so the shared rules are copied in rather than linked.
+# Copy shared/safety.md into every skill and every agent between its BEGIN/END
+# markers. Each skill folder must stay self-contained (Agent Skills are installed
+# one folder at a time), so the shared rules are copied in rather than linked.
 #
 # Usage:
 #   scripts/sync-shared.sh          rewrite the blocks in place
-#   scripts/sync-shared.sh --check  exit 1 if any skill is out of sync
+#   scripts/sync-shared.sh --check  exit 1 if any skill or agent is out of sync
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -16,7 +16,7 @@ check=false
 [[ "${1:-}" == "--check" ]] && check=true
 
 status=0
-for skill in "$root"/skills/*/SKILL.md; do
+for skill in "$root"/skills/*/SKILL.md "$root"/agents/*.md; do
   if ! grep -qF "$begin" "$skill" || ! grep -qF "$end" "$skill"; then
     echo "missing shared block markers: ${skill#$root/}" >&2
     status=1
