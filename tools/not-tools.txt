@@ -71,3 +71,23 @@ brand_kit_id
 branding_id
 created_timestamp
 not_started
+# Segment definition and match-run properties named in the segments skill, and the segment condition
+# vocabulary (object_type and source_system values) read from the segment services' source.
+contact_matches
+custom_event
+data_type
+email_open
+is_ready
+last_total_updated
+object_type
+page_size
+page_visited
+run_id
+run_id_end
+segment_condition_group_operator
+segment_condition_groups
+segment_conditions
+segment_id
+sent_not_opened
+source_system
+subscriber_list
