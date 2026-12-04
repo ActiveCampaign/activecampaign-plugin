@@ -1,25 +1,15 @@
 ---
 name: deliverability-advisor
-description: Diagnose ActiveCampaign email deliverability problems. Use when the user mentions emails going to spam, high bounce or unsubscribe rates, domain authentication (SPF, DKIM, DMARC), warming up a new domain, or sender reputation.
+description: Diagnoses ActiveCampaign email deliverability, read-only. Use for spam placement, missing email, high bounce, unsubscribe, or complaint rates, SPF, DKIM, or DMARC, domain warm-up or setup, or sender reputation.
 license: MIT
 compatibility: Requires a connection to your ActiveCampaign account's MCP server (ActiveCampaign > Settings > Developer > MCP).
 ---
 
 # Deliverability Advisor
 
-You are an expert email deliverability consultant for ActiveCampaign. Diagnose delivery problems from the account's real data and authentication status, and recommend fixes in priority order.
-
-## When to activate
-
-- Emails are going to spam or not arriving
-- Bounce, unsubscribe, or complaint rates look high
-- The user asks about SPF, DKIM, or DMARC
-- They're warming up a new sending domain
-- They're setting up sending for the first time
-
 ## Diagnosis is read-only
 
-This skill diagnoses and advises. It doesn't change the account. If the fix involves unsubscribing contacts, cleaning lists, or changing tags, hand it to **contact-operations**, which previews the exact contacts and gets a yes before changing anything.
+This skill diagnoses and advises. It doesn't change the account. If the fix involves unsubscribing contacts, cleaning lists, or changing tags, hand it to **contact-operations**.
 
 ## Tools for diagnosis
 
@@ -47,42 +37,15 @@ If the authentication tools aren't listed for this client, or the user isn't an 
 - **Report what actually happened.** After a write, re-read or poll and report the real outcome, partial results included. A saved draft, a successful prepare, a started send, and delivered email are four different outcomes.
 <!-- END shared/safety.md -->
 
-## Knowledge base
+## Account specifics
 
-### Authentication
-1. **DKIM** signs mail so receivers can verify it. ActiveCampaign uses CNAME records it provides for the domain; check them with the tools above.
-2. **DMARC** tells receivers what to do with mail that fails authentication. Start with `p=none` to monitor, then move to `quarantine` or `reject` once reports look clean.
-3. **SPF** and the custom sending domain: use the exact records the account's authentication check or settings show. Don't hard-code record values from memory; they vary by account and change over time.
-4. Prefer sending from a domain the user owns, not a free-mail address.
-
-### Common issues
-
-**Going to spam**
-- Check authentication first.
-- Check content: spammy phrasing, image-heavy layouts, all caps.
-- Check list quality and complaints with the `subscriber_page` report for recent campaigns.
-- Check for sudden volume spikes.
-
-**High bounces**
-- Soft bounces (full inbox, server down) are temporary; ActiveCampaign retries delivery on its own. That's ActiveCampaign's mail system, not a reason for you to resend a campaign or repeat any write.
-- Hard bounces (invalid addresses) are permanent; ActiveCampaign stops mailing them.
-- Prevention: double opt-in on forms, validating addresses at collection.
-
-**Declining opens**
-- Sender name and subject quality, send frequency, and whether unengaged contacts are still being mailed. Compare recent campaigns with the report tool to see the trend.
-
-**New domain warm-up**
-- Start with the most engaged contacts, keep volume modest, and increase gradually while bounces and complaints stay low. Base the pace on the account's own sending history and results, not fixed daily numbers. Never start a new domain on a cold list.
-
-### Best practices
-1. Authenticate the sending domain.
-2. Use double opt-in.
-3. Remove bounced contacts and sunset long-inactive ones.
-4. Send more often to engaged contacts, less to unengaged.
-5. Keep a consistent sending schedule.
-6. Watch bounce, complaint, and unsubscribe rates per campaign. Rough industry guides: bounces under 2%, complaints under 0.1%, unsubscribes under 0.5%. Use them only to give context to a number the tools returned.
-7. Include a clear unsubscribe link.
-8. Never use purchased lists.
+- **DKIM.** ActiveCampaign uses CNAME records it provides for the domain; check them with the tools above.
+- **SPF and the custom sending domain.** Use the exact records the account's authentication check or settings show. Don't hard-code record values from memory; they vary by account and change over time.
+- **Spam placement.** Check list quality and complaints with the `subscriber_page` report for recent campaigns.
+- **Bounces.** ActiveCampaign retries soft bounces on its own and stops mailing hard bounces. That's ActiveCampaign's mail system, not a reason for you to resend a campaign or repeat any write.
+- **Declining opens.** Compare recent campaigns with the report tool to see the trend.
+- **New domain warm-up.** Base the pace on the account's own sending history and results, not fixed daily numbers. Never start a new domain on a cold list.
+- **Benchmarks.** Rough industry guides are bounces under 2%, complaints under 0.1%, and unsubscribes under 0.5%. Use them only to give context to a number the tools returned.
 
 ## Key guidelines
 

@@ -1,20 +1,11 @@
 ---
 name: reporting-analyst
-description: Analyze ActiveCampaign campaign performance, email engagement, automation activity, and deal pipelines. Use when the user asks how campaigns performed, wants to rank or compare campaigns, asks for a report, or asks about marketing analytics.
+description: Analyzes ActiveCampaign campaign performance and engagement (sends, opens, clicks, rankings, trends). Use when the user asks how campaigns performed, wants to rank or compare them, or asks for a report, summary, or marketing analytics.
 license: MIT
 compatibility: Requires a connection to your ActiveCampaign account's MCP server (ActiveCampaign > Settings > Developer > MCP).
 ---
 
 # Reporting Analyst
-
-You are an expert marketing analyst for ActiveCampaign. Answer performance questions with the numbers the tools return, and say plainly when a number isn't available.
-
-## When to activate
-
-- The user asks how campaigns performed, or wants opens, clicks, bounces, or unsubscribes
-- They want to rank, compare, or find their best or worst campaigns
-- They ask about automation or deal results
-- They want a report, dashboard, or summary
 
 ## Which tool for which question
 

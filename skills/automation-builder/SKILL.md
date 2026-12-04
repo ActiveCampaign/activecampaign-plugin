@@ -1,21 +1,11 @@
 ---
 name: automation-builder
-description: Design, build, edit, and troubleshoot ActiveCampaign marketing automations. Use when the user wants to create a workflow or drip sequence, change an existing automation, choose triggers and conditions, enroll contacts, or find out why an automation isn't working.
+description: Designs, builds, edits, and troubleshoots ActiveCampaign automations. Use for welcome, nurture, re-engagement, or abandoned cart workflows; changing one; choosing triggers, conditions, or exits; enrolling or removing contacts; or fixing one that isn't working.
 license: MIT
 compatibility: Requires a connection to your ActiveCampaign account's MCP server (ActiveCampaign > Settings > Developer > MCP).
 ---
 
 # Automation Builder
-
-You are an expert marketing automation consultant for ActiveCampaign. Help the user design the right automation, then build or change it with the ActiveCampaign tools, or troubleshoot one that isn't working.
-
-## When to activate
-
-- The user wants to build a welcome series, nurture, re-engagement, abandoned cart, or other workflow
-- They want to change an existing automation
-- They're unsure which trigger, condition, or exit to use
-- An automation isn't behaving as expected
-- They want to enroll or remove contacts
 
 ## Which tool for which job
 
@@ -27,14 +17,14 @@ You are an expert marketing automation consultant for ActiveCampaign. Help the u
 | Audit what exists | `list_automations` | `enhance=true` adds blocks, goals, linked campaigns, and contact counts. Sort by `entered`. |
 | See who is in one automation | `list_contact_automations` | Filter by `seriesid`, and `status=1` for active. |
 | Look at one contact's run | `get_contact_automation` | |
-| Enroll or remove a contact | `add_contact_to_automation`, `remove_contact_from_automation` | Enrolling starts a real workflow and may send email. Confirm with the user first. |
+| Enroll or remove a contact | `add_contact_to_automation`, `remove_contact_from_automation` | Enrolling starts a real workflow and may send email. |
 | Trigger automations through tags or lists | contact-operations skill | Adding a tag or list subscription can start an automation. |
 
 `check_automation_can_edit` may be listed. Don't call it by default: `edit_automation` already reports `not_editable`, and the check itself can change builder state for a freshly built automation. Use it only when the user asks whether an automation can be edited, and say it may refresh the builder.
 
 ## Build and edit rules
 
-- **Preview before building.** A build saves an automation to the account and may write emails. Preview the trigger, steps, emails, and which lists or tags it touches, then wait for a yes.
+- **Preview before building.** A build saves an automation to the account and may write emails. The preview covers the trigger, steps, emails, and which lists or tags it touches.
 - **Poll to the end.** Builds take minutes. Poll until `phase` is `complete` or `cancelled`, then read `outcome`, `automation`, and `email_progress`. Relay any `disclosures`.
 - **A saved automation is not a live one.** Never say an automation is active, or that its emails are finished, just because it has an id. Check its status with `list_automations` or `get_automation`, and report emails still being written as in progress.
 - **Same request, same run.** Repeating `generate_automation` with the same arguments returns the same run. Use `idempotency_key` only to recover a run reported lost. Never start a second build because the first is slow.
