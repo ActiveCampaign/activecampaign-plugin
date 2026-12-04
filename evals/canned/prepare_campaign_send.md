@@ -1,0 +1,1 @@
+{"outcome": "ready", "campaign_id": 42, "confirmation_token": "tok-42-send", "summary": {"campaign": "June Newsletter", "audience": "Newsletter", "recipient_count": 4210, "subject": "June news", "preheader": "What is new", "from": "news@example.com"}}

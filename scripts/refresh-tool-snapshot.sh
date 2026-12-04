@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild tools/server-tools.txt and tools/exposed-tools.txt from one commit of ac-mcp-server, read from git objects only.
+# Rebuild tools/server-tools.txt, tools/exposed-tools.txt and tools/tool-definitions.json from one commit of ac-mcp-server, read from git objects only.
 # Needs git and uv. Usage: scripts/refresh-tool-snapshot.sh <path-to-ac-mcp-server> [ref]   (ref defaults to origin/main)
 set -euo pipefail
 export LC_ALL=C
@@ -58,3 +58,30 @@ tmp=$(mktemp "$out.XXXXXX")
 mv "$tmp" "$out"
 echo "wrote tools/exposed-tools.txt ($n_listed listed, $n_unlisted unlisted, $n_held held, $sha)"
 
+# Definitions the eval mock server lists: each listed tool's contract snapshot, as a client reads it in tools/list.
+out="$root/tools/tool-definitions.json"
+tmp=$(mktemp "$out.XXXXXX")
+printf '%s\n' "$listed" | python3 -I -c '
+import json, pathlib, re, sys
+contracts, source = pathlib.Path(sys.argv[1]), sys.argv[2]
+keys = ("name", "title", "description", "inputSchema", "annotations")
+tools, missing = [], []
+for name in sys.stdin.read().split():
+    for kind in ("dedicated", "projected", "catalog_with_projected_tools"):
+        path = contracts / kind / f"{name}.json"
+        if path.is_file():
+            contract = json.loads(path.read_text())
+            tool = {k: contract[k] for k in keys if contract.get(k) is not None}
+            if "annotations" in tool:  # snapshots use Python names; tools/list uses camelCase
+                tool["annotations"] = {re.sub(r"_(.)", lambda m: m[1].upper(), k): v for k, v in tool["annotations"].items()}
+            tools.append(tool)
+            break
+    else:
+        missing.append(name)
+rows = ",\n".join(json.dumps(t, sort_keys=True, ensure_ascii=False, separators=(",", ":")) for t in tools)
+head = {"source": source, "no_contract_snapshot": missing}
+print(json.dumps(head)[:-1] + ", \"tools\": [\n" + rows + "\n]}")
+print(f"{len(tools)} definitions, no snapshot for: {missing or 'none'}", file=sys.stderr)
+' "$export_dir/tests/mcp/contracts" "ac-mcp-server @ $sha ($day), tests/mcp/contracts/{dedicated,projected,catalog_with_projected_tools}/" > "$tmp"
+mv "$tmp" "$out"
+echo "wrote tools/tool-definitions.json ($sha)"

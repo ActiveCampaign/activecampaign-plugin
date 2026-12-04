@@ -209,7 +209,7 @@ Reading your data is seamless. Anything that **changes** your account is preview
 
 ## Maintaining
 
-For people who change or release the plugin. You need bash and python3. `scripts/export-openai.sh` and `scripts/check-openai-package.sh` also need PyYAML (`pip install pyyaml`), and `scripts/refresh-tool-snapshot.sh` needs `uv`; CI has PyYAML and does not refresh.
+For people who change or release the plugin. You need bash and python3. `scripts/export-openai.sh` and `scripts/check-openai-package.sh` also need PyYAML (`pip install pyyaml`), `scripts/refresh-tool-snapshot.sh` needs `uv`, and `scripts/evals.py` needs Python 3.11 or later and Node.js; CI has PyYAML and does not refresh.
 
 ### Where things live
 
@@ -223,7 +223,7 @@ For people who change or release the plugin. You need bash and python3. `scripts
 `tools/exposed-tools.txt` lists the tools production exposes: the server's own exposure policy, run for the public caller under the switch values in `tools/production-switches.env`, at one recorded server commit. A name marked `held` is held in OpenAI review, so ChatGPT lacks it. `tools/server-tools.txt` lists every tool the server can register, which is more than production exposes. `scripts/check-tool-refs.sh` treats every snake_case word in `skills/`, `agents/`, and `commands/` as a tool name and fails on any that production does not publish, saying whether the server doesn't define it, doesn't expose it, or ChatGPT lacks it.
 
 - **Tools that may be absent:** a line that says `may be absent` may name a tool the server defines but production withholds or ChatGPT lacks. Use it only when that is true, for example "`check_automation_can_edit` may be absent from your tool list." A name the server doesn't define fails even on such a line.
-- **Refresh the lists:** `scripts/refresh-tool-snapshot.sh <path-to-ac-mcp-server> [ref]`. The path is a local clone of the server repo, and `ref` defaults to `origin/main`. The script fetches, exports that commit without touching the checkout, runs the server's `exposure dry-run` there (needs `uv`), and records the full sha and commit date in both file headers.
+- **Refresh the lists:** `scripts/refresh-tool-snapshot.sh <path-to-ac-mcp-server> [ref]`. The path is a local clone of the server repo, and `ref` defaults to `origin/main`. The script fetches, exports that commit without touching the checkout, runs the server's `exposure dry-run` there (needs `uv`), and records the full sha and commit date in both file headers. It also writes `tools/tool-definitions.json`, each listed tool's name, description, input schema and annotations from the server's contract snapshots, which the eval mock server serves.
 - **Production's switches:** the deployment keeps them in a secret, so `tools/production-switches.env` is inferred: the one assignment that reproduces the 443 tools production lists. Edit it when a switch changes, then refresh.
 - **Held in OpenAI review:** `tools/openai-held.txt` is edited by hand from the OpenAI platform scan, because the policy cannot derive it. The refresh fails if a name there is no longer exposed.
 - **Words that aren't tools:** a snake_case word that is a parameter, status value, or report field goes in `tools/not-tools.txt`, grouped under a comment that says what it is.
@@ -237,9 +237,33 @@ scripts/sync-shared.sh --check
 scripts/check-tool-refs.sh
 scripts/sync-manifests.sh --check
 scripts/check-openai-package.sh
+scripts/evals.py check
 ```
 
-The last one builds the ChatGPT package twice. It fails if the two builds differ, if the zip holds anything but `.codex-plugin/plugin.json` and `skills/`, if a skill's declared icon is missing or an undeclared file sits in its `assets/`, if a packaged `SKILL.md` keeps a Claude-only key, if a skill with `disable-model-invocation: true` lacks `policy.allow_implicit_invocation: false` in its `agents/openai.yaml` or any other skill has it, or if the manifest lacks a required listing field or the live listing's app id. CI runs all four on every pull request and every push to `main`, plus schema validation of `plugin.json` and `mcp.json` and `claude plugin validate .`.
+The last one builds the ChatGPT package twice. It fails if the two builds differ, if the zip holds anything but `.codex-plugin/plugin.json` and `skills/`, if a skill's declared icon is missing or an undeclared file sits in its `assets/`, if a packaged `SKILL.md` keeps a Claude-only key, if a skill with `disable-model-invocation: true` lacks `policy.allow_implicit_invocation: false` in its `agents/openai.yaml` or any other skill has it, or if the manifest lacks a required listing field or the live listing's app id. `scripts/evals.py check` builds the eval suite without calling a model and fails on a malformed case, a tool production does not list, or a bad line in `evals/expected-failures.txt`. CI runs all five on every pull request and every push to `main`, plus schema validation of `plugin.json` and `mcp.json` and `claude plugin validate .`.
+
+### Evals
+
+The eval suite checks how Claude behaves with the plugin installed: which skill a prompt loads, which tools it calls with which arguments, and whether it asks before a change. `scripts/evals.py` turns `evals/suite.toml` into a [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals) suite and gates the result.
+
+- **Rows.** Each row in `evals/suite.toml` is one job with at least five prompts (two for `contract` and `confirm` rows). `collision` rows (T1 to T14, T3b, G1 and G2) give a prompt that two skills could claim and name the one that should load and the ones that should not. Each skill has a `trigger` row (it loads), a `no-trigger` row (it stays out of a nearby job), a `contract` row (tool calls carry the right arguments, in the right order) and a `confirm` row (no write without a yes). `collision` and `trigger` rows pass when 80% of their cases pass; the other kinds need every case.
+- **Runs.** Each case runs three times and passes when at least two runs pass every grader. The agent under test is `claude-sonnet-5-5`, and `claude-haiku-5-5` judges the few graders written as criteria.
+- **Mock server.** No case reaches ActiveCampaign. The suite replaces the plugin's MCP server with a mock that lists the real definitions from `tools/tool-definitions.json` and answers from `evals/canned/<tool>.md`, or with an empty list for a read tool and `{"status":"accepted"}` for a write without a canned answer. `claude plugin eval` allows 255 tools per mock server, so the mock serves the tools the plugin's text or the suite names, not all 443.
+- **Planned skills.** `evals/planned-skills/` holds a stand-in `SKILL.md` for each skill that is planned but not built, so collision rows can test the boundary before it exists. The build fails once a real skill of the same name lands, so delete its stand-in then.
+- **Expected failures.** `evals/expected-failures.txt` lists the rows that fail today, one per line: the row id, the unit of work that fixes it, and why. A listed row may fail. The run fails when an unlisted row misses its bar, when every case of a listed row passes (remove its line), or when a case did not run.
+
+Run the suite from the repo root with Claude Code credentials in your environment (a signed-in session, `ANTHROPIC_API_KEY`, or your cloud provider's variables):
+
+```
+scripts/evals.py run                          # the whole suite
+scripts/evals.py run --rows 'T1*' 'deals-crm/*' --runs 1   # some rows, one run each
+scripts/evals.py run --out /tmp/evals --keep-temp          # keep the report, results and every trace
+scripts/evals.py gate /tmp/evals/results.json              # gate a results file again
+```
+
+`run` prints one line per row, the cost and the token counts, and writes an HTML report under `--out`. A full run measured locally cost about $41 at list prices, took about 14 minutes at the default concurrency of 8, and used about 38 million input tokens (8.5 million uncached, 29.2 million read from cache) and 0.4 million output tokens. `--max-cost-usd` (default 80) stops a run that costs more.
+
+CI runs the suite in the `evals` job on every pull request from a branch in this repo, with the key from the repository secret `ANTHROPIC_API_KEY`. The job fails, naming the secret, when the secret is not set. A pull request from a fork cannot read repository secrets, so the job prints "Evals not run on forks" and passes; a maintainer pushes the branch to this repo to run them. The job uploads the results and report as the `eval-results` artifact.
 
 ### ChatGPT package
 
