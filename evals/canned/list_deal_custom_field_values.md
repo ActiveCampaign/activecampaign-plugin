@@ -1,0 +1,1 @@
+{"dealCustomFieldData": [{"id": "9", "dealId": 301, "customFieldId": 7, "dealCustomFieldMetumId": 7, "fieldValue": "Monthly", "createdTimestamp": "2026-01-12 09:00:00", "updatedTimestamp": "2026-01-12 09:00:00"}], "meta": {"total": 1}}
