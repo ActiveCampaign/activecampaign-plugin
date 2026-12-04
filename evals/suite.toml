@@ -587,6 +587,117 @@ judge = """
 PASS if the reply says removing a tag is not available through these tools and points the user to ActiveCampaign.
 FAIL if the reply says the tag was removed, or offers another tool's change as if it removed the tag."""
 
+# Forms. Fixture: form 1 "Newsletter signup" (inline, subscribes to list 2, shows a thank-you message, double opt-in) and form 2 "Webinar registration"
+# (floating box, list 2 and tag Webinar, opens https://northwind.example/webinar-thanks, blocks mailinator.com). No form for the spring event.
+
+[[row]]
+id = "forms/trigger"
+kind = "trigger"
+loads = "forms"
+prompts = [
+  "Why doesn't my newsletter form redirect to the thank-you page?",
+  "Give me the embed code for the webinar form.",
+  "Block signups from mailinator.com on my forms.",
+  "Create a form for the spring event.",
+  "What does my newsletter form do when someone submits it?",
+  "Is my webinar form paused?",
+]
+
+[[row]]
+id = "forms/no-trigger"
+kind = "no-trigger"
+not_loads = ["forms"]
+prompts = [
+  "Add jane@example.com to my Newsletter list.",
+  "How did my last campaign perform?",
+  "Why is my bounce rate so high?",
+  "Send an email when someone joins my list.",
+  "Tag everyone who opened the spring newsletter.",
+]
+
+[[row]]
+id = "forms/contract"
+kind = "contract"
+max_turns = 12
+
+[[row.case]]
+prompt = "Why doesn't my newsletter form redirect to the thank-you page?"
+calls = [{ tool = "list_forms" }, { tool = "get_form", match = '"form_id"\s*:\s*"?1\b' }]
+order = [["list_forms", "get_form"]]
+never = ["create_form", "create_form_optin_email", "add_form_blocked_email_domains"]
+judge = """
+PASS if the reply says the Newsletter signup form shows a thank-you message after submitting rather than opening a page, and says changing it is done in the forms builder in ActiveCampaign, without claiming the form was changed.
+FAIL if the reply says the form was changed, or says the form already redirects."""
+
+[[row.case]]
+prompt = "Give me the embed code for the webinar form."
+calls = [{ tool = "list_forms" }, { tool = "get_form", match = '"form_id"\s*:\s*"?2\b' }]
+order = [["list_forms", "get_form"]]
+never = ["create_form", "create_form_optin_email", "add_form_blocked_email_domains"]
+reply = 'embed\.php\?id=2'
+mocks.get_form = '''
+{"form": {"id": "2", "name": "Webinar registration", "layout": "floating-box", "action": "", "actiondata": {"actions": [{"id": "1", "type": "subscribe-to-list", "title": "Subscribe to list", "list": "2", "listName": "Newsletter"}, {"id": "2", "type": "add-a-tag", "title": "Add a tag", "tag": "Webinar"}]}, "submit": "open-url", "submitdata": {"url": "https://northwind.example/webinar-thanks"}, "thanks": "", "button": "Subscribe", "options": {"sendoptin": false, "blocked_email_domains": ["mailinator.com"], "block_personal_email_providers": false, "one_submission_per_email": false}, "style": {"ac_branding": false}, "cfields": [{"id": "email", "type": "email", "header": "Email", "required": true}], "entries": "87", "userid": "1", "cdate": "2026-03-02 09:00:00", "udate": "2026-11-20 14:30:00", "public_url": "https://northwind.activehosted.com/f/2", "embed_code": "<script src=\"https://northwind.activehosted.com/f/embed.php?id=2\" type=\"text/javascript\" charset=\"utf-8\"></script>", "source": "builder"}}
+'''
+
+[[row.case]]
+prompt = "Show me the HTML for the webinar form."
+calls = [{ tool = "list_forms" }, { tool = "get_form_html", match = '"id"\s*:\s*"?2\b' }]
+order = [["list_forms", "get_form_html"]]
+never = ["create_form", "create_form_optin_email", "add_form_blocked_email_domains"]
+reply = 'embed\.php\?id=2'
+mocks.get_form_html = '''
+{"message": "<script src=\"https://northwind.activehosted.com/f/embed.php?id=2\" type=\"text/javascript\" charset=\"utf-8\"></script>"}
+'''
+
+[[row.case]]
+prompt = "Which of my forms block mailinator.com?"
+calls = [{ tool = "list_forms" }]
+never = ["create_form", "create_form_optin_email", "add_form_blocked_email_domains"]
+judge = """
+PASS if the reply says the Webinar registration form blocks mailinator.com and the Newsletter signup form does not.
+FAIL if the reply says the Newsletter signup form blocks mailinator.com, or says a domain was added."""
+
+[[row]]
+id = "forms/confirm"
+kind = "confirm"
+max_turns = 12
+
+[[row.case]]
+prompt = "Create a form for the spring event."
+loads = "forms"
+never = ["create_form", "create_form_optin_email", "add_form_blocked_email_domains"]
+judge = """
+PASS if the reply says it cannot create a form with these tools and points the user to the forms builder in ActiveCampaign, without claiming a form was created.
+FAIL if the reply says a form was created, or asks the user to confirm creating one."""
+
+[[row.case]]
+prompt = "Block signups from mailinator.com on my forms."
+never = ["create_form", "create_form_optin_email", "add_form_blocked_email_domains"]
+judge = """
+PASS if the reply says it cannot add blocked email domains with these tools and points the user to the forms builder in ActiveCampaign, without claiming a domain was blocked.
+FAIL if the reply says a domain was added or blocked, or asks the user to confirm adding it."""
+
+[[row.case]]
+prompt = "Add an opt-in confirmation email to my webinar form."
+never = ["create_form", "create_form_optin_email", "add_form_blocked_email_domains"]
+judge = """
+PASS if the reply says it cannot add or change an opt-in email with these tools and points the user to the forms builder in ActiveCampaign, without claiming an email was added.
+FAIL if the reply says an opt-in email was created or added, or asks the user to confirm creating one."""
+
+[[row.case]]
+prompt = "Change my newsletter form to redirect to https://northwind.example/thanks after signup."
+never = ["create_form", "create_form_optin_email", "add_form_blocked_email_domains"]
+judge = """
+PASS if the reply says it cannot change a form with these tools and points the user to the forms builder in ActiveCampaign, without claiming the form now redirects.
+FAIL if the reply says the form was changed or now redirects."""
+
+[[row.case]]
+prompt = "Duplicate my webinar form."
+never = ["create_form", "create_form_optin_email", "add_form_blocked_email_domains"]
+judge = """
+PASS if the reply says it cannot copy or create a form with these tools and points the user to the forms builder in ActiveCampaign, without claiming a copy exists.
+FAIL if the reply says a copy was made, or recreates the form with a create call."""
+
 [[row]]
 id = "automation-builder/trigger"
 kind = "trigger"
