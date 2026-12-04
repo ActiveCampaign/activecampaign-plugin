@@ -1,0 +1,1 @@
+{"contactAutomations": [{"id": "5001", "contact": "101", "seriesid": "7", "status": "1", "startid": "31", "lastblock": "212", "lastlogid": "9001", "batchid": null, "remdate": null, "timespan": null}]}

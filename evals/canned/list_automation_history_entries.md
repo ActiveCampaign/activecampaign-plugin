@@ -1,0 +1,1 @@
+{"contactAutomationLogs": [{"id": "9001", "blockid": "212", "block": "212", "seriesid": "7", "automation": "7", "subscriberid": "101", "contact": "101", "contactseriesid": "5001", "contactAutomation": "5001", "res": "1", "tstamp": "2026-11-28T09:13:00-05:00"}], "meta": {"total": 1}}
