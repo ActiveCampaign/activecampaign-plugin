@@ -1,0 +1,1 @@
+{"opens": [{"contact_id": "101", "email": "jane@example.com", "opens": "3", "last_opened": "2026-04-03T09:12:00-04:00"}, {"contact_id": "102", "email": "sam@example.com", "opens": "1", "last_opened": "2026-04-02T14:40:00-04:00"}, {"contact_id": "103", "email": "lee@example.com", "opens": "2", "last_opened": "2026-04-05T08:05:00-04:00"}]}
