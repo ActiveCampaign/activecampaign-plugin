@@ -91,3 +91,7 @@ segment_id
 sent_not_opened
 source_system
 subscriber_list
+# Parameters and fields of the report tools named in the reporting-analyst skill.
+filters_automation_ids
+list_id
+unsubscribe_total
