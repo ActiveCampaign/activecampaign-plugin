@@ -1,0 +1,6 @@
+interface:
+  display_name: "ActiveCampaign Brand Kit"
+  short_description: "Read and create your brand kit and brand voice"
+  icon_small: "./assets/activecampaign-icon.png"
+  icon_large: "./assets/activecampaign-icon.png"
+  default_prompt: "Use $brand-kit to set up or read my brand kit."
