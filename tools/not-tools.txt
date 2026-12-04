@@ -6,3 +6,47 @@ copy_changes
 # Misspelling used in some server tool descriptions; skills name it on purpose
 # so the model maps it to is_phone_only_contacts_enabled.
 is_phone_only_contact_enabled
+# Request and response parameters named in the skills. Each is a schema
+# property in the server's contracts, not a tool.
+automation_id
+campaign_id
+confirmation_token
+exclude_automations
+field_values
+idempotency_key
+image_references
+minimum_value
+request_id
+send_at
+template_name
+# Outcome and status values a tool returns.
+campaign_persisted
+email_progress
+next_page
+not_editable
+not_ready
+submitted_for_approval
+# Report explores for run_campaign_performance_report, defined in the server's report catalogue.
+all_campaigns_performance
+campaign_geo
+clicked_contacts
+engagement_slice
+link_clicks
+split_campaign_messages
+subscriber_page
+# Report columns, filters and params of those explores.
+bounce_rate
+campaign_name
+click_rate
+hard_bounced
+last_sent_date
+open_rate
+soft_bounced
+spam_complained
+total_bounces
+total_sends
+total_unsubscribes
+unique_subscriber_clicks
+unique_total_opens
+unsubscribe_rate
+view_distinct_campaigns_event_date_start
