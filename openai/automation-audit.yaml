@@ -1,0 +1,6 @@
+interface:
+  display_name: "ActiveCampaign Automation Audit"
+  short_description: "Review active automations and flag the ones worth a look"
+  icon_small: "./assets/activecampaign-icon.png"
+  icon_large: "./assets/activecampaign-icon.png"
+  default_prompt: "Use $automation-audit to audit my active automations."
