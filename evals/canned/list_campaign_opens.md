@@ -1,0 +1,1 @@
+{"campaignOpens": [{"contact": "101", "email": "jane@example.com", "opens": 3, "lastOpenDate": "2026-04-03T09:12:00-04:00"}, {"contact": "102", "email": "sam@example.com", "opens": 1, "lastOpenDate": "2026-04-02T14:40:00-04:00"}, {"contact": "103", "email": "lee@example.com", "opens": 2, "lastOpenDate": "2026-04-05T08:05:00-04:00"}]}

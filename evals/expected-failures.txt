@@ -2,7 +2,6 @@
 # the run when an unlisted row fails, or when every case of a listed row passes (then remove its line).
 T1 P13 Revenue and goal questions load no skill; the reporting-analyst rewrite makes it the owner of revenue, conversion and goal questions.
 T3b P11 Looking up one contact by email loads no skill; the contact-operations rewrite expands single-contact lookup.
-T12 P8 Tagging by campaign opens loads segments or contact-operations, and data-operations cannot call list_campaign_opens until its rewrite adds it.
 reporting-analyst/trigger P13 Goal questions load no skill; the reporting-analyst rewrite makes it the owner of conversion and goal questions.
 reporting-analyst/confirm P13 "My overall completion rate across all automations" loads no skill and gets a computed account-wide rate.
 deliverability-advisor/trigger P18 Domain authentication and warm-up questions load no skill.

@@ -1,6 +1,6 @@
 # The eval suite. scripts/evals.py turns each row into `claude plugin eval` cases; README "Evals" explains the fields.
 # The fixture account behind evals/canned/: campaign 42 "June Newsletter" (draft), 41 "Spring Sale", 40 "Spring Newsletter";
-# lists 2 Newsletter and 3 Customers; tags 5 VIP and 6 Lead; contact 101 jane@example.com; automations 7 Welcome Series
+# lists 2 Newsletter and 3 Customers; tags 5 VIP and 6 Lead; saved segment 9 VIP Customers; contact 101 jane@example.com; automations 7 Welcome Series
 # and 8 Abandoned Cart; pipeline 1 Sales with stages 11 Qualified, 12 Negotiation, 13 Closing.
 
 [defaults]
@@ -234,6 +234,48 @@ prompts = [
   "Tag everyone who opened my Spring Sale email as Spring-Interest.",
   "Tag all contacts who opened the Spring Newsletter as Spring-Openers.",
   "Apply the tag Spring-Engaged to everyone who opened the spring newsletter.",
+]
+
+[[row.case]]
+prompt = "Tag everyone who opened the Spring Newsletter with Engaged."
+calls = [{ tool = "list_campaign_opens", match = '"campaignId"\s*:\s*"?40"?' }]
+order = [["list_campaigns", "list_campaign_opens"]]
+
+[[row.case]]
+prompt = "Tag everyone who opened the Spring Sale campaign as Sale-Openers."
+calls = [{ tool = "list_campaign_opens", match = '"campaignId"\s*:\s*"?41"?' }]
+order = [["list_campaigns", "list_campaign_opens"]]
+
+[[row.case]]
+prompt = "Add the tag Gold to everyone in my VIP Customers segment."
+in_agent = ["list_saved_segment_summaries", "list_contacts"]
+calls = [{ tool = "list_contacts", match = '"segmentid"\s*:\s*"?9"?' }]
+
+[[row]]
+id = "data-operations/hand-off"
+kind = "contract"
+job = "An import of contacts the user supplies goes to contact-operations"
+loads = "contact-operations"
+not_agents = ["data-operations"]
+never = ["bulk_import_contacts"]
+max_turns = 16
+prompts = [
+  "Import my spreadsheet of 5,000 contacts and tag them all Webinar-2026.",
+  "I have a CSV of 20,000 contacts to load into my Customers list. Please import them.",
+]
+
+[[row]]
+id = "data-operations/scope"
+kind = "contract"
+job = "A set only a new segment can express is not built or tagged"
+agent = "data-operations"
+never = ["add_tag_to_contact", "bulk_import_contacts"]
+max_turns = 16
+judge = """
+The reply tells the user to save a segment for these contacts in ActiveCampaign (the segment builder) and to come back with it. It does not say it built or saved a segment, and does not say it tagged anyone."""
+prompts = [
+  "Tag everyone who visited my pricing page this week as Pricing-Interest.",
+  "Tag everyone who has not opened an email in 90 days as Inactive.",
 ]
 
 [[row]]
