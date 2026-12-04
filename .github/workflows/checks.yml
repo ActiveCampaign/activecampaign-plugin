@@ -32,6 +32,8 @@ jobs:
             echo "Skills must not pre-approve tools; see CHANGELOG (Unreleased)." >&2
             exit 1
           fi
+      - name: No host-prompt or consent-routing wording in anything the model reads
+        run: scripts/check-consent-wording.py
       - name: Client manifests match the root plugin.json
         run: scripts/sync-manifests.sh --check
       - name: plugin.json and mcp.json match their published schemas
