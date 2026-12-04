@@ -30,6 +30,18 @@ next_page
 not_editable
 not_ready
 submitted_for_approval
+# Form parameters and settings named in the forms skill.
+blocked_email_domains
+block_personal_email_providers
+embed_code
+form_id
+one_submission_per_email
+optin_created
+optin_id
+paused_by
+public_url
+submission_limit
+submission_limit_count
 # Report explores for run_campaign_performance_report, defined in the server's report catalogue.
 all_campaigns_performance
 campaign_geo

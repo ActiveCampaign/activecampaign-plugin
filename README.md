@@ -30,6 +30,7 @@ Skills activate on their own when Claude detects relevant context, so you don't 
 | Skill | Helps with | What it does |
 |-------|------------|--------------|
 | **Reporting Analyst** | Performance questions, metrics, reports | Ranks and compares campaigns by opens, clicks, bounces, and unsubscribes over any date range, and reads automation and deal records, grounded in your real data |
+| **Forms** | Signup forms, embed code, why a form isn't working | Reads your forms: what each does on submit, its thank-you or redirect, opt-in and blocked-domain settings, sign-up counts, and the embed code. Read-only: it can't create or change a form |
 | **Campaign Strategist** | Campaign planning, email content, targeting, sending | Plans the campaign from your account data, then generates it from a prompt or web page, imports an email you already have, edits or copies past sends, undoes changes, and sends or schedules after you confirm the summary |
 | **Automation Builder** | Workflow design, triggers, drip sequences | Designs automations, drafts them for review or builds and saves them, edits existing ones, and enrolls contacts |
 | **Contact Operations** | Segmentation, bulk updates, list/field management | Advises on organization strategy and executes contact/tag/list/field changes with a preview-and-confirm step |
@@ -83,6 +84,8 @@ Contacts, tags, custom fields, campaigns and their performance reports, email ac
 
 Also brand kits, their voice and tone and competitors, the account branding, and the account's custom instruction.
 
+Also signup forms: their actions, thank-you or redirect, opt-in and blocked-domain settings, sign-up counts, public link and embed code.
+
 ### Can change (with a preview and your explicit yes)
 - **Contacts & data:** create/update contacts, create and apply tags, list membership, custom fields and values, bulk import contacts.
 - **CRM / deals:** create and update deals, deal and company notes, deal custom field values, bulk owner reassignment, contacts on a deal, create/update pipelines and stages, move deals between stages, create tasks and task reminders, create companies and link contacts to them, create custom objects.
@@ -98,6 +101,7 @@ Every change follows a **read, preview, confirm, execute, verify** flow, and not
 - **Edit or delete a brand kit**, change which kit is the default, or edit the custom instruction. Those stay in ActiveCampaign.
 - **Complete, edit, or delete an existing task**, edit or delete a company, or delete a deal, pipeline, stage, or note. Creating tasks and companies works; these changes stay in ActiveCampaign.
 - **See inbox placement.** The Deliverability Advisor checks authentication and campaign metrics, not where mail lands.
+- **Create or change a form**, copy one, add its opt-in email, or block email domains on it. The Forms skill reads forms only; those changes are made in the forms builder in ActiveCampaign.
 
 Which tools are available can vary by client and account permissions; the skills only use tools the connected server lists.
 
