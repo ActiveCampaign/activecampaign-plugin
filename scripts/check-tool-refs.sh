@@ -1,29 +1,51 @@
 #!/usr/bin/env bash
-# Fail if a skill, agent, or command names a tool the server doesn't define.
-# Every snake_case word is treated as a tool name unless tools/not-tools.txt lists it.
-# Checks names only; whether each claim about a tool is still true is a review job.
-# Usage: scripts/check-tool-refs.sh   (reads tools/server-tools.txt)
+# Fail if a skill, agent, or command names a tool production does not publish (tools/exposed-tools.txt).
+# Usage: scripts/check-tool-refs.sh. A line saying "may be absent" excuses a defined but unpublished tool.
 set -euo pipefail
 export LC_ALL=C
 root=$(cd "$(dirname "$0")/.." && pwd)
-known=$(mktemp); skip=$(mktemp)
-trap 'rm -f "$known" "$skip"' EXIT
-grep -v '^#' "$root/tools/server-tools.txt" | sed '/^$/d' | sort -u > "$known"
-grep -v '^#' "$root/tools/not-tools.txt" | sed '/^$/d' | sort -u > "$skip"
-refs=$(
-  grep -rh '' "$root/skills" "$root/agents" "$root/commands" \
-    | sed -E 's/mcp__(plugin_activecampaign_)?activecampaign__//g' \
-    | grep -oE '[A-Za-z0-9_]+' | grep -E '^([a-z][a-z0-9]*(_[a-z0-9]+)+|mcp__.*)$' | sort -u | comm -23 - "$skip" || true
-)
-missing=$(comm -23 <(printf '%s\n' "$refs" | sed '/^$/d') "$known")
-count=$(printf '%s\n' "$refs" | sed '/^$/d' | wc -l | tr -d ' ')
-if [[ $count -eq 0 ]]; then
-  echo "Found no tool references under skills, agents, or commands; the scan is broken." >&2
-  exit 1
-fi
-if [[ -n "$missing" ]]; then
-  echo "Names not defined by the server (see tools/server-tools.txt; list non-tools in tools/not-tools.txt):" >&2
-  printf '  %s\n' $missing >&2
-  exit 1
-fi
-echo "ok: $count tool references, all defined by the server"
+marker='may be absent'
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+grep -v '^#' "$root/tools/exposed-tools.txt" | sed '/^$/d' > "$tmp/exposed"
+grep -v '^#' "$root/tools/server-tools.txt" | sed '/^$/d' > "$tmp/server"
+grep -v '^#' "$root/tools/not-tools.txt" | sed '/^$/d' > "$tmp/skip"
+files=$(for d in skills agents commands; do if [[ -d "$root/$d" ]]; then find "$root/$d" -type f; fi; done | sort)
+[[ -n "$files" ]] || { echo "Found no files under skills, agents, or commands; the scan is broken." >&2; exit 2; }
+# shellcheck disable=SC2086
+awk -v marker="$marker" -v root="$root/" -v tmp="$tmp" '
+  BEGIN {
+    while ((getline l < (tmp "/exposed")) > 0) { split(l, p, "\t"); known[p[1]] = 1; if (p[2] == "held") held[p[1]] = 1; else published[p[1]] = 1 }
+    while ((getline l < (tmp "/server")) > 0) known[l] = 1
+    while ((getline l < (tmp "/skip")) > 0) skip[l] = 1
+  }
+  {
+    line = $0
+    gsub(/mcp__(plugin_activecampaign_)?activecampaign__/, "", line)
+    rest = line
+    while (match(rest, /[A-Za-z0-9_]+/)) {
+      tok = substr(rest, RSTART, RLENGTH); rest = substr(rest, RSTART + RLENGTH)
+      if (tok !~ /^([a-z][a-z0-9]*(_[a-z0-9]+)+|mcp__.*)$/ || tok in skip) continue
+      seen[tok] = 1
+      if (tok in published) continue
+      if (!(tok in known)) why = "not defined by the server"
+      else if (index($0, marker)) { marked[tok] = 1; continue }
+      else if (tok in held) why = "held in OpenAI review, so ChatGPT lacks it"
+      else why = "defined by the server but not exposed by production"
+      path = substr(FILENAME, length(root) + 1)
+      printf "  %s:%d  %s  (%s)\n", path, FNR, tok, why > "/dev/stderr"
+      bad = 1
+    }
+  }
+  END {
+    n = 0; for (t in seen) n++
+    m = 0; for (t in marked) m++
+    if (n == 0) { print "Found no tool references under skills, agents, or commands; the scan is broken." > "/dev/stderr"; exit 2 }
+    if (bad) exit 1
+    printf "ok: %d tool references, all published by production (%d only on lines saying \"%s\")\n", n, m, marker
+  }
+' $files || {
+  rc=$?
+  [[ $rc -eq 1 ]] && echo "Fix the name, or say \"$marker\" on the line (see tools/exposed-tools.txt, tools/not-tools.txt, README Maintaining)." >&2
+  exit $rc
+}

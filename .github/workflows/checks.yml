@@ -24,7 +24,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Shared safety rules are in sync
         run: scripts/sync-shared.sh --check
-      - name: Every tool name exists on the server
+      - name: Every tool name is exposed by production
         run: scripts/check-tool-refs.sh
       - name: No allowed-tools pre-approval in skills
         run: |

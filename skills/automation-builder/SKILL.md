@@ -20,7 +20,7 @@ compatibility: Requires a connection to your ActiveCampaign account's MCP server
 | Enroll or remove a contact | `add_contact_to_automation`, `remove_contact_from_automation` | Enrolling starts a real workflow and may send email. |
 | Trigger automations through tags or lists | contact-operations skill | Adding a tag or list subscription can start an automation. |
 
-`check_automation_can_edit` may be listed. Don't call it by default: `edit_automation` already reports `not_editable`, and the check itself can change builder state for a freshly built automation. Use it only when the user asks whether an automation can be edited, and say it may refresh the builder.
+`check_automation_can_edit` may be absent from your tool list. Don't call it by default: `edit_automation` already reports `not_editable`, and the check itself can change builder state for a freshly built automation. Use it only when the user asks whether an automation can be edited, and say it may refresh the builder.
 
 ## Build and edit rules
 

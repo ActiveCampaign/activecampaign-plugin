@@ -6,6 +6,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Changed
+- **Tool names are checked against what production exposes.** `tools/exposed-tools.txt` lists the 443 tools production lists (436 of them in ChatGPT) plus two callable but unlisted ones, derived from the server's exposure policy by `scripts/refresh-tool-snapshot.sh`. `scripts/check-tool-refs.sh` now fails a skill, agent or command that names a tool outside it, unless the line says the tool "may be absent".
 - **ChatGPT package drops Claude-only skill keys.** `scripts/export-openai.sh` now strips `disable-model-invocation`, `argument-hint`, `user-invocable`, `context`, `agent`, `tools`, and `model` from each packaged `SKILL.md`, and writes `policy.allow_implicit_invocation: false` into the `agents/openai.yaml` of a skill that sets `disable-model-invocation: true`. `scripts/check-openai-package.sh` fails on a kept key, a manual-only skill without the policy, or any other skill with it, and runs the same rules on fixture skills in `tests/openai-export`. No skill sets these keys yet, so the package is byte-identical.
 
 ## [3.0.1] - 2026-12-03: Send campaigns, build automations, and confirm bulk changes
