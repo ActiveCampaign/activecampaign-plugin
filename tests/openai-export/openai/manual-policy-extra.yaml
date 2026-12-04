@@ -1,0 +1,10 @@
+interface:
+  display_name: "Fixture manual-policy-extra"
+  short_description: "Fixture skill for the export check"
+  icon_small: "./assets/activecampaign-icon.png"
+  icon_large: "./assets/activecampaign-icon.png"
+  default_prompt: "Use $manual-policy-extra to run the fixture."
+
+policy:
+  # a value the export must keep when it adds the invocation rule
+  fixture_extra: kept
