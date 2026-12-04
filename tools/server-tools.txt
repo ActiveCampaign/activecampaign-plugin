@@ -1,9 +1,16 @@
 # Tool names defined by ac-mcp-server, one per line.
-# Source: ac-mcp-server main @ 133b46a5 (2026-11-23), file names under
+# Source: ac-mcp-server @ d3ec6494103ba0a5a5cc8f9078b646648b5bc357 (2026-12-03 23:23:12 UTC), file names under
 #   tests/mcp/contracts/dedicated/ and tests/mcp/contracts/projected/.
 # This is what the server can register. A given client may list fewer
 # (exposure policy, cached tool lists), so skills still say "if listed".
-# Refresh: scripts/refresh-tool-snapshot.sh <path-to-ac-mcp-server-checkout>
+# Refresh: scripts/refresh-tool-snapshot.sh <path-to-ac-mcp-server> [ref]
+active_intelligence_approve
+active_intelligence_cancel
+active_intelligence_capabilities
+active_intelligence_get
+active_intelligence_option_preview
+active_intelligence_respond
+active_intelligence_start
 add_contact_to_automation
 add_contact_to_deal
 add_contact_to_list
@@ -24,7 +31,6 @@ bulk_delete_contacts
 bulk_delete_conversion_labels
 bulk_delete_messages
 bulk_delete_user_groups
-bulk_edit_contacts
 bulk_import_contacts
 bulk_import_status_list
 bulk_sync_contacts
@@ -34,7 +40,6 @@ bulk_update_field_options
 cancel_automation_run
 cancel_campaign_run
 check_automation_can_edit
-check_contact_bulk_edit
 check_contact_segment_match
 check_contact_segment_match_by_external_id
 check_dkim_records
@@ -186,6 +191,7 @@ get_account
 get_account_contact
 get_account_custom_field
 get_account_custom_field_value
+get_account_ui_origin
 get_account_user
 get_account_user_by_email
 get_account_user_by_username
@@ -206,7 +212,10 @@ get_automation_run_automation
 get_automation_run_contact
 get_automation_run_end
 get_automation_sms_block
+get_automation_sms_block_metrics
+get_automation_sms_snapshot
 get_brand_kit
+get_brand_kit_creation
 get_brand_kit_tone
 get_brand_kit_website_history
 get_branding
@@ -218,11 +227,13 @@ get_campaign
 get_campaign_editor_markup
 get_campaign_email_clients
 get_campaign_generation_context
+get_campaign_generation_sections
 get_campaign_history
 get_campaign_links
 get_campaign_message_source
 get_campaign_messages
 get_campaign_report_totals
+get_campaign_send_settings
 get_campaign_send_status
 get_connection
 get_contact
@@ -307,7 +318,9 @@ get_saved_segment_summary
 get_score
 get_segment
 get_segment_at_timestamp
+get_segment_match_all_result
 get_segment_match_some_result
+get_segment_metadata
 get_site_tracking_code
 get_site_tracking_status
 get_sms_area_code
@@ -356,6 +369,8 @@ list_automation_run_goals
 list_automation_run_history
 list_automation_run_steps
 list_automation_runs
+list_automation_sms_block_failures
+list_automation_sms_block_recipients
 list_automation_sms_blocks
 list_automation_triggers
 list_automations
@@ -504,6 +519,7 @@ remove_contact_from_automation
 remove_form_blocked_email_domain
 remove_tag_from_contact_by_id
 remove_tag_from_contact_by_name
+render_asset
 replace_contact_field_lists
 replace_contact_field_lists_except
 restore_all_archived_contacts
@@ -515,7 +531,9 @@ run_campaign_performance_report
 run_whatsapp_flow
 save_campaign_as_template
 save_drafted_automation
+save_segment
 search_content_manager_files
+send_campaign_test
 send_whatsapp_template_message
 set_account_custom_field_value
 set_automations_status
@@ -524,6 +542,9 @@ set_campaign_audience
 set_deal_custom_field_value
 set_default_brand_kit
 set_site_tracking_status
+start_brand_kit_creation
+start_segment_match_all
+start_segment_match_all_from_definition
 start_segment_match_some
 stop_campaign
 translate_segment
