@@ -30,7 +30,7 @@ This skill finds out why email is not reaching people, or is driving them away, 
 | Why people unsubscribed from a campaign | `list_campaign_unsubscribes` with `campaignId` | The reason is free text the contact typed, and a row may have none. No total: it can have fewer rows than the campaign's unsubscribe count. |
 | Is the From domain authenticated? | `check_from_domain_authentication` | See "Check authentication". |
 | Are the DKIM records in place? | `check_dkim_records` with `domain` | Admin users only; anyone else gets a 422. |
-| Bounced or unsubscribed contacts in total | `list_contacts` with `status` 3 or 2 and `limit` 1 | Read `meta.total`. Once per turn, so use it only when the turn does not need the contact lookup. |
+| Bounced or unsubscribed contacts in total | `list_contacts` with `status` 3 (bounced) or 2 (unsubscribed) and `limit` 1 | Read `meta.total`. One call per turn, so one status per turn, and only when the turn does not need the contact lookup. Offer the other status in the next message. |
 | A campaign's From address | `get_campaign_messages` with `campaign_id` | `fromemail` and `fromname` per message. |
 
 Reads need no confirmation. Say that a figure is unavailable only when none of these returns it, and say which one you tried.

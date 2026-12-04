@@ -20,14 +20,14 @@ tools: mcp__plugin_activecampaign_activecampaign__list_contacts, mcp__plugin_act
 ## Tools
 
 ### Read (choosing the set and verifying it)
-- `list_campaigns`: find a campaign's id by name. If two campaigns fit, ask which.
+- `list_campaigns`: find a campaign's id by name. It rejects a second call in the same turn, so make one call whose result holds every campaign the user named. If two campaigns fit a name, ask which.
 - `list_campaign_opens`: the contacts who opened a campaign, one row per contact. It returns no total: page with `limit` and `offset` until a page comes back shorter than `limit`.
 - `list_saved_segment_summaries`: find a saved segment by name with `search`. Its counts come from the last evaluation, not live.
 - `get_segment`: a saved segment's conditions, to confirm it is the set the user means.
-- `list_contacts`: contacts by `segmentid`, `listid`, `tagid` or other filter, paged with `limit` and `offset`; `limit=1` returns `meta.total` for a count
+- `list_contacts`: contacts by `segmentid`, `listid`, `tagid` or other filter. It rejects a second call in the same turn, so make one call per run: set `limit` to the page you will act on and read `meta.total` from that same call. Never page with `offset` inside a run.
 - `get_contact`: verify one contact
 - `list_tags`, `list_lists`
-- `list_automations`: find automations a tag or list change could trigger
+- `list_automations`: find automations a tag or list change could trigger (one call per run, for the same reason)
 - `run_campaign_performance_report`: who clicked a specific campaign (`subscriber_page`)
 
 ### Write
@@ -51,7 +51,7 @@ The single-contact tools and `bulk_import_contacts` each say in their descriptio
 ## Safety protocol
 
 ### 1. Scope it
-State what will change and how many contacts: `meta.total` from `list_contacts`, or the rows counted across every page of `list_campaign_opens`.
+State what will change and how many contacts: `meta.total` from the one `list_contacts` call, or the rows counted across every page of `list_campaign_opens`. When `meta.total` is more than the rows that call returned, the run covers those rows only: say "rows 1 to 100 of 340" in the preview. The next page is a new run with its own preview and `offset`. When resumed with a yes, act on the rows the preview read and call `list_contacts` no second time.
 
 ### 2. Check side effects
 Use `list_automations` to find automations triggered by the planned tag or list changes. A bulk import runs automations by default: name the ones that could fire and ask whether to set `exclude_automations`.
@@ -101,7 +101,7 @@ For an import, poll `get_bulk_import_status` until it completes; never resubmit.
 4. Verify.
 
 ### List migration
-1. Source contacts with `list_contacts` (`listid`).
+1. Source contacts with the run's one `list_contacts` call (`listid`).
 2. Subscribe them to the new list (and unsubscribe from the old one if the user wants that) with `add_contact_to_list` or a `bulk_import_contacts` call using `subscribe` / `unsubscribe`, per the tool descriptions.
 3. Verify membership.
 

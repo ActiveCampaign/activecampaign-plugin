@@ -13,15 +13,15 @@ disable-model-invocation: true
 
 When the user runs `/deal-pipeline-review`, produce a comprehensive analysis of their sales pipeline.
 
-> **Server rule:** The MCP server will not compute win rate, average deal value, total stage value, conversion rate, or time-in-stage, and you must not page the whole deal set to derive them. Show the deals and the counts each query returns, sorted by a supported field (e.g. value). Frame bottlenecks and risk qualitatively from the records you can see. For true pipeline aggregates, point the user to AC's native deal reporting.
+> **Server rule:** The MCP server will not compute win rate, average deal value, total stage value, conversion rate, or time-in-stage, and you must not page the whole deal set to derive them. `list_deals` and `list_deal_pipelines` each reject a second call in the same turn, so call each once and never retry either with other parameters. Show the deals and the count the call returns, sorted by a supported field (e.g. value). Frame bottlenecks and risk qualitatively from the records you can see. For true pipeline aggregates, point the user to AC's native deal reporting.
 
 ### Steps
 
-1. **Get pipeline structure**: Use `list_deal_pipelines` to get pipelines, then `list_deal_stages` to read each pipeline's stage flow.
+1. **Get pipeline structure**: Use `list_deal_pipelines` once to get pipelines, then `list_deal_stages` once (with `d_groupid` for a named pipeline) to read the stage flow.
 
-2. **Get deal records by status**: Use `list_deals` filtered by status (0 = open, 1 = won, 2 = lost) and sorted by value where useful. Report the count each query returns and show the deals. Deal values are in cents: convert for display, using the currency on the deal record. A deal returned with only id, title, and `isDisabled=true` is in a pipeline the user can't access; say so rather than counting it as empty. (Follow `next_page` only to show more deals.)
+2. **Get the open deals**: Use `list_deals` once, filtered to status 0 (open) and sorted by value descending, with `filters.group` set to the pipeline's id when the user named one. Report the count the call returns and show the deals. Deal values are in cents: convert for display, using the currency on the deal record. A deal returned with only id, title, and `isDisabled=true` is in a pipeline the user can't access; say so rather than counting it as empty. Won (1) and lost (2) deals need their own `list_deals` call, which the tool rejects in this turn: say they were not read and offer to read either one in the user's next message. If the count is larger than the deals returned, say the review covers the top deals by value and offer the next page the same way.
 
-3. **Read deals per stage**: Show how many deals each query surfaces in each stage and list them. Do not sum stage values into a total or compute a stage-to-stage conversion rate.
+3. **Read deals per stage**: Group the deals from step 2 by stage and show how many fall in each stage and list them. Do not sum stage values into a total or compute a stage-to-stage conversion rate.
 
 4. **Deal activity**: Use `list_deal_activities` on a few notable deals to describe recent movement qualitatively.
 
@@ -32,17 +32,16 @@ When the user runs `/deal-pipeline-review`, produce a comprehensive analysis of 
 
 ### Pipeline: [Pipeline Name]
 
-#### Snapshot (counts as returned per status query)
+#### Snapshot (counts as returned)
 - **Open deals**: [N]
-- **Won (in the window queried)**: [N]
-- **Lost (in the window queried)**: [N]
+- **Won and lost**: Not read this turn; ask and I'll read one
 > Win rate and average deal value aren't computed here; see AC's native deal reporting.
 
 #### Stage Breakdown
 | Stage | Deals (as returned) | Notable deals |
 |-------|---------------------|---------------|
 | ...   | ...                 | ...           |
-(Counts and deals as returned, not summed values or conversion rates.)
+(Open deals as returned, not summed values or conversion rates.)
 
 #### Pipeline Flow
 [Stage 1] → [Stage 2] → [Stage 3] → [Won]
@@ -68,7 +67,7 @@ When the user runs `/deal-pipeline-review`, produce a comprehensive analysis of 
 
 ### Handling edge cases
 - If no pipelines exist, explain what deal pipelines are and offer to set one up (via the deals-crm skill)
-- If the user has multiple pipelines, summarize each and recommend which to focus on
+- If the user has multiple pipelines and named none, the one `list_deals` call covers all of them; group the returned deals by pipeline, summarize each and recommend which to focus on
 - If there are very few deals (<5), focus on pipeline structure rather than reading patterns into thin data
 
 ### Arguments

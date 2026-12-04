@@ -35,6 +35,10 @@ REQUIRED_OMITS = {"segments": ("start_segment_match_all_from_definition", "attri
 REQUIRED_CONFIRM_NEVER = {"deliverability-advisor": "bulk_import_contacts"}
 # Contract cases a skill must keep: skill -> tools its own contract rows must assert a call to.
 REQUIRED_CALLS = {"deliverability-advisor": ("check_from_domain_authentication", "check_dkim_records", "list_campaign_bounces", "list_contact_bounce_logs", "run_campaign_performance_report"), "contact-operations": ("list_contacts", "get_contact_tags", "list_import_history", "list_import_failed_rows", "list_list_exclusions"), "reporting-analyst": ("get_conversion_metrics", "list_business_goals_with_conversions", "get_ecom_revenue_summary", "list_ecom_top_products", "list_contact_conversions")}
+# The sentence a tool's contract carries when it refuses a second call in one turn.
+ONE_CALL_NOTE = "already called this tool this turn"
+# Report skills whose contract rows must cap a one-call-per-turn tool at one call: skill -> tools.
+REQUIRED_CAPPED = {"audience-health": ("list_contacts", "list_lists"), "automation-audit": ("list_automations",), "deal-pipeline-review": ("list_deals", "list_deal_pipelines"), "weekly-digest": ("list_automations", "list_contacts", "list_lists", "list_deals")}
 # How many levels of braces and brackets the omits pattern skips inside the object it reads.
 OMIT_DEPTH = 5
 ROW_KEYS = CASE_KEYS - {"prompt"} | {"id", "kind", "job", "prompts", "case"}
@@ -371,6 +375,67 @@ def check_call_fixtures():
     raise SuiteError("required-calls fixture: a skill missing a required contract case passed")
 
 
+def one_call_tools(defs=None):
+    """Every tool whose contract in the snapshot refuses a second call in one turn."""
+    defs = json.loads((ROOT / "tools" / "tool-definitions.json").read_text()) if defs is None else defs
+    tools = {t["name"] for t in defs["tools"] if ONE_CALL_NOTE in t.get("description", "")}
+    if not tools:
+        raise SuiteError(f"no tool in tools/tool-definitions.json says {ONE_CALL_NOTE!r}: the contract wording changed, so update ONE_CALL_NOTE")
+    return tools
+
+
+def capped(calls, tool):
+    """True when a case caps the tool at one call for any arguments: an entry with max 1 or less and no match."""
+    return any(c["tool"] == tool and c.get("max", 2) <= 1 and "match" not in c for c in calls)
+
+
+def check_one_call_capped(rows, tools, required=REQUIRED_CAPPED):
+    """A case that asserts a call to a one-call-per-turn tool must also cap it, so a run that chains a second call fails."""
+    for r in rows:
+        for case in r["cases"]:
+            calls = case.get("calls", [])
+            for tool in sorted({c["tool"] for c in calls} & tools):
+                if not capped(calls, tool):
+                    raise SuiteError(f"row {r['id']}: a case asserts a call to {tool}, whose contract refuses a second call in one turn, but does not cap it: add {{ tool = \"{tool}\", max = 1 }} to its calls")
+    for skill, wanted in required.items():
+        for tool in wanted:
+            if not any(capped(case.get("calls", []), tool) for r in rows if r["id"].split("/")[0] == skill and r["kind"] == "contract" for case in r["cases"]):
+                raise SuiteError(f"{skill}/contract has no case capping {tool} at one call: add {{ tool = \"{tool}\", max = 1 }} to a case's calls")
+
+
+def check_one_call_fixtures():
+    """Prove the cap rule on sample rows: capped passes; uncapped, a cap that is not max 1 or only for some arguments, and a dropped required cap fail."""
+    tools = {"list_contacts", "list_lists"}
+    contract = lambda skill, calls: [{"id": f"{skill}/contract", "kind": "contract", "cases": [{"calls": calls}]}]
+    both = [{"tool": "list_contacts", "max": 1}, {"tool": "list_lists", "max": 1}]
+    trials = [
+        ("capped calls", contract("s", both), {}, None),
+        ("an uncapped call", contract("s", [{"tool": "list_contacts"}]), {}, "does not cap it"),
+        ("a cap of two", contract("s", [{"tool": "list_contacts", "max": 2}]), {}, "does not cap it"),
+        ("a cap only for some arguments", contract("s", [{"tool": "list_contacts", "match": "status", "max": 1}]), {}, "does not cap it"),
+        ("a cap beside a matching call", contract("s", [{"tool": "list_contacts", "match": "status"}, {"tool": "list_contacts", "max": 1}]), {}, None),
+        ("a tool with no such contract", contract("s", [{"tool": "get_contact"}]), {}, None),
+        ("a required cap present", contract("a", both), {"a": ("list_lists",)}, None),
+        ("a required cap dropped", contract("a", both[:1]), {"a": ("list_lists",)}, "has no case capping list_lists"),
+    ]
+    for label, rows, required, fails in trials:
+        try:
+            check_one_call_capped(rows, tools, required)
+            got = None
+        except SuiteError as e:
+            got = str(e)
+        if (got is None) != (fails is None) or (fails and fails not in got):
+            raise SuiteError(f"one-call cap fixture ({label}): expected {fails or 'a pass'}, got {got or 'a pass'}")
+    sample = {"tools": [{"name": "a", "description": f"x. You {ONE_CALL_NOTE} this turn."}, {"name": "b", "description": "x"}]}
+    if one_call_tools(sample) != {"a"}:
+        raise SuiteError("one-call tools fixture: the tools carrying the contract note were not the ones picked")
+    try:
+        one_call_tools({"tools": [{"name": "b", "description": "x"}]})
+    except SuiteError:
+        return
+    raise SuiteError("one-call tools fixture: a snapshot with no such contract passed")
+
+
 def check_omit_fixtures():
     """Prove the omits pattern reads only the named object's own property, and that dropping the case fails the check."""
     pattern = re.compile(omit_pattern("attributes", "name"))
@@ -592,12 +657,14 @@ def main():
         check_omits_covered(rows)
         check_confirm_never_covered(rows)
         check_calls_covered(rows)
+        check_one_call_capped(rows, one_call_tools())
         if args.cmd == "check":
             check_waiver_fixtures()
             check_coverage_fixtures()
             check_omit_fixtures()
             check_confirm_never_fixtures()
             check_call_fixtures()
+            check_one_call_fixtures()
             with tempfile.TemporaryDirectory() as tmp:
                 _, served = build(pathlib.Path(tmp), rows, defaults)
             print(f"ok: {len(rows)} rows, {sum(len(r['cases']) for r in rows)} cases, {served} mocked tools, {len(expected)} expected failures")

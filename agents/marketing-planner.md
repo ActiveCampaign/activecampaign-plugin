@@ -35,6 +35,8 @@ This agent has access to **read-only** ActiveCampaign tools only:
 - `list_deal_stages`: Understand deal progression
 - `list_email_activities`: One contact's email activity (filter by `subscriberid`)
 
+`list_campaigns`, `list_automations`, `list_contacts`, `list_lists`, `list_deals` and `list_deal_pipelines` each reject a second call in the same turn. Call each once in the account audit, answer from that result, and say what a second read would have added rather than retrying with other parameters.
+
 This agent does NOT have access to write/update tools. It produces plans; the user or other agents execute them.
 
 ## Planning methodology

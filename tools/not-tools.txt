@@ -135,3 +135,6 @@ with_counts
 # Parameters and fields of the deliverability tools named in the deliverability-advisor skill.
 contact_id
 status_message
+# Parameters of the contact trend and deal stage reads named in audience-health and deal-pipeline-review.
+active_contacts
+d_groupid

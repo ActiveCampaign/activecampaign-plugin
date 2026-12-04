@@ -56,7 +56,7 @@ User: "Send the June newsletter now."
 ## Planning guidance
 
 1. **Goal.** Sales, nurture, re-engagement, announcement, or education.
-2. **Audience.** Use `list_lists` and `list_tags` to show real segments. For a count, `list_contacts` with `limit=1` returns `meta.total`. Recommend excluding recent purchasers and contacts already in a related automation (one `list_automations` call per turn). To see who engaged with a specific past campaign, use the `subscriber_page` report for that campaign. Don't try to find "inactive contacts" by paging email activity.
+2. **Audience.** Use `list_lists` and `list_tags` to show real segments. For a count, one `list_contacts` call with `limit=1` returns `meta.total`; the tool rejects a second call in the same turn, so count one audience per turn. Recommend excluding recent purchasers and contacts already in a related automation (one `list_automations` call per turn). To see who engaged with a specific past campaign, use the `subscriber_page` report for that campaign. Don't try to find "inactive contacts" by paging email activity.
 3. **Type.** One-time broadcast, A/B split test, or an automation for drip sequences (see automation-builder).
 4. **Content.** Subject lines around 40 to 60 characters, a clear single CTA unless it's a newsletter, personalization from the account's real custom fields (`list_contact_custom_fields`), mobile-first layout.
 5. **Timing.** Compare past sends with `run_campaign_performance_report` (`last_sent_date`, `open_rate`, `click_rate`). For one campaign's hour-by-hour engagement, use the `engagement_slice` report. Avoid overlapping with automation send windows.

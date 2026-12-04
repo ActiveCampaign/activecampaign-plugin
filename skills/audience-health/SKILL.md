@@ -13,13 +13,20 @@ disable-model-invocation: true
 
 When the user runs `/audience-health`, produce a comprehensive health assessment of their contact database.
 
-> **Server rule:** The MCP server does not compute aggregates or percentages, and you must not page the entire contact database to derive them. Use each `list_*` query's returned count for a given status filter (one call per turn per tool), and present those counts as-is. Do not turn them into percentages of a fabricated total, and do not compute an "average field completion %". Where you can only sample, label it clearly as a sample, not a measured rate.
+> **Server rule:** The MCP server does not compute aggregates or percentages, and you must not page the entire contact database to derive them. `list_contacts` and `list_lists` each reject a second call in the same turn, so call each once and never retry either with other parameters. Present the counts as returned. Do not turn them into percentages of a fabricated total, and do not compute an "average field completion %". Where you can only sample, label it clearly as a sample, not a measured rate.
 
 ### Steps
 
-1. **List overview**: Use `list_lists` to get lists and the subscriber counts the API returns per list.
+1. **List overview**: Use `list_lists` once to get lists and the subscriber counts the API returns per list. With a list name, send it as `filters.name` and use the id it returns for steps 2 and 3.
 
-2. **Contact status counts**: Use `list_contacts` with `limit=1` and a `status` filter (1 = active, 2 = unsubscribed, 3 = bounced, 0 = unconfirmed), and report the `meta.total` each query returns. Present them as raw counts side by side; do not convert to percentages of a total.
+2. **Contact counts**: Three reads, with `list_contacts` called only once.
+   - `get_contact_trends` with `graph` `active_contacts` and `from` 30 days ago, `to` today (YYYY-MM-DD), plus `list_id` for one list. The last day's number is the active contacts now; show the first day's beside it as returned.
+   - `get_contact_trends` again with `graph` `unsubscribes` for the same window: `unsubscribe_total` is the unsubscribes in the last 30 days, not all time.
+   - `list_contacts` once, with `limit=1` and `status` 3 (bounced), plus `listid` for one list. Report its `meta.total`.
+
+   The unsubscribed (2) and unconfirmed (0) totals for all time need their own `list_contacts` call, which the tool rejects in this turn. Say they were not read, and offer to read either one in the user's next message. When the user asks for one, make that one call with `limit=1` and that `status`.
+
+   Present the counts side by side as returned; do not convert to percentages of a total.
 
 3. **Tag analysis**: Use `list_tags` to assess tag usage qualitatively: how many tags exist, whether naming looks consistent, signs of ad-hoc/over-tagging.
 
@@ -32,14 +39,14 @@ When the user runs `/audience-health`, produce a comprehensive health assessment
 ```
 ## Audience Health Report
 
-### Contact Status (counts as returned per status query)
-| Status | Count |
-|--------|-------|
-| Active | [N] |
-| Unsubscribed | [N] |
-| Bounced | [N] |
-| Unconfirmed | [N] |
-(Raw counts from each filtered query, not percentages of a total.)
+### Contact Status (counts as returned)
+| Measure | Count |
+|---------|-------|
+| Active contacts (first and last day of the last 30 days) | [N] and [N] |
+| Unsubscribed in the last 30 days | [N] |
+| Bounced (all time) | [N] |
+| Unsubscribed and unconfirmed, all time | Not read this turn; ask and I'll read one |
+(Raw counts as returned, not percentages of a total.)
 
 ### Lists
 | List | Subscribers (as returned) | Notes |

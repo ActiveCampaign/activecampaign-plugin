@@ -43,7 +43,7 @@ compatibility: Requires a connection to your ActiveCampaign account's MCP server
 
 ## Contacts on a deal
 
-`add_contact_to_deal` fails if the contact is already on the deal, so check `list_contact_deals` with the deal as filter and `include_primary_contact` set to 1 first. The first contact on an empty deal becomes its primary contact. When the user names a role such as Decision Maker, call `list_deal_roles` and send the id it lists for that title: roles can be renamed, deleted and added, and a wrong id is accepted without error.
+`list_contacts` rejects a second call in the same turn, so for several contacts make one call whose `search` or `email_like` matches them (a shared domain, say) and read each id from its rows; name any that did not come back and find them in the next turn. `add_contact_to_deal` fails if the contact is already on the deal, so check `list_contact_deals` with the deal as filter and `include_primary_contact` set to 1 first. The first contact on an empty deal becomes its primary contact. When the user names a role such as Decision Maker, call `list_deal_roles` and send the id it lists for that title: roles can be renamed, deleted and added, and a wrong id is accepted without error.
 
 ## Tasks
 
