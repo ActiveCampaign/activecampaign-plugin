@@ -263,7 +263,14 @@ scripts/evals.py gate /tmp/evals/results.json              # gate a results file
 
 `run` prints one line per row, the cost and the token counts, and writes an HTML report under `--out`. A full run measured locally cost about $41 at list prices, took about 14 minutes at the default concurrency of 8, and used about 38 million input tokens (8.5 million uncached, 29.2 million read from cache) and 0.4 million output tokens. `--max-cost-usd` (default 80) stops a run that costs more.
 
-CI runs the suite in the `evals` job on every pull request from a branch in this repo, with the key from the repository secret `ANTHROPIC_API_KEY`. The job fails, naming the secret, when the secret is not set. A pull request from a fork cannot read repository secrets, so the job prints "Evals not run on forks" and passes; a maintainer pushes the branch to this repo to run them. The job uploads the results and report as the `eval-results` artifact.
+CI does not run the suite on pull requests or pushes, because a full run costs about $41. A maintainer starts it by hand: the `evals` workflow (`.github/workflows/evals.yml`) runs only on `workflow_dispatch`, with the key from the repository secret `ANTHROPIC_API_KEY`. It fails, naming the secret, when the secret is not set.
+
+```
+gh workflow run evals.yml -R ActiveCampaign/activecampaign-plugin --ref <branch>
+gh run list -R ActiveCampaign/activecampaign-plugin --workflow evals.yml --limit 1
+```
+
+GitHub only offers a dispatch for a workflow file that exists on the default branch, so this works once `evals.yml` is on `main`, for any branch of this repo as `--ref`. The run uploads the results and report as the `eval-results` artifact. The `skills` job still runs `scripts/evals.py check` on every pull request and every push to `main`; it builds the suite without a model call.
 
 ### ChatGPT package
 

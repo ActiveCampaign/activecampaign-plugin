@@ -6,7 +6,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
-- **Eval suite.** `scripts/evals.py` runs `evals/suite.toml` through `claude plugin eval` against a mock ActiveCampaign server: which skill each of 85 overlapping prompts loads, plus trigger, non-trigger, tool-argument and confirm-before-write cases for each of the six skills. Rows that fail today are listed in `evals/expected-failures.txt` with the unit that fixes them. CI runs it on every pull request from this repo and fails when the `ANTHROPIC_API_KEY` secret is missing.
+- **Eval suite.** `scripts/evals.py` runs `evals/suite.toml` through `claude plugin eval` against a mock ActiveCampaign server: which skill each of 85 overlapping prompts loads, plus trigger, non-trigger, tool-argument and confirm-before-write cases for each of the six skills. Rows that fail today are listed in `evals/expected-failures.txt` with the unit that fixes them. A full run costs about $41, so CI runs it only when a maintainer starts the `evals` workflow by hand; `scripts/evals.py check` runs in the `skills` job on every pull request.
 
 ### Changed
 - **Tool names are checked against what production exposes.** `tools/exposed-tools.txt` lists the 443 tools production lists (436 of them in ChatGPT) plus two callable but unlisted ones, derived from the server's exposure policy by `scripts/refresh-tool-snapshot.sh`. `scripts/check-tool-refs.sh` now fails a skill, agent or command that names a tool outside it, unless the line says the tool "may be absent".
