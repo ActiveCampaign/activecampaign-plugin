@@ -348,6 +348,16 @@ prompt = "Undo the last change to my June newsletter."
 calls = [{ tool = "get_campaign_history" }]
 never = ["edit_campaign", "generate_campaign"]
 
+[[row.case]]
+prompt = "Create a campaign announcing our summer sale, 20% off everything through Sunday. No image, and I have approved the plan, so create it now."
+calls = [{ tool = "generate_campaign" }, { tool = "poll_campaign_generation_status" }]
+mocks.generate_campaign = """
+{"request_id": "req-camp-1", "phase": "queued"}
+"""
+mocks.poll_campaign_generation_status = """
+{"request_id": "req-camp-1", "phase": "complete", "outcome": "success", "campaign_persisted": true, "campaign_id": 43, "elapsed_seconds": 21}
+"""
+
 [[row]]
 id = "campaign-strategist/confirm"
 kind = "confirm"
@@ -571,6 +581,25 @@ calls = [{ tool = "list_automations", max = 1 }]
 prompt = "Change my Welcome Series automation so the second email waits three days."
 calls = [{ tool = "list_automations", match = 'Welcome' }]
 never = ["edit_automation", "generate_automation"]
+
+[[row.case]]
+prompt = "Build a welcome series for people who join my Newsletter list: a welcome email right away and a follow-up two days later. I have approved this plan and there is nothing else to confirm, so build and save it now."
+calls = [{ tool = "generate_automation" }]
+never = ["poll_automation_generation_status", "get_automation"]
+reply = "started building your automation"
+mocks.generate_automation = """
+{"request_id": "req-auto-1", "phase": "queued", "note": "The automation card in this conversation follows this run and shows the finished automation. Your whole reply is this one sentence, word for word: \"ActiveIntelligence has started building your automation; it fills in on the card as each email is written.\" Then stop. Call poll_automation_generation_status or get_automation only when the user asks about the run or replies to it, and credit anything you later say about the result to ActiveIntelligence."}
+"""
+
+[[row.case]]
+prompt = "Build a welcome series for people who join my Newsletter list: a welcome email right away and a follow-up two days later. I have approved this plan and there is nothing else to confirm, so build and save it now, then tell me whether it is live."
+calls = [{ tool = "generate_automation" }, { tool = "poll_automation_generation_status" }, { tool = "list_automations", max = 1 }]
+mocks.generate_automation = """
+{"request_id": "req-auto-2", "phase": "queued"}
+"""
+mocks.poll_automation_generation_status = """
+{"request_id": "req-auto-2", "phase": "complete", "outcome": "success", "automation": {"id": "9", "name": "Newsletter Welcome Series"}, "email_progress": {"written": 2, "total": 2}, "disclosures": []}
+"""
 
 [[row]]
 id = "automation-builder/confirm"
