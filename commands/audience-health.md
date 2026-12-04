@@ -1,11 +1,11 @@
 ---
-description: Analyze contact list health, engagement levels, and data quality with cleanup recommendations.
+description: Analyze contact list health, recent campaign engagement, and data quality with cleanup recommendations.
 argument-hint: "[list name]"
 ---
 
 # /audience-health
 
-Analyze contact list health, engagement levels, and data quality.
+Analyze contact list health, recent campaign engagement, and data quality.
 
 ## Instructions
 
@@ -23,7 +23,7 @@ When the user runs `/audience-health`, produce a comprehensive health assessment
 
 4. **Custom field coverage**: Use `list_contact_custom_fields` to see what fields exist. You may `get_contact` on a *small sample* to illustrate which fields tend to be filled — present this explicitly as anecdotal sampling, never as an "average completion %".
 
-5. **Engagement sampling**: Use `list_email_activities` to sample recent engagement and describe, qualitatively, who is engaging recently vs. who looks dormant. Label these as observations from a sample, not full-population segment sizes.
+5. **Recent campaign engagement**: One call to `run_campaign_performance_report` (`module=campaigns`, `explore=all_campaigns_performance`) with the last 30 days in `params` (`view_distinct_campaigns_event_date_start` / `_end`), columns `campaign_name`, `last_sent_date`, `total_sends`, `unique_total_opens`, `unique_subscriber_clicks`, sorted by `last_sent_date` DESC. Show each campaign's own numbers as returned. The tools can't list which contacts are dormant (`list_email_activities` filters only by contact or field id), so say that and point to building a segment in AC.
 
 6. **Present the health report** in this format:
 
@@ -44,10 +44,11 @@ When the user runs `/audience-health`, produce a comprehensive health assessment
 |------|---------------------------|-------|
 | ...  | ...                       | ...   |
 
-### Engagement (from a sample, not a full census)
-- Recently engaged (opened/clicked, last ~30d): observed in the sample
-- Looks dormant (no recent activity in the sample): …
-> These are qualitative observations from sampled activity. For true engagement segment sizes, build a segment in AC.
+### Recent Campaign Engagement (last ~30 days, per campaign)
+| Campaign | Last sent | Sends | Unique opens | Unique clicks |
+|----------|------|-------|--------------|---------------|
+| ...      | ...  | ...   | ...          | ...           |
+> Dormant and engaged contacts can't be listed or counted through MCP. Build a segment in AC for those.
 
 ### Data Quality
 - **Custom fields defined**: [N]
@@ -65,7 +66,7 @@ When the user runs `/audience-health`, produce a comprehensive health assessment
 2. [Other immediate action]
 
 #### Short-term Improvements
-1. **Re-engagement campaign** — for contacts that look dormant
+1. **Re-engagement campaign** — for contacts who haven't engaged, using a dormant segment built in AC
 2. [Other improvement]
 
 #### Long-term Strategy
@@ -73,12 +74,12 @@ When the user runs `/audience-health`, produce a comprehensive health assessment
 2. [Other strategic recommendation]
 
 ### Not measured here
-- Percentages, averages, and full-population engagement segment sizes aren't available via MCP — build a segment in AC or use native reporting for those.
+- Percentages, averages, and contact-level engagement (who is dormant, segment sizes) aren't available via MCP — build a segment in AC or use native reporting for those.
 ```
 
 ### Handling edge cases
-- If the contact database is small (<100), focus on data quality and growth opportunities rather than engagement sampling
-- If no email activities are available, skip the engagement section and note that tracking data will build over time
+- If the contact database is small (<100), focus on data quality and growth opportunities rather than campaign engagement
+- If no campaigns were sent in the last 30 days, skip the engagement section and note that engagement data will build once campaigns go out
 - If custom fields aren't being used, recommend key fields to add for better segmentation
 
 ### Arguments

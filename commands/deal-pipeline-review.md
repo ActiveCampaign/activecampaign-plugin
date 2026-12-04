@@ -5,7 +5,7 @@ argument-hint: "[pipeline name]"
 
 # /deal-pipeline-review
 
-Analyze deal pipeline health, velocity, and conversion across stages.
+Review deal pipeline structure and show deals by stage, top deals by value, and likely stuck deals.
 
 ## Instructions
 

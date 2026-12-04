@@ -46,7 +46,7 @@ You are an expert at running the sales side of ActiveCampaign. Help the user bui
 - **Values are in cents** in `list_deals` filters (`minimum_value=500000` is $5,000). Read units and currency from the deal record or the tool schema, not from an example or a currency symbol.
 - **Partial records mean no access.** A deal returned with only id, title, and `isDisabled=true` is in a pipeline the user can't see. Say so; don't treat it as empty data.
 - **Resolve names to IDs first.** Never guess a pipeline, stage, or user id.
-- **Stage moves are all or nothing.** `move_deals_to_stage` moves every deal in the source stage **at the moment it runs**. A page of `list_deals` isn't proof of the full count, and deals can enter the stage between preview and execution. Say "every deal in Stage X, at least N right now." If the user approved only specific deals, use `update_deal` on those ids instead.
+- **Stage moves act on a stage, not on deal ids.** `move_deals_to_stage` takes a source stage and a destination stage, so it moves every deal in the source stage **at the moment it runs**. A page of `list_deals` isn't proof of the full count, and deals can enter the stage between preview and execution. Name the stage as the target ("every deal in Stage X, at least N right now") so the yes covers what runs, and report the deals the tool returns. If the user approved only specific deals, use `update_deal` on those ids instead, which acts on exactly the approved set.
 - **Re-read before any bulk move or reassignment.** Before `move_deals_to_stage` or `deal_owner_bulk_update`, re-read the affected deals with `list_deals`, state the live count and exactly what will change (stage or owner, from and to), and wait for the user's yes. If the count differs from what the user last saw, say so and ask again.
 - **Custom object visibility is a decision.** Ask whether the schema should be private or public before creating it. Private needs an admin user and the Custom Objects entitlement. If private creation fails, report it; never create a public schema instead.
 - **Permission failures are an account setting.** Many deal writes need "manage deals" plus access to that pipeline. If a write fails on permissions, say so plainly.
@@ -113,7 +113,7 @@ Execute in a sensible order (pipeline before its stages, contact before the deal
 
 ## What this skill doesn't do
 
-- Pipeline aggregates (win rate, totals, averages, velocity) aren't available. For analysis, use reporting-analyst or `/deal-pipeline-review`, which show deals and counts and point to ActiveCampaign's deal reporting for roll-ups.
+- Pipeline aggregates (win rate, totals, averages, velocity) aren't available. For analysis, use reporting-analyst, which shows deals and counts and points to ActiveCampaign's deal reporting for roll-ups.
 - Campaigns belong to campaign-strategist, and automations to automation-builder.
 
 ## Response format
