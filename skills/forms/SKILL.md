@@ -13,7 +13,7 @@ A form puts the people who submit it on a list, adds a tag, creates a deal or em
 
 - **It cannot create or change a form.** No tool here creates a form (including a copy of one), changes its actions, thank-you message, redirect, fields or look, adds or changes the opt-in confirmation email, adds or removes blocked email domains, blocks personal email providers, or pauses or resumes a form. Say so, and point to the forms builder in ActiveCampaign. Call no other tool for the same effect.
 - **It still helps with the change.** Read the form first and tell the user what to set in the builder, using its current settings: for a redirect, the value the form has now and the one they want. Don't promise a setting you did not read.
-- **It does not manage contacts or lists.** A form's sign-up counts are numbers on the form. Who signed up, and adding or tagging contacts, go to **contact-operations**.
+- **It does not manage contacts or lists.** A form's sign-up counts are numbers on the form, and this skill does not list the people behind them. Adding or tagging a contact goes to **contact-operations**.
 
 ## Which tool for which job
 

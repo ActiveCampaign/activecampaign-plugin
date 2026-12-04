@@ -64,7 +64,7 @@ Ground the advice in what the account has actually sent.
 2. Read the recent sends: `run_campaign_performance_report` on `all_campaigns_performance` with `total_sends`, `last_sent_date`, `bounce_rate` and `unsubscribe_rate`, sorted by `last_sent_date` DESC, limit 10. This gives the account's usual send size, how often it sends, and what its bounce and unsubscribe rates are today.
 3. Size the ramp from that history. Start at about a tenth of the usual send, to the contacts who engaged most recently, and roughly double the volume at each send, moving up only when the previous send stayed within the benchmarks below. Name the volumes for this account (a tenth of 4,100 is about 400). A pace to adjust, not a rule. Choosing and sending to that audience is campaign-strategist's job, and segments can count or sample recent openers.
 4. If the account has no sending history, say so, give the same shape of ramp from a small first send, and say the numbers are a generic starting point.
-5. Never start a new domain on a cold or old list. If bounces or unsubscribes pass the benchmarks, hold at the current volume or step down, and clean the list first (contact-operations).
+5. Never start a new domain on a cold or old list. If bounces or unsubscribes pass the benchmarks, hold at the current volume or step down, and clean the list first (a set goes to data-operations where agents run, otherwise to ActiveCampaign's bulk actions).
 
 ## Benchmarks
 
@@ -91,7 +91,7 @@ User: "Why did my Spring Sale campaign have so many bounces?"
 1. `list_campaigns` (once): Spring Sale is campaign 41.
 2. `get_campaign_report_totals` with `campaignId` 41: 4,180 sent and 25 bounced, 0.6%.
 3. `list_campaign_bounces` with `campaignId` 41: `meta.total` is 25 and the rows are 9 hard and 16 soft. Seven of the hard ones are `5.1.1`, "Bad destination mailbox address". The soft ones are mostly `4.2.2`, a full mailbox.
-4. Reply: 25 of 4,180 bounced (0.6%, under 2%). The hard bounces are mostly addresses that do not exist, which points to list hygiene rather than authentication, and the soft ones are full mailboxes that ActiveCampaign retries. I can't see inbox placement. Removing the bad addresses is done by contact-operations; this skill changed nothing.
+4. Reply: 25 of 4,180 bounced (0.6%, under 2%). The hard bounces are mostly addresses that do not exist, which points to list hygiene rather than authentication, and the soft ones are full mailboxes that ActiveCampaign retries. I can't see inbox placement. Cleaning out the bad addresses is a change to a set: data-operations does it where agents run, otherwise ActiveCampaign's bulk actions. This skill changed nothing.
 
 ### Example: why one contact bounced
 
