@@ -209,7 +209,7 @@ Reading your data is seamless. Anything that **changes** your account is preview
 
 ## Maintaining
 
-For people who change or release the plugin. You need bash and python3. `scripts/export-openai.sh` and `scripts/check-openai-package.sh` also need PyYAML (`pip install pyyaml`); CI has both.
+For people who change or release the plugin. You need bash and python3. `scripts/export-openai.sh` and `scripts/check-openai-package.sh` also need PyYAML (`pip install pyyaml`), and `scripts/refresh-tool-snapshot.sh` needs `uv`; CI has PyYAML and does not refresh.
 
 ### Where things live
 
@@ -220,9 +220,12 @@ For people who change or release the plugin. You need bash and python3. `scripts
 
 ### Tool names
 
-`tools/server-tools.txt` lists the tools the MCP server defines, read from the server's contract snapshots at one recorded commit. `scripts/check-tool-refs.sh` treats every snake_case word in `skills/`, `agents/`, and `commands/` as a tool name and fails on any that file doesn't list.
+`tools/exposed-tools.txt` lists the tools production exposes: the server's own exposure policy, run for the public caller under the switch values in `tools/production-switches.env`, at one recorded server commit. A name marked `held` is held in OpenAI review, so ChatGPT lacks it. `tools/server-tools.txt` lists every tool the server can register, which is more than production exposes. `scripts/check-tool-refs.sh` treats every snake_case word in `skills/`, `agents/`, and `commands/` as a tool name and fails on any that production does not publish, saying whether the server doesn't define it, doesn't expose it, or ChatGPT lacks it.
 
-- **Refresh the list:** `scripts/refresh-tool-snapshot.sh <path-to-ac-mcp-server> [ref]`. The path is a local clone of the server repo, and `ref` defaults to `origin/main`. The script fetches, reads the contract file names at that commit without touching the checkout, and records the full sha and commit date in the file header.
+- **Tools that may be absent:** a line that says `may be absent` may name a tool the server defines but production withholds or ChatGPT lacks. Use it only when that is true, for example "`check_automation_can_edit` may be absent from your tool list." A name the server doesn't define fails even on such a line.
+- **Refresh the lists:** `scripts/refresh-tool-snapshot.sh <path-to-ac-mcp-server> [ref]`. The path is a local clone of the server repo, and `ref` defaults to `origin/main`. The script fetches, exports that commit without touching the checkout, runs the server's `exposure dry-run` there (needs `uv`), and records the full sha and commit date in both file headers.
+- **Production's switches:** the deployment keeps them in a secret, so `tools/production-switches.env` is inferred: the one assignment that reproduces the 443 tools production lists. Edit it when a switch changes, then refresh.
+- **Held in OpenAI review:** `tools/openai-held.txt` is edited by hand from the OpenAI platform scan, because the policy cannot derive it. The refresh fails if a name there is no longer exposed.
 - **Words that aren't tools:** a snake_case word that is a parameter, status value, or report field goes in `tools/not-tools.txt`, grouped under a comment that says what it is.
 
 ### Checks

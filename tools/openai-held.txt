@@ -1,0 +1,9 @@
+# Tools production lists that OpenAI app review holds, so ChatGPT lacks them (scan reviewed 2026-12-03).
+# Edited by hand, since the policy cannot derive it; the refresh fails on a name no longer exposed.
+check_automation_can_edit
+create_account_user
+create_conversion_label
+get_contact_social_data
+get_contact_social_data_record
+get_segment_match_all_result
+list_contact_social_data

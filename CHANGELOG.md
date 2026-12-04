@@ -5,6 +5,9 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- **Tool names are checked against what production exposes.** `tools/exposed-tools.txt` lists the 443 tools production lists (436 of them in ChatGPT) plus two callable but unlisted ones, derived from the server's exposure policy by `scripts/refresh-tool-snapshot.sh`. `scripts/check-tool-refs.sh` now fails a skill, agent or command that names a tool outside it, unless the line says the tool "may be absent".
+
 ## [3.0.1] - 2026-12-03: Send campaigns, build automations, and confirm bulk changes
 
 The version moved from 0.3.2 to 3.0.1. There is no 3.0.0 entry.
