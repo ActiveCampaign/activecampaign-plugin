@@ -8,13 +8,17 @@ copy_changes
 is_phone_only_contact_enabled
 # Request and response parameters named in the skills. Each is a schema
 # property in the server's contracts, not a tool.
+account_id
 automation_id
 campaign_id
 confirmation_token
+count_deals
+duedate_range
 exclude_automations
 field_values
 idempotency_key
 image_references
+include_primary_contact
 minimum_value
 request_id
 send_at
@@ -62,3 +66,8 @@ unique_subscriber_clicks
 unique_total_opens
 unsubscribe_rate
 view_distinct_campaigns_event_date_start
+# Brand kit and branding parameters and status values.
+brand_kit_id
+branding_id
+created_timestamp
+not_started

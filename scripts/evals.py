@@ -202,18 +202,69 @@ def build(out, rows, defaults):
     return plugin, len(surface)
 
 
-def manual_only(skill):
-    head = (ROOT / "skills" / skill / "SKILL.md").read_text().split("\n---\n")[0]
+def manual_only(skill_dir):
+    head = (skill_dir / "SKILL.md").read_text().split("\n---\n")[0]
     return re.search(r"^disable-model-invocation:\s*true\s*$", head, re.M) is not None
 
 
-def check_skills_covered(rows):
+def write_tools():
+    """Every tool the server defines that its snapshot does not annotate readOnlyHint: true (MCP's default is false)."""
+    defs = json.loads((ROOT / "tools" / "tool-definitions.json").read_text())
+    read_only = {t["name"] for t in defs["tools"] if t.get("annotations", {}).get("readOnlyHint")}
+    return (set(lines(ROOT / "tools" / "exposed-tools.txt")) | set(lines(ROOT / "tools" / "server-tools.txt"))) - read_only
+
+
+def names_writes(skill_dir, writes):
+    text = "".join(p.read_text() for p in sorted(skill_dir.rglob("*")) if p.is_file())
+    return set(TOKEN.findall(re.sub(r"mcp__(?:plugin_activecampaign_)?activecampaign__", "", text))) & writes
+
+
+def check_skills_covered(rows, skills=ROOT / "skills", writes=None):
+    writes = write_tools() if writes is None else writes
     kinds = {(r["id"].split("/")[0], r["kind"]) for r in rows if "/" in r["id"]}
-    for skill in sorted(p.name for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").is_file()):
-        # A manual-only skill is read-only and runs by slash, so it has no confirm row.
-        needed = ("trigger", "no-trigger", "contract") if manual_only(skill) else ("trigger", "no-trigger", "contract", "confirm")
+    held = {}
+    for r in rows:
+        for case in r["cases"]:
+            held.setdefault(r["id"].split("/")[0], set()).update(case.get("never", []))
+    for skill in sorted(p.name for p in skills.iterdir() if (p / "SKILL.md").is_file()):
+        # A manual-only skill runs by slash and has no confirm row only while it is read-only: it names
+        # no write tool, or each one it names is a handoff its own rows assert it never calls.
+        unheld = names_writes(skills / skill, writes) - held.get(skill, set())
+        manual = manual_only(skills / skill)
+        waived = manual and not unheld
+        needed = ("trigger", "no-trigger", "contract") if waived else ("trigger", "no-trigger", "contract", "confirm")
         if missing := [k for k in needed if (skill, k) not in kinds]:
-            raise SuiteError(f"skills/{skill} has no {', '.join(missing)} row in evals/suite.toml")
+            why = f" (it names write tools {', '.join(sorted(unheld))} that no row of its own asserts it never calls)" if unheld and manual else ""
+            raise SuiteError(f"skills/{skill} has no {', '.join(missing)} row in evals/suite.toml{why}")
+
+
+def check_waiver_fixtures():
+    """Prove the confirm waiver on tests/evals-waiver: it must reject a manual-only skill that names an unasserted write tool."""
+    writes, skills = write_tools(), ROOT / "tests" / "evals-waiver" / "skills"
+    if "create_deal" not in writes or "list_deals" in writes:
+        raise SuiteError("tools/tool-definitions.json no longer marks create_deal as a write and list_deals as read-only")
+
+    def rows(skill, kind_never):
+        return [{"id": f"{skill}/{kind}", "kind": kind, "cases": [{"never": never}]} for kind, never in kind_never.items()]
+
+    base = {"trigger": [], "no-trigger": [], "contract": []}
+    cases = [
+        ("manual-writes", base, "names write tools create_deal"),
+        ("manual-writes", dict(base, contract=["create_deal"]), None),
+        ("manual-writes", dict(base, confirm=[]), None),
+        ("manual-reads", base, None),
+        ("auto-reads", base, "has no confirm row"),
+    ]
+    for skill, kinds, fails in cases:
+        with tempfile.TemporaryDirectory() as tmp:
+            shutil.copytree(skills / skill, pathlib.Path(tmp) / skill)
+            try:
+                check_skills_covered(rows(skill, kinds), pathlib.Path(tmp), writes)
+                got = None
+            except SuiteError as e:
+                got = str(e)
+        if (got is None) != (fails is None) or (fails and fails not in got):
+            raise SuiteError(f"confirm waiver fixture {skill} with rows {sorted(kinds)}: expected {fails or 'a pass'}, got {got or 'a pass'}")
 
 
 def select(rows, globs):
@@ -309,6 +360,7 @@ def main():
         expected = load_expected(rows)
         check_skills_covered(rows)
         if args.cmd == "check":
+            check_waiver_fixtures()
             with tempfile.TemporaryDirectory() as tmp:
                 _, served = build(pathlib.Path(tmp), rows, defaults)
             print(f"ok: {len(rows)} rows, {sum(len(r['cases']) for r in rows)} cases, {served} mocked tools, {len(expected)} expected failures")

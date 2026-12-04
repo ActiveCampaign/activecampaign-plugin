@@ -1,0 +1,6 @@
+interface:
+  display_name: "ActiveCampaign Connect and Capabilities"
+  short_description: "See what ActiveCampaign can do and fix a failing connection"
+  icon_small: "./assets/activecampaign-icon.png"
+  icon_large: "./assets/activecampaign-icon.png"
+  default_prompt: "Use $connect-and-capabilities to tell me what you can do in my ActiveCampaign account."
