@@ -239,11 +239,11 @@ scripts/sync-manifests.sh --check
 scripts/check-openai-package.sh
 ```
 
-The last one builds the ChatGPT package twice. It fails if the two builds differ, if the zip holds anything but `.codex-plugin/plugin.json` and `skills/`, if a skill's declared icon is missing or an undeclared file sits in its `assets/`, or if the manifest lacks a required listing field or the live listing's app id. CI runs all four on every pull request and every push to `main`, plus schema validation of `plugin.json` and `mcp.json` and `claude plugin validate .`.
+The last one builds the ChatGPT package twice. It fails if the two builds differ, if the zip holds anything but `.codex-plugin/plugin.json` and `skills/`, if a skill's declared icon is missing or an undeclared file sits in its `assets/`, if a packaged `SKILL.md` keeps a Claude-only key, if a skill with `disable-model-invocation: true` lacks `policy.allow_implicit_invocation: false` in its `agents/openai.yaml` or any other skill has it, or if the manifest lacks a required listing field or the live listing's app id. CI runs all four on every pull request and every push to `main`, plus schema validation of `plugin.json` and `mcp.json` and `claude plugin validate .`.
 
 ### ChatGPT package
 
-`scripts/export-openai.sh` builds `dist/activecampaign-chatgpt.zip` and its `.sha256` from this repo alone, with the version taken from the root `plugin.json`. The same commit always builds the same bytes.
+`scripts/export-openai.sh` builds `dist/activecampaign-chatgpt.zip` and its `.sha256` from this repo alone, with the version taken from the root `plugin.json`. The same commit always builds the same bytes. The export drops the Claude-only keys listed in `scripts/claude-only-keys.txt` from each `SKILL.md`, since the export's frontmatter validator allows only `name`, `description`, `license`, `allowed-tools`, and `metadata`. The check also builds the fixture skills in `tests/openai-export`, which set every one of those keys, and applies the same rules to them.
 
 Every push to `main` that passes the checks rebuilds the zip and publishes it to the `chatgpt-latest` pre-release: [`activecampaign-chatgpt.zip`](https://github.com/ActiveCampaign/activecampaign-plugin/releases/download/chatgpt-latest/activecampaign-chatgpt.zip) and its `.sha256`. The release notes name the version, commit, and checksum. This is a rolling build of `main`, not a release: only a version you upload in the OpenAI platform reaches ChatGPT users.
 

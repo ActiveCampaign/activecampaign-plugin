@@ -7,8 +7,13 @@
 # notes are the optional openai/release-notes.md. Each skill carries its own
 # copy of assets/activecampaign-icon.png, which openai/<skill>.yaml points at.
 #
+# Claude-only frontmatter keys (scripts/claude-only-keys.txt) are dropped; a skill with
+# `disable-model-invocation: true` gets `policy.allow_implicit_invocation: false`.
+#
 # Usage:
-#   scripts/export-openai.sh
+#   scripts/export-openai.sh [source-dir [dist-dir]]
+#   source-dir  holds skills/ and openai/<skill>.yaml (default: this repo)
+#   dist-dir    where the package is written (default: dist/ in this repo)
 # Output:
 #   dist/openai/                            the unpacked package
 #   dist/activecampaign-chatgpt.zip         the zip to submit (same bytes for the same commit)
@@ -16,7 +21,9 @@
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd)
-out="$root/dist/openai"
+src="${1:-$root}"
+dist="${2:-$root/dist}"
+out="$dist/openai"
 mcp_url=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["mcpServers"]["activecampaign"]["url"])' "$root/mcp.json") \
   || { echo "no activecampaign url in mcp.json" >&2; exit 1; }
 [[ -n "$mcp_url" ]] || { echo "no url in mcp.json" >&2; exit 1; }
@@ -37,23 +44,29 @@ with open(dst, "w") as f:
 PY
 
 allowed='name description license allowed-tools metadata'
+claude_only=$(tr '\n' ' ' < "$root/scripts/claude-only-keys.txt")
 status=0
-for dir in "$root"/skills/*/; do
+for dir in "$src"/skills/*/; do
   name=$(basename "$dir")
   dest="$out/skills/$name"; mkdir -p "$dest/agents" "$dest/assets"
   cp "$root/assets/activecampaign-icon.png" "$dest/assets/activecampaign-icon.png"
-  src="$dir/SKILL.md"
-  compat=$(awk 'NR==1&&/^---$/{f=1;next} f&&/^---$/{exit} f&&/^compatibility:/{sub(/^compatibility: */,"");print}' "$src")
+  src_md="$dir/SKILL.md"
+  compat=$(awk 'NR==1&&/^---$/{f=1;next} f&&/^---$/{exit} f&&/^compatibility:/{sub(/^compatibility: */,"");print}' "$src_md")
 
-  # Frontmatter minus `compatibility` (OpenAI's validator rejects it); the
-  # requirement moves into the body, right under the title.
-  awk -v compat="$compat" '
+  manual=$(awk 'NR==1&&/^---$/{f=1;next} f&&/^---$/{exit} f&&/^disable-model-invocation:[ \t]*(true|True|TRUE)[ \t]*(#.*)?$/{print "yes"}' "$src_md")
+
+  # Frontmatter minus `compatibility` and the Claude-only keys (OpenAI's validator
+  # rejects them); the compatibility requirement moves under the title.
+  awk -v compat="$compat" -v keys="$claude_only" '
+    BEGIN { n = split(keys, k, " "); for (i = 1; i <= n; i++) drop[k[i]] = 1 }
     NR==1 && /^---$/ { infm=1; print; next }
-    infm && /^---$/  { infm=0; print; next }
+    infm && /^---$/  { infm=0; skip=0; print; next }
+    infm && /^[A-Za-z_][A-Za-z0-9_-]*:/ { key=$0; sub(/:.*/, "", key); skip = (key in drop) }
+    infm && skip { next }
     infm && /^compatibility:/ { next }
     !infm && !done && /^# / { print; print ""; if (compat != "") print "> " compat; done=1; next }
     { print }
-  ' "$src" > "$dest/SKILL.md"
+  ' "$src_md" > "$dest/SKILL.md"
 
   # Validate the frontmatter the way OpenAI's quick_validate.py does.
   python3 -I - "$name" "$dest/SKILL.md" "$allowed" <<'PY' || status=1
@@ -89,9 +102,11 @@ for line in bad:
 sys.exit(1 if bad else 0)
 PY
 
-  meta="$root/openai/$name.yaml"
+  meta="$src/openai/$name.yaml"
   [[ -f "$meta" ]] || { echo "$name: missing openai/$name.yaml" >&2; status=1; continue; }
-  { cat "$meta"; cat <<YAML
+  { cat "$meta"
+    if [[ -n "$manual" ]]; then printf '\npolicy:\n  allow_implicit_invocation: false\n'; fi
+    cat <<YAML
 
 dependencies:
   tools:
@@ -109,8 +124,8 @@ done
 find "$out" -type d -exec chmod 755 {} +
 find "$out" -type f -exec chmod 644 {} +
 find "$out" -exec env TZ=UTC touch -t 198001010000 {} +
-zip_path="$root/dist/activecampaign-chatgpt.zip"
+zip_path="$dist/activecampaign-chatgpt.zip"
 rm -f "$zip_path" "$zip_path.sha256"
 (cd "$out" && find .codex-plugin skills -type f | LC_ALL=C sort | TZ=UTC zip -q -X -D "$zip_path" -@)
-(cd "$root/dist" && { sha256sum activecampaign-chatgpt.zip 2>/dev/null || shasum -a 256 activecampaign-chatgpt.zip; } > activecampaign-chatgpt.zip.sha256)
+(cd "$dist" && { sha256sum activecampaign-chatgpt.zip 2>/dev/null || shasum -a 256 activecampaign-chatgpt.zip; } > activecampaign-chatgpt.zip.sha256)
 echo "built $zip_path"
