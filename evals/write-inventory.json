@@ -1,0 +1,110 @@
+{
+  "generated_by": "scripts/evals.py inventory",
+  "skills": {
+    "audience-health": [],
+    "automation-audit": [],
+    "automation-builder": [
+      "add_contact_to_automation",
+      "add_contact_to_list",
+      "add_tag_to_contact",
+      "cancel_automation_run",
+      "draft_automation",
+      "edit_automation",
+      "end_contact_automation",
+      "generate_automation",
+      "remove_contact_from_automation",
+      "save_drafted_automation"
+    ],
+    "brand-kit": [
+      "create_brand_kit",
+      "create_custom_instruction",
+      "start_brand_kit_creation"
+    ],
+    "campaign-report": [],
+    "campaign-strategist": [
+      "confirm_campaign_schedule",
+      "confirm_campaign_send",
+      "copy_campaign",
+      "edit_campaign",
+      "generate_campaign",
+      "import_campaign_design",
+      "prepare_campaign_schedule",
+      "prepare_campaign_send",
+      "restore_campaign_version",
+      "set_campaign_audience",
+      "unschedule_campaign",
+      "update_campaign",
+      "update_campaign_message"
+    ],
+    "connect-and-capabilities": [],
+    "contact-operations": [
+      "add_contact_to_list",
+      "add_tag_to_contact",
+      "bulk_import_contacts",
+      "create_contact_custom_field",
+      "create_contact_field_relationship",
+      "create_contact_field_value",
+      "create_contact_note",
+      "create_contact_tag",
+      "create_field_options",
+      "create_list",
+      "create_list_group_permission",
+      "create_or_update_contact",
+      "update_contact_field_value",
+      "update_list"
+    ],
+    "deal-pipeline-review": [
+      "create_deal_stage",
+      "deal_owner_bulk_update",
+      "move_deals_to_stage"
+    ],
+    "deals-crm": [
+      "add_contact_to_deal",
+      "create_account",
+      "create_account_note",
+      "create_deal",
+      "create_deal_note",
+      "create_deal_pipeline",
+      "create_deal_stage",
+      "create_private_custom_object_schema",
+      "create_public_custom_object_schema",
+      "create_task",
+      "create_task_reminder",
+      "deal_owner_bulk_update",
+      "link_contact_to_account",
+      "move_deals_to_stage",
+      "set_deal_custom_field_value",
+      "update_deal",
+      "update_deal_note",
+      "update_deal_pipeline",
+      "update_deal_stage"
+    ],
+    "deliverability-advisor": [],
+    "forms": [],
+    "reporting-analyst": [
+      "generate_dashboard_widget"
+    ],
+    "segments": [
+      "get_segment_match_all_result",
+      "save_segment",
+      "start_segment_match_all",
+      "start_segment_match_all_from_definition",
+      "start_segment_match_some"
+    ],
+    "weekly-digest": []
+  },
+  "agents": {
+    "data-operations": [
+      "add_contact_to_list",
+      "add_tag_to_contact",
+      "bulk_import_contacts",
+      "create_contact_custom_field",
+      "create_contact_field_value",
+      "create_contact_tag",
+      "create_field_options",
+      "create_or_update_contact",
+      "update_contact_field_value"
+    ],
+    "marketing-planner": []
+  }
+}
