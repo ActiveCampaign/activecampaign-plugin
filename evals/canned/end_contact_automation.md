@@ -1,0 +1,1 @@
+{"contactAutomation": {"id": "5001", "contact": "101", "automation": "7", "seriesid": "7", "status": 2, "completed": 1, "completeValue": 100, "adddate": "2026-11-28T09:12:00-05:00", "remdate": "2026-12-04T10:00:00-05:00", "lastblock": "212", "lastlogid": "9001", "startid": "31", "batchid": null}}

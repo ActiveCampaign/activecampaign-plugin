@@ -101,6 +101,13 @@ subscriber_list
 filters_automation_ids
 list_id
 unsubscribe_total
+# Parameters, fields and outcomes of the automation tools named in the automation-builder skill.
+contact_automation_id
+needs_input
+partial_success
+removed_actions
+removed_triggers
+unmet_requirements
 # Parameters and fields of the conversion, goal and ecommerce reads named in the reporting-analyst revenue reference.
 abandonment_rate
 abandonment_rate_effective_percent
