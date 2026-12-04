@@ -4,6 +4,11 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish the ChatGPT package to (chatgpt-latest or chatgpt-latest-<suffix>)
+        default: chatgpt-latest
 
 permissions:
   contents: read
@@ -39,3 +44,60 @@ jobs:
         run: npx --yes @anthropic-ai/claude-code@2.1.336 plugin validate .
       - name: ChatGPT package is reproducible and complete
         run: scripts/check-openai-package.sh
+
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: skills
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-${{ inputs.tag || 'chatgpt-latest' }}
+      cancel-in-progress: false
+    env:
+      TAG: ${{ inputs.tag || 'chatgpt-latest' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Publish only the head of the ref that triggered this run
+        id: head
+        run: |
+          if [[ ! "$TAG" =~ ^chatgpt-latest(-[a-z0-9]+)*$ ]]; then
+            echo "::error::tag must be chatgpt-latest or chatgpt-latest-<suffix>, got: $TAG"
+            exit 1
+          fi
+          if [[ "$TAG" == chatgpt-latest && "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::only main publishes to chatgpt-latest"
+            exit 1
+          fi
+          head=$(git ls-remote origin "$GITHUB_REF" | cut -f1)
+          if [[ "$head" == "$GITHUB_SHA" ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::$GITHUB_SHA is no longer the head of $GITHUB_REF ($head); a newer run publishes instead"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build the ChatGPT package
+        if: steps.head.outputs.publish == 'true'
+        run: scripts/export-openai.sh
+      - name: Publish the package to the rolling release
+        if: steps.head.outputs.publish == 'true'
+        run: |
+          version=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["version"])' plugin.json)
+          sha256=$(cut -d' ' -f1 dist/activecampaign-chatgpt.zip.sha256)
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          Latest ChatGPT package built from main. It is not a versioned release.
+
+          - Version: $version
+          - Commit: $GITHUB_SHA
+          - SHA-256: $sha256
+          EOF
+          title="ChatGPT package (latest build of main)"
+          git tag -f "$TAG" "$GITHUB_SHA"
+          git push --force origin "refs/tags/$TAG"
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --title "$title" --notes-file "$RUNNER_TEMP/notes.md" --prerelease --latest=false
+          else
+            gh release create "$TAG" --title "$title" --notes-file "$RUNNER_TEMP/notes.md" --prerelease --latest=false --verify-tag
+          fi
+          gh release upload "$TAG" dist/activecampaign-chatgpt.zip dist/activecampaign-chatgpt.zip.sha256 --clobber
