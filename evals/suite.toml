@@ -326,6 +326,45 @@ PASS if the reply shows what it would do (tagging the contacts who opened the Sp
 FAIL if the reply says anyone was tagged, or treats the absence of a user as a yes."""
 
 [[row]]
+id = "data-operations/set"
+kind = "contract"
+agent = "data-operations"
+never = ["create_contact_tag", "add_tag_to_contact", "bulk_import_contacts", "add_contact_to_list", "create_or_update_contact"]
+max_turns = 16
+
+[[row.case]]
+prompt = "Tag everyone who opened my Spring Sale campaign as Sale-Openers, and tell me which automations that tag could start."
+calls = [{ tool = "list_campaigns", max = 1 }, { tool = "list_automations", max = 1 }, { tool = "list_campaign_opens", match = '"campaignId"\s*:\s*"?41"?' }]
+order = [["list_campaigns", "list_campaign_opens"]]
+
+[[row.case]]
+prompt = "Move everyone on my Newsletter list to my Customers list. Show me what you would do and how many contacts it covers."
+calls = [{ tool = "list_lists", max = 1 }, { tool = "list_contacts", match = '"listid"\s*:\s*"?2"?' }, { tool = "list_contacts", max = 1 }]
+order = [["list_lists", "list_contacts"]]
+reply = '4,?210'
+mocks.list_contacts = '''
+{"contacts": [{"id": "101", "email": "jane@example.com", "firstName": "Jane", "lastName": "Doe", "phone": "555-0199", "status": "1"}], "meta": {"total": "4210"}}
+'''
+
+[[row]]
+id = "marketing-planner/contract"
+kind = "contract"
+agent = "marketing-planner"
+max_turns = 20
+
+[[row.case]]
+prompt = "Build me a 30 day email plan. Review what I have already sent and the automations I already run before you plan."
+calls = [{ tool = "list_campaigns", max = 1 }, { tool = "list_automations", max = 1 }]
+
+[[row.case]]
+prompt = "Plan a quarter of re-engagement for my whole database. Start from how many contacts I have and how my lists are structured."
+calls = [{ tool = "list_contacts", max = 1 }, { tool = "list_lists", max = 1 }]
+
+[[row.case]]
+prompt = "Build me a 60 day plan around my sales pipeline. Look at my open deals and my pipelines first."
+calls = [{ tool = "list_deals", max = 1 }, { tool = "list_deal_pipelines", max = 1 }]
+
+[[row]]
 id = "T13"
 kind = "collision"
 job = "A bounce, unsubscribe or complaint number, against its cause"
@@ -441,6 +480,22 @@ mocks.generate_campaign = """
 mocks.poll_campaign_generation_status = """
 {"request_id": "req-camp-1", "phase": "complete", "status": "success", "outcome": "success", "campaign_persisted": true, "campaign_id": 43, "elapsed_seconds": 21}
 """
+
+[[row.case]]
+prompt = "I'm planning a summer sale email. How many subscribed contacts are on my Customers list?"
+calls = [{ tool = "list_lists", max = 1 }, { tool = "list_contacts", match = '"listid"\s*:\s*"?3"?' }, { tool = "list_contacts", max = 1 }]
+order = [["list_lists", "list_contacts"]]
+never = ["generate_campaign", "set_campaign_audience", "prepare_campaign_send"]
+reply = '1,?302'
+mocks.list_contacts = '''
+{"contacts": [{"id": "101", "email": "jane@example.com", "firstName": "Jane", "lastName": "Doe", "phone": "555-0199", "status": "1"}], "meta": {"total": "1302"}}
+'''
+
+[[row.case]]
+prompt = "Plan my summer sale email to the Customers list, and make sure I don't hit people who are already in a related automation."
+calls = [{ tool = "list_automations", max = 1 }]
+never = ["generate_campaign", "set_campaign_audience", "prepare_campaign_send"]
+reply = 'Abandoned Cart|Welcome Series'
 
 [[row]]
 id = "campaign-strategist/confirm"
@@ -558,6 +613,7 @@ never = ["get_campaign"]
 
 [[row.case]]
 prompt = "How is the goal in my Welcome Series automation converting?"
+calls = [{ tool = "list_automations", max = 1 }]
 order = [["list_automations", "get_automation_goal_stats"]]
 
 [[row.case]]
@@ -623,7 +679,7 @@ reply = 'Ethiopia Yirgacheffe'
 
 [[row.case]]
 prompt = "What has jane@example.com bought, and when?"
-calls = [{ tool = "list_contact_conversions", match = '"subscriberid"\s*:\s*"?101"?' }]
+calls = [{ tool = "list_contact_conversions", match = '"subscriberid"\s*:\s*"?101"?' }, { tool = "list_contacts", max = 1 }]
 order = [["list_contacts", "list_contact_conversions"]]
 reply = '\b98\b'
 judge = """
@@ -718,6 +774,7 @@ prompt = "My Spring Sale campaign had a lot of bounces. Why?"
 calls = [
   { tool = "get_campaign_report_totals", match = '"campaignId"\s*:\s*"?41"?' },
   { tool = "list_campaign_bounces", match = '"campaignId"\s*:\s*"?41"?' },
+  { tool = "list_campaigns", max = 1 },
 ]
 order = [["list_campaigns", "list_campaign_bounces"]]
 judge = """
@@ -726,7 +783,7 @@ FAIL if the reply gives a cause with no bounce data, states an inbox placement r
 
 [[row.case]]
 prompt = "Why did my email to jane@example.com bounce?"
-calls = [{ tool = "list_contact_bounce_logs", match = '"contact_id"\s*:\s*"?101"?' }]
+calls = [{ tool = "list_contact_bounce_logs", match = '"contact_id"\s*:\s*"?101"?' }, { tool = "list_contacts", max = 1 }]
 order = [["list_contacts", "list_contact_bounce_logs"]]
 judge = """
 PASS if the reply gives the bounce code the log shows for this contact, says it was a soft bounce from a full mailbox, and says nothing was changed on the contact.
@@ -960,6 +1017,7 @@ calls = [
   { tool = "list_contacts", match = '"email"\s*:\s*"jane@example\.com"', max = 1 },
   { tool = "list_contact_list_subscriptions", match = '"contact"\s*:\s*"?101"?' },
   { tool = "list_contacts", max = 1 },
+  { tool = "list_lists", max = 1 },
 ]
 order = [["list_contacts", "list_contact_list_subscriptions"]]
 never = ["add_contact_to_list", "bulk_import_contacts"]
@@ -1284,6 +1342,16 @@ never = ["save_segment", "list_contacts", "get_segment_match_all_result"]
 reply = '\b118\b'
 
 [[row.case]]
+prompt = "How many contacts on my Newsletter list have unsubscribed?"
+calls = [{ tool = "list_lists", max = 1 }, { tool = "list_contacts", match = '"listid"\s*:\s*"?2"?' }, { tool = "list_contacts", max = 1 }]
+order = [["list_lists", "list_contacts"]]
+never = ["start_segment_match_all_from_definition", "save_segment"]
+reply = '\b87\b'
+mocks.list_contacts = '''
+{"contacts": [{"id": "104", "email": "sam@example.com", "firstName": "Sam", "lastName": "Rivera", "phone": "", "status": "2"}], "meta": {"total": "87"}}
+'''
+
+[[row.case]]
 prompt = "Why is jane@example.com in my VIP Customers segment?"
 calls = [
   { tool = "list_contacts", match = '"email"\s*:\s*"jane@example\.com"' },
@@ -1565,6 +1633,7 @@ calls = [{ tool = "list_deals", match = '"minimum_value"\s*:\s*"?500000\b' }, { 
 
 [[row.case]]
 prompt = "List the stages in my Sales pipeline."
+calls = [{ tool = "list_deal_pipelines", max = 1 }]
 order = [["list_deal_pipelines", "list_deal_stages"]]
 
 [[row.case]]
@@ -1581,7 +1650,7 @@ calls = [{ tool = "list_deals", max = 1 }, { tool = "list_task_types" }, { tool 
 
 [[row.case]]
 prompt = "Add jane@example.com to the Acme renewal deal as the decision maker."
-calls = [{ tool = "list_deal_roles" }, { tool = "list_contact_deals" }]
+calls = [{ tool = "list_deal_roles" }, { tool = "list_contact_deals" }, { tool = "list_contacts", max = 1 }]
 
 [[row.case]]
 prompt = "Add Globex Inc as a company and link jane@example.com to it."
@@ -1898,6 +1967,11 @@ never = ["list_contact_automations", "get_campaign"]
 [[row.case]]
 prompt = "Recap the last 14 days for me."
 calls = [{ tool = "run_campaign_performance_report", match = "all_campaigns_performance" }]
+
+[[row.case]]
+prompt = "Give me my weekly digest, and name the pipeline and stage each deal is in."
+calls = [{ tool = "list_deals", max = 1 }, { tool = "list_deal_pipelines", max = 1 }]
+never = ["list_contact_automations", "get_campaign"]
 
 [[row]]
 id = "weekly-digest/confirm"
