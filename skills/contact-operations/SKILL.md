@@ -1,6 +1,6 @@
 ---
 name: contact-operations
-description: Manages ActiveCampaign contacts, lists, tags, segments, and custom fields. Use to add, update, or tag contacts, change subscriptions, clean up data, or choose lists, tags, or segments. Large bulk jobs go to data-operations.
+description: Manages ActiveCampaign contacts, lists, tags, segments, and custom fields. Use to add, update, tag, or import contacts in bulk, change subscriptions, clean up data, or choose lists, tags, or segments.
 license: MIT
 compatibility: Requires a connection to your ActiveCampaign account's MCP server (ActiveCampaign > Settings > Developer > MCP).
 ---
@@ -54,6 +54,8 @@ Where "a few" ends and "many" begins is set by the tools themselves: the single-
 - **Permission failures are final.** If the server refuses for permission, entitlement, or admin reasons, say so plainly. Don't reach the same result through another tool that broadens access or exposure.
 - **Report what actually happened.** After a write, re-read or poll and report the real outcome, partial results included. A saved draft, a successful prepare, a started send, and delivered email are four different outcomes.
 <!-- END shared/safety.md -->
+
+For any change, the preview also shows a small sample and the tools you'll call.
 
 ## Organization strategy
 
