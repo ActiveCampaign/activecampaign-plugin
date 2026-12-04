@@ -2,7 +2,10 @@
 # Build the ChatGPT package twice and fail unless it is reproducible and has the
 # shape of the published listing: .codex-plugin/plugin.json plus skills/ only,
 # with the manifest fields the listing needs and an icon file for every icon
-# each skill's agents/openai.yaml declares.
+# each skill's agents/openai.yaml declares. No packaged SKILL.md may keep a
+# Claude-only key, and only a skill with `disable-model-invocation: true` may
+# carry `policy.allow_implicit_invocation: false`. The same rules are checked on
+# the fixture skills in tests/openai-export, which set every key.
 #
 # Usage: scripts/check-openai-package.sh
 set -euo pipefail
@@ -80,6 +83,47 @@ if bad:
     sys.exit(1)
 print("ok: every skill declares icon_small and icon_large, and each file is in the zip")
 PY
+
+invocation_check() {
+python3 -I - "$1" "$2" "$root/scripts/claude-only-keys.txt" "$3" <<'PY'
+import os, re, sys
+import yaml
+src, pkg, keys_file, label = sys.argv[1:5]
+claude_only = open(keys_file).read().split()
+
+def frontmatter(path):
+    m = re.match(r"---\n(.*?\n)?---\n", open(path, encoding="utf-8").read(), re.S)
+    fm = yaml.safe_load(m.group(1) or "") if m else None
+    return fm if isinstance(fm, dict) else {}
+
+bad, manual, other = [], 0, 0
+for skill in sorted(os.listdir(os.path.join(src, "skills"))):
+    is_manual = frontmatter(os.path.join(src, "skills", skill, "SKILL.md")).get("disable-model-invocation") is True
+    manual, other = manual + is_manual, other + (not is_manual)
+    packed = os.path.join(pkg, "skills", skill)
+    kept = [k for k in frontmatter(os.path.join(packed, "SKILL.md")) if k in claude_only]
+    if kept:
+        bad.append("%s: packaged SKILL.md still has %s" % (skill, ", ".join(kept)))
+    policy = (yaml.safe_load(open(os.path.join(packed, "agents", "openai.yaml"), encoding="utf-8")) or {}).get("policy") or {}
+    if is_manual and policy.get("allow_implicit_invocation") is not False:
+        bad.append("%s: manual-only skill lacks policy.allow_implicit_invocation: false" % skill)
+    if not is_manual and "allow_implicit_invocation" in policy:
+        bad.append("%s: model-invocable skill has policy.allow_implicit_invocation" % skill)
+if label == "fixture" and not (manual and other):
+    bad.append("fixture needs a manual-only and a model-invocable skill, has %d and %d" % (manual, other))
+for line in bad:
+    print("FAIL: " + line, file=sys.stderr)
+if bad:
+    sys.exit(1)
+print("ok: %s: no Claude-only keys packaged; policy only on the %d manual-only skill(s)" % (label, manual))
+PY
+}
+invocation_check "$root" "$work/pkg" skills || status=1
+
+"$root/scripts/export-openai.sh" "$root/tests/openai-export" "$work/fixture-dist" >/dev/null \
+  || { echo "FAIL: export-openai.sh failed on tests/openai-export" >&2; exit 1; }
+unzip -q "$work/fixture-dist/activecampaign-chatgpt.zip" -d "$work/fixture-pkg"
+invocation_check "$root/tests/openai-export" "$work/fixture-pkg" fixture || status=1
 
 python3 -I - "$work/pkg/.codex-plugin/plugin.json" <<'PY' || status=1
 import json, sys
