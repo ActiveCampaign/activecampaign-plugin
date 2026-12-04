@@ -42,6 +42,12 @@ paused_by
 public_url
 submission_limit
 submission_limit_count
+# Contact parameters and fields named in the contact-operations skill.
+contact_id
+email_like
+exclusion_id
+is_draft
+is_restorable
 # Report explores for run_campaign_performance_report, defined in the server's report catalogue.
 all_campaigns_performance
 campaign_geo

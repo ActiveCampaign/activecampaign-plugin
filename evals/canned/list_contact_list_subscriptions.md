@@ -1,0 +1,1 @@
+{"contactLists": [{"id": "3001", "contact": "101", "list": "2", "status": "1", "sdate": "2026-09-02 10:15:00", "udate": null, "sourceid": "5", "channel": "email", "first_name": "Jane", "last_name": "Doe"}], "meta": {"total": "1"}}
