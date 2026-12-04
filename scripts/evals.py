@@ -30,6 +30,8 @@ MINIMUM = {"collision": 5, "trigger": 5, "no-trigger": 5, "contract": 2, "confir
 CASE_KEYS = {"prompt", "loads", "not_loads", "agent", "not_agents", "in_agent", "calls", "never", "omits", "order", "reply", "judge", "mocks", "max_turns"}
 # A skill that must have a case asserting a call never sets a property: skill -> (tool, object holding it, property).
 REQUIRED_OMITS = {"segments": ("start_segment_match_all_from_definition", "attributes", "name")}
+# A skill whose confirm row must assert a write tool is never called before a yes: skill -> tool.
+REQUIRED_CONFIRM_NEVER = {"automation-builder": "end_contact_automation"}
 # How many levels of braces and brackets the omits pattern skips inside the object it reads.
 OMIT_DEPTH = 5
 ROW_KEYS = CASE_KEYS - {"prompt"} | {"id", "kind", "job", "prompts", "case"}
@@ -271,6 +273,29 @@ def check_omits_covered(rows, skills=ROOT / "skills"):
             raise SuiteError(f"skills/{skill} has no case asserting {tool} never sets {key}: add omits = [{wanted!r}] with a calls entry for the tool")
 
 
+def check_confirm_never_covered(rows, skills=ROOT / "skills"):
+    for skill, tool in REQUIRED_CONFIRM_NEVER.items():
+        if (skills / skill / "SKILL.md").is_file() and not any(
+            tool in case.get("never", []) for r in rows if r["id"] == f"{skill}/confirm" for case in r["cases"]
+        ):
+            raise SuiteError(f"skills/{skill} has no case in {skill}/confirm asserting {tool} is never called: add it to a `never` list there")
+
+
+def check_confirm_never_fixtures():
+    """Prove a skill whose confirm row never mentions the required tool fails the check."""
+    skill, tool = next(iter(REQUIRED_CONFIRM_NEVER.items()))
+    row = lambda never: [{"id": f"{skill}/confirm", "cases": [{"never": never}]}]
+    with tempfile.TemporaryDirectory() as tmp:
+        (pathlib.Path(tmp) / skill).mkdir()
+        (pathlib.Path(tmp) / skill / "SKILL.md").write_text(f"---\nname: {skill}\n---\n")
+        check_confirm_never_covered(row([tool]), pathlib.Path(tmp))
+        try:
+            check_confirm_never_covered(row(["add_contact_to_automation"]), pathlib.Path(tmp))
+        except SuiteError:
+            return
+    raise SuiteError("confirm fixture: a confirm row that never asserts the required tool passed")
+
+
 def check_omit_fixtures():
     """Prove the omits pattern reads only the named object's own property, and that dropping the case fails the check."""
     pattern = re.compile(omit_pattern("attributes", "name"))
@@ -423,9 +448,11 @@ def main():
         expected = load_expected(rows)
         check_skills_covered(rows)
         check_omits_covered(rows)
+        check_confirm_never_covered(rows)
         if args.cmd == "check":
             check_waiver_fixtures()
             check_omit_fixtures()
+            check_confirm_never_fixtures()
             with tempfile.TemporaryDirectory() as tmp:
                 _, served = build(pathlib.Path(tmp), rows, defaults)
             print(f"ok: {len(rows)} rows, {sum(len(r['cases']) for r in rows)} cases, {served} mocked tools, {len(expected)} expected failures")

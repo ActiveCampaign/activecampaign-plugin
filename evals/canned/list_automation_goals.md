@@ -1,0 +1,1 @@
+{"goals": [{"id": "70", "name": "Made a purchase", "seriesid": "7", "automation": "7", "blockid": "215", "automationBlock": "215", "cdate": "2026-03-02T09:00:00-05:00", "dirty_stats": "0"}], "meta": {"total": 1}}

@@ -1,0 +1,1 @@
+{"contactAutomation": {"id": 5001, "automation": 7, "contact": 101}, "steps": [{"blockId": 211, "blockType": "send", "outcome": "sent", "outcomeMessage": "Email step reached", "processedAt": "2026-11-28T09:12:30-05:00"}, {"blockId": 212, "blockType": "wait", "outcome": "waiting", "outcomeMessage": "Waiting before the next step", "processedAt": "2026-11-28T09:13:00-05:00"}]}

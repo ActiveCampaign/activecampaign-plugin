@@ -5,7 +5,8 @@
 # each skill's agents/openai.yaml declares. No packaged SKILL.md may keep a
 # Claude-only key, and only a skill with `disable-model-invocation: true` may
 # carry `policy.allow_implicit_invocation: false`. The same rules are checked on
-# the fixture skills in tests/openai-export, which set every key.
+# the fixture skills in tests/openai-export, which set every key. Every file
+# under a skill's references/ must be in the zip, byte for byte.
 #
 # Usage: scripts/check-openai-package.sh
 set -euo pipefail
@@ -82,6 +83,30 @@ for line in bad:
 if bad:
     sys.exit(1)
 print("ok: every skill declares icon_small and icon_large, and each file is in the zip")
+PY
+
+python3 -I - "$root" "$zip_path" <<'PY' || status=1
+import os, sys, zipfile
+root, zip_path = sys.argv[1:3]
+z = zipfile.ZipFile(zip_path)
+entries = set(z.namelist())
+bad, total = [], 0
+for skill in sorted(os.listdir(os.path.join(root, "skills"))):
+    base = os.path.join(root, "skills", skill, "references")
+    for dirpath, _, files in os.walk(base):
+        for name in files:
+            path = os.path.join(dirpath, name)
+            member = "skills/%s/references/%s" % (skill, os.path.relpath(path, base))
+            total += 1
+            if member not in entries:
+                bad.append("%s is not in the zip" % member)
+            elif z.read(member) != open(path, "rb").read():
+                bad.append("%s in the zip differs from the source" % member)
+for line in bad:
+    print("FAIL: " + line, file=sys.stderr)
+if bad:
+    sys.exit(1)
+print("ok: %d reference file(s) are in the zip, byte for byte" % total)
 PY
 
 invocation_check() {

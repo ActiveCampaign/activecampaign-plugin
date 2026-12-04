@@ -9,6 +9,7 @@
 #
 # Claude-only frontmatter keys (scripts/claude-only-keys.txt) are dropped; a skill with
 # `disable-model-invocation: true` gets `policy.allow_implicit_invocation: false`.
+# A skill's references/ folder is copied as it is.
 #
 # Usage:
 #   scripts/export-openai.sh [source-dir [dist-dir]]
@@ -67,6 +68,7 @@ for dir in "$src"/skills/*/; do
     !infm && !done && /^# / { print; print ""; if (compat != "") print "> " compat; done=1; next }
     { print }
   ' "$src_md" > "$dest/SKILL.md"
+  if [[ -d "$dir/references" ]]; then cp -R "$dir/references" "$dest/references"; fi
 
   # Validate the frontmatter the way OpenAI's quick_validate.py does.
   python3 -I - "$name" "$dest/SKILL.md" "$allowed" <<'PY' || status=1
