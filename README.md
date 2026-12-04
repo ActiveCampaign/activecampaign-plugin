@@ -230,6 +230,7 @@ For people who change or release the plugin. You need bash and python3. `scripts
 
 - **Shared facts.** The root `plugin.json` holds the name, version, description, author, homepage, repository, license, and keywords. `scripts/sync-manifests.sh` copies them into `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json`, which keep their own client-only keys; `--check` exits 1 if any differ. Edit these facts in the root file, then run the script.
 - **Safety rules.** `shared/safety.md` holds the rules every skill and agent shares. Edit it there, then run `scripts/sync-shared.sh` to copy it into each one; `--check` exits 1 if any copy is out of date.
+- **Consent wording.** The user's yes in the conversation is the only consent the plugin recognises. `scripts/check-consent-wording.py` fails CI on wording in `skills/`, `shared/`, `agents/`, `openai/`, the manifests and `evals/planned-skills/` that says a client's or host's permission prompt, approval, pre-approval or "always allow" setting confirms, gates or stands in for a write, including as a prohibition. Say "ask the user and wait for their explicit yes" and nothing about prompts. It skips this README and the changelog, which the model never reads.
 - **Skills.** A skill's frontmatter must not set `allowed-tools`; CI fails any that does. A report skill that should run only when typed sets `disable-model-invocation: true` and keeps its `argument-hint`; the ChatGPT export drops both keys and marks the skill `allow_implicit_invocation: false`.
 - **ChatGPT listing.** `openai/plugin.json` is the listing identity (app id, publisher, descriptions, URLs). Each skill has an `openai/<skill>.yaml`, whose `icon_small` and `icon_large` point at the copy of `assets/activecampaign-icon.png` the export places in the skill's own `assets/` folder. The optional `openai/release-notes.md` becomes the package's release notes.
 
@@ -250,6 +251,7 @@ Run these before you open a pull request:
 ```
 scripts/sync-shared.sh --check
 scripts/check-tool-refs.sh
+scripts/check-consent-wording.py
 scripts/sync-manifests.sh --check
 scripts/check-openai-package.sh
 scripts/evals.py check
