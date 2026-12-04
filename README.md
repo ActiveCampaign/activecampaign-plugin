@@ -84,7 +84,7 @@ Contacts, tags, custom fields, campaigns and their performance reports, email ac
 - **Automations:** draft an automation for review, build and save one from a description, edit an existing one, and enroll or remove contacts.
 - **Campaigns:** generate a campaign from a prompt or web page (brand is applied automatically), import an email you already have, edit copy or design, copy a past campaign with changes, undo a change, set the audience, and send now or schedule a one-time or A/B campaign. Sending always shows you a summary first and waits for your yes.
 
-Every change follows a **read, preview, confirm, execute, verify** flow. Your client may also show its own permission prompt; that's an extra check, not a replacement for your yes.
+Every change follows a **read, preview, confirm, execute, verify** flow, and nothing changes in your account until you say yes.
 
 ### Can't do
 - **Send RSS, recurring, or date-based campaigns**, verify a sender domain, or lift contact limits. Those stay in ActiveCampaign.
@@ -168,7 +168,7 @@ Reading your data is seamless. Anything that **changes** your account is preview
 - **What the plugin is.** Configuration only: skills, commands, agents, and an MCP connection. It stores none of your data. The `scripts/` folder holds maintainer tooling (consistency checks and the ChatGPT export); the plugin never runs it.
 - **Where your data goes.** When you use the plugin, Claude calls ActiveCampaign's MCP server using your account URL and your authorization. Your ActiveCampaign data flows between your account and Claude to answer your requests, governed by ActiveCampaign's Terms of Service and Privacy Policy and Anthropic's terms for Claude.
 - **Authentication.** Access is via OAuth against your own ActiveCampaign account. The plugin never asks for or stores API keys; the only setting it collects is your MCP Server URL.
-- **Changes are gated.** Every write to your account is previewed and waits for your explicit yes. Your client's own permission prompt, if it shows one, is an additional check.
+- **Changes are gated.** Every write to your account is previewed and waits for your explicit yes.
 - **Scope.** The plugin can only do what the MCP server exposes and what your account permissions allow. It cannot reach other accounts or data outside your ActiveCampaign account.
 
 ---
