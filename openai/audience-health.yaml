@@ -1,0 +1,6 @@
+interface:
+  display_name: "ActiveCampaign Audience Health"
+  short_description: "Contact list health, engagement, and data quality"
+  icon_small: "./assets/activecampaign-icon.png"
+  icon_large: "./assets/activecampaign-icon.png"
+  default_prompt: "Use $audience-health to check my contact database."

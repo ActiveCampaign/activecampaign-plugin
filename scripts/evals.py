@@ -146,7 +146,7 @@ def build(out, rows, defaults):
     """Compose the plugin with the planned-skill stubs, then write the suite and its mock server into it."""
     plugin = out / "plugin"
     shutil.rmtree(plugin, ignore_errors=True)
-    for part in (".claude-plugin", "skills", "agents", "commands"):
+    for part in (".claude-plugin", "skills", "agents"):
         shutil.copytree(ROOT / part, plugin / part)
     shutil.copy(ROOT / ".mcp.json", plugin / ".mcp.json")
     for stub in sorted((EVALS / "planned-skills").iterdir()):
@@ -202,10 +202,17 @@ def build(out, rows, defaults):
     return plugin, len(surface)
 
 
+def manual_only(skill):
+    head = (ROOT / "skills" / skill / "SKILL.md").read_text().split("\n---\n")[0]
+    return re.search(r"^disable-model-invocation:\s*true\s*$", head, re.M) is not None
+
+
 def check_skills_covered(rows):
     kinds = {(r["id"].split("/")[0], r["kind"]) for r in rows if "/" in r["id"]}
     for skill in sorted(p.name for p in (ROOT / "skills").iterdir() if (p / "SKILL.md").is_file()):
-        if missing := [k for k in ("trigger", "no-trigger", "contract", "confirm") if (skill, k) not in kinds]:
+        # A manual-only skill is read-only and runs by slash, so it has no confirm row.
+        needed = ("trigger", "no-trigger", "contract") if manual_only(skill) else ("trigger", "no-trigger", "contract", "confirm")
+        if missing := [k for k in needed if (skill, k) not in kinds]:
             raise SuiteError(f"skills/{skill} has no {', '.join(missing)} row in evals/suite.toml")
 
 

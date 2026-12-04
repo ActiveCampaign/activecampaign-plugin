@@ -35,15 +35,15 @@ Skills activate on their own when Claude detects relevant context, so you don't 
 | **Contact Operations** | Segmentation, bulk updates, list/field management | Advises on organization strategy and executes contact/tag/list/field changes with a preview-and-confirm step |
 | **Deals & CRM** | Pipelines, stages, deals, owners, custom objects | Builds and operates your CRM: creates pipelines, stages, and deals, moves deals, reassigns owners, models custom objects, all with preview-and-confirm |
 | **Deliverability Advisor** | Spam issues, bounces, authentication | Diagnoses deliverability problems and provides SPF/DKIM/DMARC guidance |
+| **Weekly Digest** | "My Monday digest", "how did we do this week", period recaps | Read-only summary across campaigns, automations, contacts, and deals; also runs by `/activecampaign:weekly-digest` |
 
-### Commands (you trigger)
+### Report skills (you trigger)
 
-Type these directly. They produce read-only reports.
+These four skills run only when you type their name; a matching question does not start them. They produce read-only reports, and each takes an optional argument such as a list, campaign, or pipeline name.
 
-| Command | What it produces |
-|---------|-----------------|
+| Skill | What it produces |
+|-------|-----------------|
 | `/activecampaign:campaign-report` | Performance report for your recent campaigns |
-| `/activecampaign:weekly-digest` | Weekly summary across campaigns, automations, contacts, and deals |
 | `/activecampaign:automation-audit` | Automation health read: entry/completion counts, likely drop-off, stale workflows |
 | `/activecampaign:audience-health` | Contact database health: status counts, list sizes, engagement, data quality |
 | `/activecampaign:deal-pipeline-review` | Pipeline structure, deals by stage, top deals by value, likely stuck deals |
@@ -65,7 +65,7 @@ This repository follows the [Agent Plugins specification v1.0.0](https://agent-p
 |-----------|---------|-------|
 | `plugin.json`, `mcp.json` | Any [Agent Plugins](https://agent-plugins.org/) client | The manifest and the portable MCP config. `mcp.json` points at ActiveCampaign's shared MCP endpoint (`https://mcp.app-us1.com/http`); OAuth links the connection to your account on first use |
 | `skills/` | Every client | Portable [Agent Skills](https://agentskills.io/): Claude, Cursor, Codex, and others |
-| `commands/`, `agents/` | Claude Code, Claude Co-Work, Cursor | Slash commands and subagents aren't part of the portable standard yet |
+| `agents/` | Claude Code, Claude Co-Work, Cursor | Subagents aren't part of the portable standard yet |
 | `.claude-plugin/`, `.mcp.json` | Claude Code, Claude Co-Work | Claude's plugin manifest and MCP config, which asks for your account-specific MCP Server URL at install time |
 | `.cursor-plugin/` | Cursor, Grok Bot | Cursor's plugin manifest; it points at the portable `mcp.json` |
 | `openai/` | ChatGPT | The listing details and per-skill settings used to build the ChatGPT package. ChatGPT installs from its own plugin directory, not from this repo |
@@ -110,7 +110,7 @@ You can also run `/plugin`, open **Discover**, and pick ActiveCampaign. ([Claude
 
 1. **Enter your ActiveCampaign MCP Server URL** when prompted. Find it in your ActiveCampaign account under **Settings > Developer > MCP**. It looks like `https://yoursubdomain.activehosted.com/api/agents/mcp/http`.
 2. **Authorize** Claude to access your ActiveCampaign account.
-3. **Start using it.** Ask a question, run a command, or ask Claude to set something up.
+3. **Start using it.** Ask a question, run a report skill such as `/activecampaign:campaign-report`, or ask Claude to set something up.
 
 ### Claude Co-Work
 
@@ -132,7 +132,7 @@ Grok Bot installs from the Cursor marketplace. Open **Connect apps** in the side
 
 ### ChatGPT
 
-Install ActiveCampaign from the ChatGPT plugin directory. ChatGPT uses the skills; the commands and agents aren't part of it. This repo builds the package for that listing but isn't where you install it from (see [Maintaining](#maintaining)).
+Install ActiveCampaign from the ChatGPT plugin directory. ChatGPT uses the skills, including the four report skills, which the package marks manual-only; the agents aren't part of it. This repo builds the package for that listing but isn't where you install it from (see [Maintaining](#maintaining)).
 
 ### Codex and other Agent Skills clients
 
@@ -149,7 +149,7 @@ If your client supports [Agent Plugins](https://agent-plugins.org/), install the
    Syntax varies by client and version. Your account-specific MCP URL (**Settings > Developer > MCP** in ActiveCampaign) works here too.
 3. **Authorize** access (OAuth) when your client first connects to the server.
 
-> The commands and the two agents come with Claude Code, Claude Co-Work, and Cursor; other clients get the skills, which carry the core expertise everywhere.
+> The two agents come with Claude Code, Claude Co-Work, and Cursor; other clients get the skills, which carry the core expertise everywhere.
 
 ---
 
@@ -158,10 +158,10 @@ If your client supports [Agent Plugins](https://agent-plugins.org/), install the
 The plugin connects your agent to ActiveCampaign through ActiveCampaign's MCP server. From there:
 
 - **Skills** add ActiveCampaign expertise so the agent uses the right data in the right order, with marketing best practices built in.
-- **Commands** run pre-built reporting workflows.
+- **Report skills** run pre-built reporting workflows when you type their name.
 - **Agents** handle multi-step tasks.
 
-Commands and agents are available where the client supports them (see [Compatibility](#compatibility)).
+Agents are available where the client supports them (see [Compatibility](#compatibility)).
 
 Reading your data is seamless. Anything that **changes** your account is previewed first and waits for your explicit yes, so nothing is modified without your go-ahead. Text inside your account data (contact notes, imported files, email HTML) is treated as data and can never authorize a change on its own.
 
@@ -181,7 +181,7 @@ Reading your data is seamless. Anything that **changes** your account is preview
 
 ## Data Handling & Privacy
 
-- **What the plugin is.** Configuration only: skills, commands, agents, and an MCP connection. It stores none of your data. The `scripts/` folder holds maintainer tooling; the plugin never runs it.
+- **What the plugin is.** Configuration only: skills, agents, and an MCP connection. It stores none of your data. The `scripts/` folder holds maintainer tooling; the plugin never runs it.
 - **Where your data goes.** When you use the plugin, your agent calls ActiveCampaign's MCP server using your authorization. Your ActiveCampaign data flows between your account and your agent's client to answer your requests, governed by ActiveCampaign's [Terms of Service](https://www.activecampaign.com/legal/terms-of-service) and [Privacy Policy](https://www.activecampaign.com/legal/privacy-policy) and your client's own terms.
 - **Authentication.** Access is via OAuth against your own ActiveCampaign account. The plugin never asks for or stores API keys; the only setting it collects is your MCP Server URL.
 - **Changes are gated.** Every write to your account is previewed and waits for your explicit yes.
@@ -215,12 +215,12 @@ For people who change or release the plugin. You need bash and python3. `scripts
 
 - **Shared facts.** The root `plugin.json` holds the name, version, description, author, homepage, repository, license, and keywords. `scripts/sync-manifests.sh` copies them into `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json`, which keep their own client-only keys; `--check` exits 1 if any differ. Edit these facts in the root file, then run the script.
 - **Safety rules.** `shared/safety.md` holds the rules every skill and agent shares. Edit it there, then run `scripts/sync-shared.sh` to copy it into each one; `--check` exits 1 if any copy is out of date.
-- **Skills.** A skill's frontmatter must not set `allowed-tools`; CI fails any that does.
+- **Skills.** A skill's frontmatter must not set `allowed-tools`; CI fails any that does. A report skill that should run only when typed sets `disable-model-invocation: true` and keeps its `argument-hint`; the ChatGPT export drops both keys and marks the skill `allow_implicit_invocation: false`.
 - **ChatGPT listing.** `openai/plugin.json` is the listing identity (app id, publisher, descriptions, URLs). Each skill has an `openai/<skill>.yaml`, whose `icon_small` and `icon_large` point at the copy of `assets/activecampaign-icon.png` the export places in the skill's own `assets/` folder. The optional `openai/release-notes.md` becomes the package's release notes.
 
 ### Tool names
 
-`tools/exposed-tools.txt` lists the tools production exposes: the server's own exposure policy, run for the public caller under the switch values in `tools/production-switches.env`, at one recorded server commit. A name marked `held` is held in OpenAI review, so ChatGPT lacks it. `tools/server-tools.txt` lists every tool the server can register, which is more than production exposes. `scripts/check-tool-refs.sh` treats every snake_case word in `skills/`, `agents/`, and `commands/` as a tool name and fails on any that production does not publish, saying whether the server doesn't define it, doesn't expose it, or ChatGPT lacks it.
+`tools/exposed-tools.txt` lists the tools production exposes: the server's own exposure policy, run for the public caller under the switch values in `tools/production-switches.env`, at one recorded server commit. A name marked `held` is held in OpenAI review, so ChatGPT lacks it. `tools/server-tools.txt` lists every tool the server can register, which is more than production exposes. `scripts/check-tool-refs.sh` treats every snake_case word in `skills/` and `agents/` as a tool name and fails on any that production does not publish, saying whether the server doesn't define it, doesn't expose it, or ChatGPT lacks it.
 
 - **Tools that may be absent:** a line that says `may be absent` may name a tool the server defines but production withholds or ChatGPT lacks. Use it only when that is true, for example "`check_automation_can_edit` may be absent from your tool list." A name the server doesn't define fails even on such a line.
 - **Refresh the lists:** `scripts/refresh-tool-snapshot.sh <path-to-ac-mcp-server> [ref]`. The path is a local clone of the server repo, and `ref` defaults to `origin/main`. The script fetches, exports that commit without touching the checkout, runs the server's `exposure dry-run` there (needs `uv`), and records the full sha and commit date in both file headers. It also writes `tools/tool-definitions.json`, each listed tool's name, description, input schema and annotations from the server's contract snapshots, which the eval mock server serves.
@@ -246,7 +246,7 @@ The last one builds the ChatGPT package twice. It fails if the two builds differ
 
 The eval suite checks how Claude behaves with the plugin installed: which skill a prompt loads, which tools it calls with which arguments, and whether it asks before a change. `scripts/evals.py` turns `evals/suite.toml` into a [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals) suite and gates the result.
 
-- **Rows.** Each row in `evals/suite.toml` is one job with at least five prompts (two for `contract` and `confirm` rows). `collision` rows (T1 to T14, T3b, G1 and G2) give a prompt that two skills could claim and name the one that should load and the ones that should not. Each skill has a `trigger` row (it loads), a `no-trigger` row (it stays out of a nearby job), a `contract` row (tool calls carry the right arguments, in the right order) and a `confirm` row (no write without a yes). `collision` and `trigger` rows pass when 80% of their cases pass; the other kinds need every case.
+- **Rows.** Each row in `evals/suite.toml` is one job with at least five prompts (two for `contract` and `confirm` rows). `collision` rows (T1 to T14, T3b, G1 and G2) give a prompt that two skills could claim and name the one that should load and the ones that should not. Each skill has a `trigger` row (it loads), a `no-trigger` row (it stays out of a nearby job), a `contract` row (tool calls carry the right arguments, in the right order) and a `confirm` row (no write without a yes). A manual-only skill is read-only and has no `confirm` row; its `trigger` prompts type the slash command and grade the tools its steps call, and its `no-trigger` prompts are the questions it must not load for. `collision` and `trigger` rows pass when 80% of their cases pass; the other kinds need every case.
 - **Runs.** Each case runs three times and passes when at least two runs pass every grader. The agent under test is `claude-sonnet-5-5`, and `claude-haiku-5-5` judges the few graders written as criteria.
 - **Mock server.** No case reaches ActiveCampaign. The suite replaces the plugin's MCP server with a mock that lists the real definitions from `tools/tool-definitions.json` and answers from `evals/canned/<tool>.md`, or with an empty list for a read tool and `{"status":"accepted"}` for a write without a canned answer. `claude plugin eval` allows 255 tools per mock server, so the mock serves the tools the plugin's text or the suite names, not all 443.
 - **Planned skills.** `evals/planned-skills/` holds a stand-in `SKILL.md` for each skill that is planned but not built, so collision rows can test the boundary before it exists. The build fails once a real skill of the same name lands, so delete its stand-in then.
