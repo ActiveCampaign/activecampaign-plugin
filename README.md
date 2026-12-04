@@ -2,7 +2,7 @@
 
 Bring your ActiveCampaign marketing automation, CRM, and email marketing into your AI agent. This plugin adds ActiveCampaign domain expertise, guided workflows, intelligent reporting, and safe write operations on top of ActiveCampaign's MCP server, so your agent can analyze your account, plan your marketing, and make changes for you, all in plain conversation.
 
-**Packaged in the open [Agent Plugins](https://agent-plugins.org/) format.** The full experience runs in Claude Code and Claude Co-Work; the skills and MCP connection are portable to any client that supports [Agent Skills](https://agentskills.io/) and MCP — including Codex and Cursor. See [Compatibility](#compatibility).
+**Packaged in the open [Agent Plugins](https://agent-plugins.org/) format.** It installs as a plugin in Claude Code, Claude Co-Work, Cursor, and Grok Bot, and ChatGPT has its own listing. The skills and MCP connection are portable to any other client that supports [Agent Skills](https://agentskills.io/) and MCP, including Codex. See [Setup](#setup) and [Compatibility](#compatibility).
 
 ---
 
@@ -17,6 +17,7 @@ Bring your ActiveCampaign marketing automation, CRM, and email marketing into yo
 - [Data Handling & Privacy](#data-handling--privacy)
 - [Known Limitations](#known-limitations)
 - [Support](#support)
+- [Maintaining](#maintaining)
 
 ---
 
@@ -24,7 +25,7 @@ Bring your ActiveCampaign marketing automation, CRM, and email marketing into yo
 
 ### Skills (used automatically)
 
-Skills activate on their own when Claude detects relevant context — you don't need to invoke them. Just describe what you want.
+Skills activate on their own when Claude detects relevant context, so you don't need to invoke them. Just describe what you want.
 
 | Skill | Helps with | What it does |
 |-------|------------|--------------|
@@ -32,7 +33,7 @@ Skills activate on their own when Claude detects relevant context — you don't 
 | **Campaign Strategist** | Campaign planning, email content, targeting, sending | Plans the campaign from your account data, then generates it from a prompt or web page, imports an email you already have, edits or copies past sends, undoes changes, and sends or schedules after you confirm the summary |
 | **Automation Builder** | Workflow design, triggers, drip sequences | Designs automations, drafts them for review or builds and saves them, edits existing ones, and enrolls contacts |
 | **Contact Operations** | Segmentation, bulk updates, list/field management | Advises on organization strategy and executes contact/tag/list/field changes with a preview-and-confirm step |
-| **Deals & CRM** | Pipelines, stages, deals, owners, custom objects | Builds and operates your CRM — creates pipelines, stages, and deals, moves deals, reassigns owners, models custom objects, all with preview-and-confirm |
+| **Deals & CRM** | Pipelines, stages, deals, owners, custom objects | Builds and operates your CRM: creates pipelines, stages, and deals, moves deals, reassigns owners, models custom objects, all with preview-and-confirm |
 | **Deliverability Advisor** | Spam issues, bounces, authentication | Diagnoses deliverability problems and provides SPF/DKIM/DMARC guidance |
 
 ### Commands (you trigger)
@@ -43,33 +44,33 @@ Type these directly. They produce read-only reports.
 |---------|-----------------|
 | `/activecampaign:campaign-report` | Performance report for your recent campaigns |
 | `/activecampaign:weekly-digest` | Weekly summary across campaigns, automations, contacts, and deals |
-| `/activecampaign:automation-audit` | Automation health read — entry/completion counts, likely drop-off, stale workflows |
-| `/activecampaign:audience-health` | Contact database health — status counts, list sizes, engagement, data quality |
+| `/activecampaign:automation-audit` | Automation health read: entry/completion counts, likely drop-off, stale workflows |
+| `/activecampaign:audience-health` | Contact database health: status counts, list sizes, engagement, data quality |
 | `/activecampaign:deal-pipeline-review` | Pipeline structure, deals by stage, top deals by value, likely stuck deals |
 
 ### Agents (multi-step tasks)
 
 | Agent | What it does |
 |-------|-------------|
-| **Marketing Planner** | Creates 30/60/90-day marketing plans grounded in your account data. Read-only — it produces the plan, it doesn't execute. |
+| **Marketing Planner** | Creates 30/60/90-day marketing plans grounded in your account data. Read-only: it produces the plan, it doesn't execute. |
 | **Data Operations** | Runs bulk contact operations (mass tagging, list migration, field cleanup, bulk import) with safety previews and automation-trigger warnings. |
 
 ---
 
 ## Compatibility
 
-This repository follows the [Agent Plugins specification v1.0.0](https://agent-plugins.org/) — an open, vendor-neutral format for packaging agent extensions.
+This repository follows the [Agent Plugins specification v1.0.0](https://agent-plugins.org/), an open, vendor-neutral format for packaging agent extensions.
 
-| Component | Portability | Notes |
-|-----------|-------------|-------|
-| `plugin.json` | Portable ([Agent Plugins](https://agent-plugins.org/) manifest) | Identifies the plugin for any compliant client |
-| `skills/` | Portable ([Agent Skills](https://agentskills.io/)) | The six skills work in any skills-capable client — Claude, Codex, Cursor, and others |
-| `mcp.json` | Portable ([Agent Plugins](https://agent-plugins.org/) MCP config) | Connects compliant clients to ActiveCampaign's shared MCP endpoint; OAuth links it to your account |
-| `commands/` | Claude Code only | Slash commands aren't part of the portable standard yet |
-| `agents/` | Claude Code only | Subagents aren't part of the portable standard yet |
-| `.claude-plugin/`, `.mcp.json` | Claude Code only | Claude Code's native plugin manifest and MCP config |
+| Component | Used by | Notes |
+|-----------|---------|-------|
+| `plugin.json`, `mcp.json` | Any [Agent Plugins](https://agent-plugins.org/) client | The manifest and the portable MCP config. `mcp.json` points at ActiveCampaign's shared MCP endpoint (`https://mcp.app-us1.com/http`); OAuth links the connection to your account on first use |
+| `skills/` | Every client | Portable [Agent Skills](https://agentskills.io/): Claude, Cursor, Codex, and others |
+| `commands/`, `agents/` | Claude Code, Claude Co-Work, Cursor | Slash commands and subagents aren't part of the portable standard yet |
+| `.claude-plugin/`, `.mcp.json` | Claude Code, Claude Co-Work | Claude's plugin manifest and MCP config, which asks for your account-specific MCP Server URL at install time |
+| `.cursor-plugin/` | Cursor, Grok Bot | Cursor's plugin manifest; it points at the portable `mcp.json` |
+| `openai/` | ChatGPT | The listing details and per-skill settings used to build the ChatGPT package. ChatGPT installs from its own plugin directory, not from this repo |
 
-The portable `mcp.json` points at ActiveCampaign's shared MCP endpoint (`https://mcp.app-us1.com/http`); OAuth authorization links the connection to your account on first use. Claude Code uses its own `.mcp.json` and collects your account-specific MCP Server URL at install time. Clients that support Agent Skills but not the full plugin format can add the server manually (see [Setup](#setup)).
+Clients that support Agent Skills but not the full plugin format can add the skills and the MCP server by hand (see [Setup](#setup)).
 
 ---
 
@@ -97,45 +98,58 @@ Which tools are available can vary by client and account permissions; the skills
 
 ## Setup
 
-### Claude Code / Claude Co-Work
+Install from the client you use. Every client links to your ActiveCampaign account with OAuth. The plugin never asks for or stores API keys.
 
-1. **Install** the ActiveCampaign plugin.
-2. **Enter your ActiveCampaign MCP Server URL** when prompted. Find it in your ActiveCampaign account under **Settings > Developer > MCP**. It looks like `https://yoursubdomain.activehosted.com/api/agents/mcp/http`.
-3. **Authorize** Claude to access your ActiveCampaign account (OAuth).
-4. **Start using it** — ask a question, run a command, or ask Claude to set something up.
+### Claude Code
 
-### Agent Plugins-compatible clients
+```
+/plugin install activecampaign@claude-plugins-official
+```
 
-If your client supports the [Agent Plugins](https://agent-plugins.org/) format, install the plugin and you're set: the bundled `mcp.json` connects to ActiveCampaign's shared MCP endpoint (`https://mcp.app-us1.com/http`), and OAuth links it to your account on first use.
+You can also run `/plugin`, open **Discover**, and pick ActiveCampaign. ([Claude Code: install plugins](https://code.claude.com/docs/en/discover-plugins))
 
-### Codex, Cursor, and other Agent Skills clients
+1. **Enter your ActiveCampaign MCP Server URL** when prompted. Find it in your ActiveCampaign account under **Settings > Developer > MCP**. It looks like `https://yoursubdomain.activehosted.com/api/agents/mcp/http`.
+2. **Authorize** Claude to access your ActiveCampaign account.
+3. **Start using it.** Ask a question, run a command, or ask Claude to set something up.
 
-If your client supports skills but not the full plugin format, the portable pieces are the six skills and the MCP connection:
+### Claude Co-Work
 
-1. **Install the skills.** Each folder under `skills/` is a self-contained [Agent Skill](https://agentskills.io/). Copy the folders into your client's skills directory (for example `~/.codex/skills/` for Codex — check your client's documentation for the exact location).
-2. **Connect the MCP server** through your client's MCP configuration, using the shared endpoint. For example, in Cursor's `mcp.json`:
+In claude.ai or the Claude desktop app, open **Customize > Plugins**, select ActiveCampaign, and choose **Add**. ([Claude: plugins on claude.ai and in Cowork](https://claude.com/docs/plugins/overview)) Then enter your MCP Server URL if prompted and authorize, as in steps 1 and 2 above.
 
-   ```json
-   {
-     "mcpServers": {
-       "activecampaign": {
-         "url": "https://mcp.app-us1.com/http"
-       }
-     }
-   }
-   ```
+### Cursor
 
-   Or in Codex's `~/.codex/config.toml`:
+In Cursor, run:
+
+```
+/add-plugin activecampaign
+```
+
+Or open **Customize** in the sidebar, find ActiveCampaign, select **Install**, and choose a project or user scope. ([Cursor plugins](https://docs.grok.com/build/agents-window/plugins), [ActiveCampaign on the Cursor Marketplace](https://cursor.com/marketplace/activecampaign)) Sign in with your ActiveCampaign login on first use; there is no account URL to look up.
+
+### Grok Bot
+
+Grok Bot installs from the Cursor marketplace. Open **Connect apps** in the sidebar, search for ActiveCampaign, add it, and finish the ActiveCampaign sign-in in your browser when asked. It then shows under **Installed**. ([Grok Bot: connect an app](https://docs.grok.com/grok-bot/computer-and-apps#connect-an-app))
+
+### ChatGPT
+
+Install ActiveCampaign from the ChatGPT plugin directory. ChatGPT uses the skills; the commands and agents aren't part of it. This repo builds the package for that listing but isn't where you install it from (see [Maintaining](#maintaining)).
+
+### Codex and other Agent Skills clients
+
+If your client supports [Agent Plugins](https://agent-plugins.org/), install the plugin and you're set: the bundled `mcp.json` connects to the shared endpoint. If it supports only skills and MCP, set up the two pieces by hand:
+
+1. **Install the skills.** Each folder under `skills/` is a self-contained [Agent Skill](https://agentskills.io/). Copy the folders into your client's skills directory.
+2. **Connect the MCP server** through your client's MCP configuration. For example, in Codex's `~/.codex/config.toml` ([Codex MCP docs](https://developers.openai.com/codex/mcp)):
 
    ```toml
    [mcp_servers.activecampaign]
    url = "https://mcp.app-us1.com/http"
    ```
 
-   Syntax varies by client and version — see your client's MCP documentation. Your account-specific MCP URL (**Settings > Developer > MCP** in ActiveCampaign) works here too.
+   Syntax varies by client and version. Your account-specific MCP URL (**Settings > Developer > MCP** in ActiveCampaign) works here too.
 3. **Authorize** access (OAuth) when your client first connects to the server.
 
-> The `/activecampaign:*` commands and the two agents are Claude Code features and won't appear in other clients; the skills carry the core expertise everywhere.
+> The commands and the two agents come with Claude Code, Claude Co-Work, and Cursor; other clients get the skills, which carry the core expertise everywhere.
 
 ---
 
@@ -144,8 +158,10 @@ If your client supports skills but not the full plugin format, the portable piec
 The plugin connects your agent to ActiveCampaign through ActiveCampaign's MCP server. From there:
 
 - **Skills** add ActiveCampaign expertise so the agent uses the right data in the right order, with marketing best practices built in.
-- **Commands** run pre-built reporting workflows (Claude Code).
-- **Agents** handle multi-step tasks (Claude Code).
+- **Commands** run pre-built reporting workflows.
+- **Agents** handle multi-step tasks.
+
+Commands and agents are available where the client supports them (see [Compatibility](#compatibility)).
 
 Reading your data is seamless. Anything that **changes** your account is previewed first and waits for your explicit yes, so nothing is modified without your go-ahead. Text inside your account data (contact notes, imported files, email HTML) is treated as data and can never authorize a change on its own.
 
@@ -165,8 +181,8 @@ Reading your data is seamless. Anything that **changes** your account is preview
 
 ## Data Handling & Privacy
 
-- **What the plugin is.** Configuration only: skills, commands, agents, and an MCP connection. It stores none of your data. The `scripts/` folder holds maintainer tooling (consistency checks and the ChatGPT export); the plugin never runs it.
-- **Where your data goes.** When you use the plugin, Claude calls ActiveCampaign's MCP server using your account URL and your authorization. Your ActiveCampaign data flows between your account and Claude to answer your requests, governed by ActiveCampaign's Terms of Service and Privacy Policy and Anthropic's terms for Claude.
+- **What the plugin is.** Configuration only: skills, commands, agents, and an MCP connection. It stores none of your data. The `scripts/` folder holds maintainer tooling; the plugin never runs it.
+- **Where your data goes.** When you use the plugin, your agent calls ActiveCampaign's MCP server using your authorization. Your ActiveCampaign data flows between your account and your agent's client to answer your requests, governed by ActiveCampaign's [Terms of Service](https://www.activecampaign.com/legal/terms-of-service) and [Privacy Policy](https://www.activecampaign.com/legal/privacy-policy) and your client's own terms.
 - **Authentication.** Access is via OAuth against your own ActiveCampaign account. The plugin never asks for or stores API keys; the only setting it collects is your MCP Server URL.
 - **Changes are gated.** Every write to your account is previewed and waits for your explicit yes.
 - **Scope.** The plugin can only do what the MCP server exposes and what your account permissions allow. It cannot reach other accounts or data outside your ActiveCampaign account.
@@ -180,20 +196,62 @@ Reading your data is seamless. Anything that **changes** your account is preview
 3. **Per-account URL.** You enter your subdomain URL during setup in Claude Code.
 4. **Authentication checks are admin-only.** Non-admin users get guidance instead of a live DKIM/DMARC check.
 
-## Maintaining the plugin
-
-- `shared/safety.md` holds the safety rules every skill shares. Edit it there, then run `scripts/sync-shared.sh` to copy it into each skill.
-- `scripts/check-tool-refs.sh` fails if a skill, agent, or command names a tool the server doesn't define (`tools/server-tools.txt`). Refresh that list with `scripts/refresh-tool-snapshot.sh <path-to-ac-mcp-server> [ref]`: it fetches, reads the contract file names at that commit (default `origin/main`) without touching the checkout, and records the full sha and commit date in the file header. A snake_case word that is a parameter or report field, not a tool, goes in `tools/not-tools.txt`.
-- `scripts/sync-manifests.sh` copies the shared facts (name, version, description, author, homepage, repository, license, keywords) from the root `plugin.json` into `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json`, leaving each file's client-only keys alone; `--check` exits 1 if any of them differ. Edit those facts in the root `plugin.json`, then run it.
-- `scripts/export-openai.sh` builds the ChatGPT package from this repo alone and writes `dist/activecampaign-chatgpt.zip` with its `.sha256`. The listing identity (app id, publisher, descriptions, URLs) is `openai/plugin.json`, the version is the root `plugin.json`'s, and the release notes are the optional `openai/release-notes.md`. The same commit always builds the same bytes.
-- `scripts/check-openai-package.sh` builds the package twice and fails if the builds differ, if the zip holds anything but `.codex-plugin/plugin.json` and `skills/`, or if the manifest lacks a required listing field or the live listing's app id.
-- CI runs every check above on every pull request and push to `main`, plus schema validation of `plugin.json` and `mcp.json` and `claude plugin validate .`.
-- Every push to `main` that passes those checks publishes the ChatGPT package to the `chatgpt-latest` pre-release: [`activecampaign-chatgpt.zip`](https://github.com/ActiveCampaign/activecampaign-plugin/releases/download/chatgpt-latest/activecampaign-chatgpt.zip) and its `.sha256`, built from the latest `main`. The release notes name the version, commit and checksum; the version is still set by hand in the root `plugin.json`.
-
 ---
 
 ## Support
 
-Questions or issues: `amurrey@activecampaign.com`
+- Email: `amurrey@activecampaign.com`
+- Help and questions: [ActiveCampaign Community](https://community.activecampaign.com/)
 
-ActiveCampaign — [activecampaign.com](https://www.activecampaign.com)
+[activecampaign.com](https://www.activecampaign.com)
+
+---
+
+## Maintaining
+
+For people who change or release the plugin. You need bash and python3. `scripts/export-openai.sh` and `scripts/check-openai-package.sh` also need PyYAML (`pip install pyyaml`); CI has both.
+
+### Where things live
+
+- **Shared facts.** The root `plugin.json` holds the name, version, description, author, homepage, repository, license, and keywords. `scripts/sync-manifests.sh` copies them into `.claude-plugin/plugin.json` and `.cursor-plugin/plugin.json`, which keep their own client-only keys; `--check` exits 1 if any differ. Edit these facts in the root file, then run the script.
+- **Safety rules.** `shared/safety.md` holds the rules every skill and agent shares. Edit it there, then run `scripts/sync-shared.sh` to copy it into each one; `--check` exits 1 if any copy is out of date.
+- **Skills.** A skill's frontmatter must not set `allowed-tools`; CI fails any that does.
+- **ChatGPT listing.** `openai/plugin.json` is the listing identity (app id, publisher, descriptions, URLs). Each skill has an `openai/<skill>.yaml`. The optional `openai/release-notes.md` becomes the package's release notes.
+
+### Tool names
+
+`tools/server-tools.txt` lists the tools the MCP server defines, read from the server's contract snapshots at one recorded commit. `scripts/check-tool-refs.sh` treats every snake_case word in `skills/`, `agents/`, and `commands/` as a tool name and fails on any that file doesn't list.
+
+- **Refresh the list:** `scripts/refresh-tool-snapshot.sh <path-to-ac-mcp-server> [ref]`. The path is a local clone of the server repo, and `ref` defaults to `origin/main`. The script fetches, reads the contract file names at that commit without touching the checkout, and records the full sha and commit date in the file header.
+- **Words that aren't tools:** a snake_case word that is a parameter, status value, or report field goes in `tools/not-tools.txt`, grouped under a comment that says what it is.
+
+### Checks
+
+Run these before you open a pull request:
+
+```
+scripts/sync-shared.sh --check
+scripts/check-tool-refs.sh
+scripts/sync-manifests.sh --check
+scripts/check-openai-package.sh
+```
+
+The last one builds the ChatGPT package twice. It fails if the two builds differ, if the zip holds anything but `.codex-plugin/plugin.json` and `skills/`, or if the manifest lacks a required listing field or the live listing's app id. CI runs all four on every pull request and every push to `main`, plus schema validation of `plugin.json` and `mcp.json` and `claude plugin validate .`.
+
+### ChatGPT package
+
+`scripts/export-openai.sh` builds `dist/activecampaign-chatgpt.zip` and its `.sha256` from this repo alone, with the version taken from the root `plugin.json`. The same commit always builds the same bytes.
+
+Every push to `main` that passes the checks rebuilds the zip and publishes it to the `chatgpt-latest` pre-release: [`activecampaign-chatgpt.zip`](https://github.com/ActiveCampaign/activecampaign-plugin/releases/download/chatgpt-latest/activecampaign-chatgpt.zip) and its `.sha256`. The release notes name the version, commit, and checksum. This is a rolling build of `main`, not a release: only a version you upload in the OpenAI platform reaches ChatGPT users.
+
+### Releasing
+
+Releases are manual, and the version is set by hand.
+
+1. Set `version` in the root `plugin.json`, then run `scripts/sync-manifests.sh`.
+2. Add a section for the version to `CHANGELOG.md`, with its date, and move the `[Unreleased]` entries into it.
+3. Merge to `main` with the checks green.
+4. Download the zip from the `chatgpt-latest` link above. Check that the release notes name your version and the merge commit.
+5. Upload the zip in the OpenAI platform.
+
+Claude Code installs come from Anthropic's `claude-plugins-official` entry for this plugin. That entry names a specific commit of this repo, and entries are submitted and managed at [claude.ai/directory/manage](https://claude.ai/directory/manage), so a merge here doesn't change what Claude Code installs by itself.
