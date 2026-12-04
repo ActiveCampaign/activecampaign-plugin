@@ -4,7 +4,8 @@
 # The skills here are the source of truth. This script reshapes them for
 # OpenAI's skill format. The listing identity (app id, publisher, descriptions)
 # is openai/plugin.json, the version is the root plugin.json, and the release
-# notes are the optional openai/release-notes.md.
+# notes are the optional openai/release-notes.md. Each skill carries its own
+# copy of assets/activecampaign-icon.png, which openai/<skill>.yaml points at.
 #
 # Usage:
 #   scripts/export-openai.sh
@@ -39,7 +40,8 @@ allowed='name description license allowed-tools metadata'
 status=0
 for dir in "$root"/skills/*/; do
   name=$(basename "$dir")
-  dest="$out/skills/$name"; mkdir -p "$dest/agents"
+  dest="$out/skills/$name"; mkdir -p "$dest/agents" "$dest/assets"
+  cp "$root/assets/activecampaign-icon.png" "$dest/assets/activecampaign-icon.png"
   src="$dir/SKILL.md"
   compat=$(awk 'NR==1&&/^---$/{f=1;next} f&&/^---$/{exit} f&&/^compatibility:/{sub(/^compatibility: */,"");print}' "$src")
 

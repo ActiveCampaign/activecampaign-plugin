@@ -5,6 +5,9 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **ActiveCampaign icon on every skill in ChatGPT.** The package now ships the ActiveCampaign mark with each of the six skills, and `scripts/check-openai-package.sh` fails if a declared icon is missing or the package holds an undeclared asset.
+
 ## [3.0.1] - 2026-12-03: Send campaigns, build automations, and confirm bulk changes
 
 The version moved from 0.3.2 to 3.0.1. There is no 3.0.0 entry.
