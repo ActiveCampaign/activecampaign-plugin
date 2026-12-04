@@ -1,6 +1,6 @@
 ---
 name: campaign-strategist
-description: Plans, creates, edits, sends, and schedules ActiveCampaign email campaigns. Use when the user wants to plan content, audiences, subject lines, or timing; generate a campaign from a prompt or web page; import an email; copy or rewrite a past one; undo a change; or send or schedule. Does not build emails sent by a trigger or automation; those are automations.
+description: Plans, creates, edits, sends, and schedules ActiveCampaign email campaigns. Use when the user wants to plan content, audiences, subject lines, or timing; generate a campaign from a prompt or web page; import an email; copy or rewrite a past one; undo a change; or send or schedule. Does not report revenue, conversions or campaign results; reporting-analyst does. Does not build emails sent by a trigger or automation; those are automations.
 license: MIT
 compatibility: Requires a connection to your ActiveCampaign account's MCP server (ActiveCampaign > Settings > Developer > MCP).
 ---

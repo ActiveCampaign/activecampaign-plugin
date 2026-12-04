@@ -5,8 +5,7 @@
 # each skill's agents/openai.yaml declares. No packaged SKILL.md may keep a
 # Claude-only key, and only a skill with `disable-model-invocation: true` may
 # carry `policy.allow_implicit_invocation: false`. The same rules are checked on
-# the fixture skills in tests/openai-export, which set every key. Every file
-# under a skill's references/ must be in the zip, byte for byte.
+# the fixture skills in tests/openai-export, which set every key.
 #
 # Usage: scripts/check-openai-package.sh
 set -euo pipefail
@@ -40,6 +39,38 @@ if [[ -n "$stray" ]]; then
 else
   echo "ok: only .codex-plugin/plugin.json and skills/ entries"
 fi
+
+python3 -I - "$root" "$work/pkg" <<'PY' || status=1
+import os, re, sys
+root, pkg = sys.argv[1:3]
+bad = []
+for skill in sorted(os.listdir(os.path.join(root, "skills"))):
+    base = os.path.join(root, "skills", skill)
+    text = open(os.path.join(base, "SKILL.md"), encoding="utf-8").read()
+    named = set(re.findall(r"references/[A-Za-z0-9_./-]*[A-Za-z0-9_]\.md", text))
+    held = {}
+    for dirpath, _, names in os.walk(os.path.join(base, "references")):
+        for name in names:
+            path = os.path.join(dirpath, name)
+            held[os.path.relpath(path, base)] = path
+    for rel in sorted(named - set(held)):
+        bad.append("%s: SKILL.md names %s, which is not in the skill" % (skill, rel))
+    for rel, path in sorted(held.items()):
+        packed = os.path.join(pkg, "skills", skill, rel)
+        if not os.path.isfile(packed) or open(packed, "rb").read() != open(path, "rb").read():
+            bad.append("%s: %s is missing from the ChatGPT package or differs from the source" % (skill, rel))
+    packed_refs = os.path.join(pkg, "skills", skill, "references")
+    for dirpath, _, names in os.walk(packed_refs):
+        for name in names:
+            rel = os.path.relpath(os.path.join(dirpath, name), os.path.join(pkg, "skills", skill))
+            if rel not in held:
+                bad.append("%s: the ChatGPT package holds %s, which is not in the skill" % (skill, rel))
+for line in bad:
+    print("FAIL: " + line, file=sys.stderr)
+if bad:
+    sys.exit(1)
+print("ok: every references/ file a SKILL.md names exists, and the package holds the skill's references unchanged")
+PY
 
 python3 -I - "$work/pkg" "$zip_path" <<'PY' || status=1
 import os, struct, sys, zipfile
@@ -83,30 +114,6 @@ for line in bad:
 if bad:
     sys.exit(1)
 print("ok: every skill declares icon_small and icon_large, and each file is in the zip")
-PY
-
-python3 -I - "$root" "$zip_path" <<'PY' || status=1
-import os, sys, zipfile
-root, zip_path = sys.argv[1:3]
-z = zipfile.ZipFile(zip_path)
-entries = set(z.namelist())
-bad, total = [], 0
-for skill in sorted(os.listdir(os.path.join(root, "skills"))):
-    base = os.path.join(root, "skills", skill, "references")
-    for dirpath, _, files in os.walk(base):
-        for name in files:
-            path = os.path.join(dirpath, name)
-            member = "skills/%s/references/%s" % (skill, os.path.relpath(path, base))
-            total += 1
-            if member not in entries:
-                bad.append("%s is not in the zip" % member)
-            elif z.read(member) != open(path, "rb").read():
-                bad.append("%s in the zip differs from the source" % member)
-for line in bad:
-    print("FAIL: " + line, file=sys.stderr)
-if bad:
-    sys.exit(1)
-print("ok: %d reference file(s) are in the zip, byte for byte" % total)
 PY
 
 invocation_check() {
