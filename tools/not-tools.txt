@@ -8,13 +8,17 @@ copy_changes
 is_phone_only_contact_enabled
 # Request and response parameters named in the skills. Each is a schema
 # property in the server's contracts, not a tool.
+account_id
 automation_id
 campaign_id
 confirmation_token
+count_deals
+duedate_range
 exclude_automations
 field_values
 idempotency_key
 image_references
+include_primary_contact
 minimum_value
 request_id
 send_at

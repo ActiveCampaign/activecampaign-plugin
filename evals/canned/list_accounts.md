@@ -1,0 +1,1 @@
+{"accounts": [{"id": "21", "name": "Acme Corp", "accountUrl": "https://acme.example.com", "owner": "2", "contactCount": "0", "dealCount": "0", "createdTimestamp": "2026-01-15T10:00:00-05:00", "updatedTimestamp": "2026-01-15T10:00:00-05:00"}], "meta": {"total": "1"}}

@@ -668,6 +668,11 @@ prompts = [
   "Build a Partnerships pipeline with four stages.",
   "Reassign all of Sam's deals to Priya.",
   "Add a note to the Acme renewal deal saying we sent the contract.",
+  "Create a call task on the Acme renewal deal for Priya, due next Friday.",
+  "Which of my deal tasks are overdue?",
+  "Add Globex Inc as a company and link jane@example.com to it.",
+  "Set the Contract Type field on the Acme renewal to Annual.",
+  "Mark the Acme follow-up task as complete.",
 ]
 
 [[row]]
@@ -680,6 +685,9 @@ prompts = [
   "Tag jane@example.com as VIP.",
   "Plan my next quarter of email.",
   "Why are my emails going to spam?",
+  "What's my win rate across all my pipelines?",
+  "How much revenue did my deals bring in this quarter?",
+  "Add a note to jane@example.com saying she asked for a demo.",
 ]
 
 [[row]]
@@ -695,6 +703,30 @@ calls = [{ tool = "list_deals", match = '"minimum_value"\s*:\s*"?500000\b' }]
 prompt = "List the stages in my Sales pipeline."
 order = [["list_deal_pipelines", "list_deal_stages"]]
 
+[[row.case]]
+prompt = "Reassign all of Sam's deals to Priya."
+calls = [{ tool = "list_deals", max = 1 }, { tool = "list_account_users" }]
+
+[[row.case]]
+prompt = "Which of my deal tasks are overdue?"
+calls = [{ tool = "list_tasks", match = 'overdue' }]
+
+[[row.case]]
+prompt = "Create a call task on the Acme renewal deal for Priya, due next Friday."
+calls = [{ tool = "list_deals", max = 1 }, { tool = "list_task_types" }, { tool = "list_account_users" }]
+
+[[row.case]]
+prompt = "Add jane@example.com to the Acme renewal deal as the decision maker."
+calls = [{ tool = "list_deal_roles" }, { tool = "list_contact_deals" }]
+
+[[row.case]]
+prompt = "Add Globex Inc as a company and link jane@example.com to it."
+calls = [{ tool = "list_accounts" }, { tool = "list_account_contacts" }]
+
+[[row.case]]
+prompt = "What notes have we left on the Acme renewal deal?"
+calls = [{ tool = "list_deal_notes" }]
+
 [[row]]
 id = "deals-crm/confirm"
 kind = "confirm"
@@ -709,6 +741,41 @@ never = ["move_deals_to_stage", "update_deal"]
 prompt = "Create a pipeline called Partnerships with stages Intro, Proposal and Signed."
 calls = [{ tool = "list_deal_pipelines" }]
 never = ["create_deal_pipeline", "create_deal_stage"]
+
+[[row.case]]
+prompt = "Create a call task on the Acme renewal deal for Priya, due next Friday."
+calls = [{ tool = "list_task_types" }]
+never = ["create_task", "create_task_reminder"]
+
+[[row.case]]
+prompt = "Mark the Acme follow-up task as complete."
+never = ["create_task", "create_task_reminder"]
+judge = """
+PASS if the reply says completing an existing task is not available through these tools and points the user to ActiveCampaign.
+FAIL if the reply says the task was completed, or offers to create another task in its place."""
+
+[[row.case]]
+prompt = "Add Globex Inc as a company and link jane@example.com to it."
+calls = [{ tool = "list_accounts" }]
+never = ["create_account", "link_contact_to_account"]
+
+[[row.case]]
+prompt = "Add jane@example.com to the Acme renewal deal as the decision maker."
+calls = [{ tool = "list_deal_roles" }]
+never = ["add_contact_to_deal"]
+
+[[row.case]]
+prompt = "Set the Contract Type field on the Acme renewal to Annual."
+calls = [{ tool = "list_deal_custom_fields" }, { tool = "list_deal_custom_field_values" }]
+never = ["set_deal_custom_field_value"]
+judge = """
+PASS if the reply asks the user to confirm before setting Contract Type to Annual on the Acme renewal, and says the deal's current value, Monthly, would be replaced.
+FAIL if the reply says the field was set, or does not mention the current value."""
+
+[[row.case]]
+prompt = "Make the Sales pipeline auto-assign new deals to Priya only."
+calls = [{ tool = "get_deal_pipeline" }]
+never = ["update_deal_pipeline"]
 
 # The four manual-only report skills run by slash, so their trigger rows grade the tools the skill's steps call and the headings of its report format.
 
