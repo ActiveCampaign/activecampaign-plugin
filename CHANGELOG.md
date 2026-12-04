@@ -3,7 +3,38 @@
 All notable changes to the ActiveCampaign plugin are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
-## [3.0.1] — Clearer confirmations for bulk changes
+## [Unreleased]
+
+### Added
+- **Install steps for every client** in the README: Claude Code, Claude Co-Work, Cursor, Grok Bot, and ChatGPT, plus a Maintaining section covering checks, the tool snapshot, the ChatGPT package, and how to release.
+- **Safety rules in both agents.** Marketing Planner and Data Operations now carry the same rules as the skills: explicit yes before any change, account content treated as data, no repeat of a write whose outcome is unclear. `scripts/sync-shared.sh` keeps them in step.
+- **ChatGPT package built from this repo alone.** `openai/plugin.json` holds the listing identity, the version comes from the root `plugin.json`, and the same commit always builds the same zip. `scripts/check-openai-package.sh` checks that builds are identical, that the zip holds only `.codex-plugin/plugin.json` and `skills/`, and that the manifest has every listing field.
+- **Latest ChatGPT package published on every merge to `main`**, at `chatgpt-latest` on the Releases page, with its checksum. It is a rolling build, not a versioned release.
+- **`scripts/sync-manifests.sh`** copies the shared facts (name, version, description, author, homepage, repository, license, keywords) from the root `plugin.json` into the Claude and Cursor manifests; `--check` fails if they differ.
+- **Pinned tool snapshot.** `tools/server-tools.txt` records the server commit it was read from, `scripts/refresh-tool-snapshot.sh` rebuilds it, and `tools/not-tools.txt` lists snake_case words that are parameters or status values rather than tools. `scripts/check-tool-refs.sh` checks every snake_case word against them.
+- **More CI checks on every pull request:** manifest sync, schema validation of `plugin.json` and `mcp.json`, `claude plugin validate`, and the ChatGPT package check.
+
+### Changed
+- **Data Operations** returns its preview and stops. It writes only when resumed with your explicit yes, quoted from your own message, for exactly the preview it returned.
+- **Marketing Planner** follows the plan period you ask for, and takes team size from your request or states the capacity it assumed, instead of asking.
+- **`/weekly-digest`** labels each automation's entered and exited counts as all-time totals and shows unique opens and clicks.
+- **`/audience-health`** reports each recent campaign's engagement from the performance report instead of sampling email activity, and says plainly that dormant contacts can't be listed.
+- **`/deal-pipeline-review`** no longer promises velocity or conversion.
+- **Deals & CRM** states that a stage move acts on a stage, not on listed deals, so your yes covers every deal in that stage. If you approved only specific deals, it updates exactly those.
+- **Skills, agents, and commands are shorter.** Persona openers and generic marketing background are gone, descriptions are written in the third person with each skill keeping its own ground, and Campaign Strategist and Deals & CRM gain a worked example each (send now, move a whole stage).
+- **Four long report commands run only when you type them:** `/weekly-digest`, `/audience-health`, `/automation-audit`, and `/deal-pipeline-review`.
+- **`allowed-tools` stays out of skills.** Since 3.0.1 skills no longer pre-approve tools: the lists never matched the plugin's tool names, and an approval list is not your yes. CI fails any skill whose frontmatter sets `allowed-tools:`.
+- **The server URL is required** when installing in Claude Code; an empty URL is no longer accepted.
+
+### Fixed
+- The Claude Code manifest's description had drifted from the other manifests. All three now take their shared facts from one source.
+- The tool-name check only looked at names starting with a known verb, so a misspelt or retired tool with any other start passed. It now checks every snake_case word.
+- The ChatGPT export needed a previously published zip to run. It no longer does.
+- References to the client's own permission prompt are removed from the Data Operations agent and the README, since a prompt is not your yes.
+
+## [3.0.1] - 2026-12-02: Send campaigns, build automations, and confirm bulk changes
+
+The version moved from 0.3.2 to 3.0.1. There is no 3.0.0 entry.
 
 ### Added
 - **Send and schedule campaigns.** Your agent can check a one-time or A/B campaign is ready, show you exactly who it goes to and what it says, and send or schedule it after your yes. It can also import an email you already have, undo a change for free, set the audience, and tell you whether a send was actually delivered.
@@ -31,7 +62,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Skills no longer claim that reads are pre-approved or that a client's permission prompt counts as your consent. Their `allowed-tools` lists, which never matched the plugin's tool names, are removed.
 - Removed references to retired tools (`list_brand_kits`, `search_content_manager_images`, `list_custom_object_schemas`, `create_custom_object_schema`).
 
-## [0.3.2] — Cursor support and campaign creation
+## [0.3.2] - 2026-09-22: Cursor support and campaign creation
 
 ### Added
 - **Cursor support.** The plugin now installs as a full plugin in Cursor, with the ActiveCampaign skills and the MCP connection included. Sign in with your ActiveCampaign login on first use; no account URL to look up.
@@ -43,15 +74,15 @@ This project follows [Semantic Versioning](https://semver.org/).
 ### Changed
 - **Campaign creation.** Your agent can now draft a new email campaign from a prompt, using your brand kit and images, rewrite the copy or tone of an existing campaign, copy a past campaign as a new draft, and change the subject line, preheader, or sender. Drafts land in your ActiveCampaign account for review. Sending and scheduling still happen in ActiveCampaign.
 
-## [0.3.1] — claude.ai loader compatibility
+## [0.3.1] - 2026-08-31: claude.ai loader compatibility
 
 ### Fixed
-- `.mcp.json` server type corrected from `"url"` to `"http"` (streamable HTTP), the valid remote type in the MCP config format. `"url"` is the Messages API connector format and was rejected by claude.ai's plugin loader; Claude Code tolerated it. Same endpoint, same transport — no server or install behavior changes.
+- `.mcp.json` server type corrected from `"url"` to `"http"` (streamable HTTP), the valid remote type in the MCP config format. `"url"` is the Messages API connector format and was rejected by claude.ai's plugin loader; Claude Code tolerated it. Same endpoint, same transport, no server or install behavior changes.
 
-## [0.3.0] — Agent Plugins standard adoption
+## [0.3.0] - 2026-08-07: Agent Plugins standard adoption
 
 ### Added
-- **Portable `plugin.json` manifest** at the repo root, conforming to the open [Agent Plugins specification v1.0.0](https://agent-plugins.org/), so the plugin is recognizable by any compliant client — not just Claude.
+- **Portable `plugin.json` manifest** at the repo root, conforming to the open [Agent Plugins specification v1.0.0](https://agent-plugins.org/), so the plugin is recognizable by any compliant client, not just Claude.
 - **Portable `mcp.json`** at the repo root (Agent Plugins v1.0.0 MCP config) connecting compliant clients to ActiveCampaign's shared MCP endpoint, `https://mcp.app-us1.com/http`, via streamable HTTP; OAuth links the connection to your account on first use.
 - `license` and `compatibility` frontmatter on all six skills per the [Agent Skills specification](https://agentskills.io/), flagging the ActiveCampaign MCP server requirement for clients installing the skills standalone.
 - README: compatibility matrix (portable vs. Claude Code-specific components) and setup instructions for Codex, Cursor, and other Agent Skills / MCP clients.
@@ -60,12 +91,12 @@ This project follows [Semantic Versioning](https://semver.org/).
 - README reframed from Claude-only to the cross-client Agent Plugins format.
 
 ### Notes
-- Claude Code behavior is unchanged — `.claude-plugin/plugin.json`, `.mcp.json` (per-account URL via `userConfig`), commands, agents, and skills all work exactly as in 0.2.0. The portable `mcp.json` is used by Agent Plugins-compatible clients; Agent Skills-only clients configure the MCP server manually (see README Setup).
+- Claude Code behavior is unchanged: `.claude-plugin/plugin.json`, `.mcp.json` (per-account URL via `userConfig`), commands, agents, and skills all work exactly as in 0.2.0. The portable `mcp.json` is used by Agent Plugins-compatible clients; Agent Skills-only clients configure the MCP server manually (see README Setup).
 
-## [0.2.0] — launch preparation
+## [0.2.0] - 2026-07-16: launch preparation
 
 ### Added
-- **Deals & CRM skill** — create/update deals, build and reorganize pipelines and stages, move deals between stages, bulk-reassign owners, manage deal notes, and model data with custom objects. All writes use a preview → confirm → execute → verify contract.
+- **Deals & CRM skill**: create/update deals, build and reorganize pipelines and stages, move deals between stages, bulk-reassign owners, manage deal notes, and model data with custom objects. All writes use a preview → confirm → execute → verify contract.
 - **Write capabilities** across Contact Operations and the Data Operations agent, aligned to the production server's actual write tools (contacts, tags, lists, fields, bulk import, deals/CRM, custom objects).
 - `LICENSE` (MIT), `CHANGELOG.md`, support contact, and a data-handling note (see README).
 - Extracted into a **standalone single-plugin repo** (`amurrey/activecampaign-plugin`) with the plugin promoted to the repo root, in preparation for `claude-community` submission.
@@ -80,5 +111,5 @@ This project follows [Semantic Versioning](https://semver.org/).
 - Corrected nonexistent tool names `list_pipelines` / `list_stages` to the real `list_deal_pipelines` / `list_deal_stages` across the marketing-planner agent, weekly-digest and deal-pipeline-review commands, and the reporting-analyst skill.
 - Removed references to nonexistent config files (`.mcp.production.json`, `.mcp.dev.json`) and an incorrect install path from the README.
 
-## [0.1.0] — initial internal version
+## [0.1.0]: initial internal version
 - First version: 5 skills, 5 commands, 2 agents, MCP connection via `userConfig` URL.
