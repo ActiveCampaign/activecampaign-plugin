@@ -95,3 +95,27 @@ subscriber_list
 filters_automation_ids
 list_id
 unsubscribe_total
+# Parameters and fields of the conversion, goal and ecommerce reads named in the reporting-analyst revenue reference.
+abandonment_rate
+abandonment_rate_effective_percent
+additional_metrics
+business_goal_id
+by_connection
+by_currency
+connection_id
+contact_conversion_id
+conversion_id
+converted_by_type
+date_from
+date_to
+include_total_and_avg
+orders_by_state
+revenue_generator_type
+total_customers
+total_last_30days
+total_orders
+total_products_found
+total_revenue
+total_revenue_formatted
+total_revenue_usd_segment_orders_in_period
+with_counts

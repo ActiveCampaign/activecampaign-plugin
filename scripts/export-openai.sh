@@ -7,6 +7,8 @@
 # notes are the optional openai/release-notes.md. Each skill carries its own
 # copy of assets/activecampaign-icon.png, which openai/<skill>.yaml points at.
 #
+# A skill's references/ folder is copied beside its SKILL.md unchanged.
+#
 # Claude-only frontmatter keys (scripts/claude-only-keys.txt) are dropped; a skill with
 # `disable-model-invocation: true` gets `policy.allow_implicit_invocation: false`.
 #
@@ -50,6 +52,8 @@ for dir in "$src"/skills/*/; do
   name=$(basename "$dir")
   dest="$out/skills/$name"; mkdir -p "$dest/agents" "$dest/assets"
   cp "$root/assets/activecampaign-icon.png" "$dest/assets/activecampaign-icon.png"
+  # A skill's references/ folder travels with it: its SKILL.md tells the model to read those files.
+  if [[ -d "$dir/references" ]]; then cp -R "$dir/references" "$dest/references"; fi
   src_md="$dir/SKILL.md"
   compat=$(awk 'NR==1&&/^---$/{f=1;next} f&&/^---$/{exit} f&&/^compatibility:/{sub(/^compatibility: */,"");print}' "$src_md")
 

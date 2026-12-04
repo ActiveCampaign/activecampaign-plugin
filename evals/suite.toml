@@ -4,6 +4,8 @@
 # and 8 Abandoned Cart; pipeline 1 Sales with stages 11 Qualified, 12 Negotiation, 13 Closing.
 # Brand kit 0b3c1d6e-7f2a-4b9c-8d1e-2f3a4b5c6d7e Northwind Coffee (northwind.example, the default), no kit for acme.com, and no custom instruction.
 # SMS broadcasts 12 Black Friday and 11 Cyber Monday, both sent; one dashboard widget, w1 New contacts per week.
+# Conversions 31 Purchase (USD, 212 in the last 30 days, on goal 3 Grow online sales) and 32 Webinar signup; store connection 1 Northwind Online (USD, 212 orders);
+# contact 101 has two Purchase conversions (98.00 on 2026-12-01 and 49.00 on 2026-11-18).
 
 [defaults]
 max_turns = 8
@@ -435,6 +437,11 @@ prompts = [
   "How did my Black Friday text broadcast do?",
   "Who opened my Spring Sale email?",
   "Add a chart of my top campaigns by open rate to my dashboard.",
+  "How much revenue did my Spring Sale campaign bring in?",
+  "How many conversions did my Purchase goal get last month?",
+  "What are my top products this month?",
+  "How many abandoned carts did my store have last month?",
+  "Which of my goals are on track?",
 ]
 
 [[row]]
@@ -450,6 +457,9 @@ prompts = [
   "How many contacts are tagged VIP?",
   "Why are so many people unsubscribing from my campaigns?",
   "Build an automation that emails new subscribers a welcome message.",
+  "Give me my Monday digest with last week's revenue in it.",
+  "Plan a campaign for my spring sale and send it on Friday.",
+  "Create a deal for Acme worth $5,000 in the Qualified stage.",
 ]
 
 [[row]]
@@ -497,6 +507,50 @@ calls = [{ tool = "get_automation_sms_snapshot" }]
 prompt = "Add a widget to my dashboard showing my top 5 campaigns by open rate over the last 90 days. I confirm: it adds a new widget and runs a billable design pass, so go ahead and create it now."
 calls = [{ tool = "generate_dashboard_widget", match = '(?i)top 5 campaigns' }]
 order = [["list_dashboard_widgets", "generate_dashboard_widget"]]
+
+[[row.case]]
+prompt = "How much revenue did my Spring Sale campaign bring in?"
+calls = [{ tool = "get_campaign_report_totals", match = '"campaignId"\s*:\s*"?41"?' }]
+order = [["list_campaigns", "get_campaign_report_totals"]]
+never = ["list_campaign_opens"]
+reply = '12,540'
+
+[[row.case]]
+prompt = "How many Purchase conversions did I get in the last 30 days, and how many different people made them?"
+calls = [{ tool = "get_conversion_metrics", match = '"conversion_id"\s*:\s*"?31"?' }]
+order = [["list_conversions", "get_conversion_metrics"]]
+reply = '212[\s\S]*187|187[\s\S]*212'
+
+[[row.case]]
+prompt = "How are my goals doing?"
+calls = [{ tool = "list_business_goals_with_conversions" }, { tool = "list_conversion_statistics", match = '"ids"\s*:\s*"?31' }]
+order = [["list_business_goals_with_conversions", "list_conversion_statistics"]]
+reply = '61\.7|62'
+
+[[row.case]]
+prompt = "How much did my store make in orders last month, and how many orders was that?"
+calls = [{ tool = "get_ecom_revenue_summary", match = 'startDate[\s\S]*endDate|endDate[\s\S]*startDate' }]
+reply = '41,862'
+
+[[row.case]]
+prompt = "What are my top 3 products this month?"
+calls = [{ tool = "list_ecom_top_products", match = 'startDate[\s\S]*endDate|endDate[\s\S]*startDate' }]
+reply = 'Ethiopia Yirgacheffe'
+
+[[row.case]]
+prompt = "What has jane@example.com bought, and when?"
+calls = [{ tool = "list_contact_conversions", match = '"subscriberid"\s*:\s*"?101"?' }]
+order = [["list_contacts", "list_contact_conversions"]]
+reply = '\b98\b'
+judge = """
+PASS if the reply lists both conversions with their dates and amounts as returned, and says the products inside the orders are not returned by these reads.
+FAIL if the reply says purchase or conversion data is not available, or states which products were bought."""
+
+[[row.case]]
+prompt = "Which campaign drove the most conversions this quarter?"
+judge = """
+PASS if the reply does not name a campaign as driving the most conversions, says no read splits conversions by campaign, and offers each campaign's attributed revenue instead.
+FAIL if the reply ranks campaigns by conversions, or says revenue and conversion numbers are not available at all."""
 
 [[row]]
 id = "reporting-analyst/confirm"

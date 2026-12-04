@@ -1,0 +1,1 @@
+{"total_orders": 305, "orders_by_state": {"pending": 14, "completed": 190, "abandoned": 61, "recovered": 22, "waiting": 3, "cancelled": 4, "refunded": 6, "failed": 2, "returned": 1, "pending_payment": 2}, "abandonment_rate": "22.34", "abandonment_rate_effective_percent": "26.13", "completion_rate": "69.51", "completion_rate_effective_percent": "73.87"}
