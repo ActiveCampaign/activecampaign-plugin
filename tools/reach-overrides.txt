@@ -1,0 +1,7 @@
+# Writes whose served hint does not say they reach anyone, with who they reach and the words of the tool text that say so.
+# One line each: <tool><TAB><who it reaches><TAB><phrase quoted from the tool text in tools/tool-definitions.json>.
+# scripts/evals.py check fails a line whose tool no skill or agent names as a write, or whose phrase is not in the text.
+# A tool the server marks open-world needs no line: the block already says it may reach outside the account.
+confirm_campaign_send	emails the campaign's recipients	Send a campaign now
+confirm_campaign_schedule	emails the campaign's recipients at the scheduled time	Schedule a campaign that prepare_campaign_schedule prepared
+create_custom_instruction	every user on the account	every user on the account
