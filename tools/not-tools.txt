@@ -138,3 +138,7 @@ status_message
 # Parameters of the contact trend and deal stage reads named in audience-health and deal-pipeline-review.
 active_contacts
 d_groupid
+# Parameters of the campaign tools named in the campaign-strategist skill.
+bundle_url
+image_search_terms
+template_id
