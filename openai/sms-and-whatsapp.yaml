@@ -1,0 +1,6 @@
+interface:
+  display_name: "ActiveCampaign SMS and WhatsApp"
+  short_description: "Draft SMS broadcasts and check SMS and WhatsApp setup"
+  icon_small: "./assets/activecampaign-icon.png"
+  icon_large: "./assets/activecampaign-icon.png"
+  default_prompt: "Use $sms-and-whatsapp to draft an SMS broadcast or check my SMS credits."

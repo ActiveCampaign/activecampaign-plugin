@@ -40,6 +40,7 @@ Skills activate on their own when Claude detects relevant context, so you don't 
 | **Weekly Digest** | "My Monday digest", "how did we do this week", period recaps | Read-only summary across campaigns, automations, contacts, and deals; also runs by `/activecampaign:weekly-digest` |
 | **Brand Kit** | Brand kit, brand voice, account-wide instructions | Reads your kits, their tone and competitors, and the account's custom instruction; creates a kit from a website, or saves the one account-wide instruction, after your yes. It doesn't write emails, and it can't edit or delete a kit or change the instruction |
 | **Connect and Capabilities** | "What can you do?", "why can't you do X?", a connection that fails | Says what your connection can read and change and where to do the rest in ActiveCampaign, checks which account you are connected to, and walks through the connector URL and sign-in; read-only, and never asks for an API key or password |
+| **SMS and WhatsApp** | Texts, SMS credits, 10DLC, quiet hours, WhatsApp templates | Drafts an SMS broadcast from your words or with AI after your yes, and reads your SMS credits, 10DLC registration, quiet hours, a broadcast's failed texts and who was sent it, and your WhatsApp templates, conversations and flow runs. It asks whether you mean email or SMS when you say only "message" or "campaign". It saves a draft and sends nothing: an SMS broadcast is sent in ActiveCampaign, and it never sends a WhatsApp message. How a broadcast performed goes to Reporting Analyst |
 
 ### Report skills (you trigger)
 
@@ -95,6 +96,7 @@ Also contact counts by list, tag, status, site visits, opens, clicks and tracked
 - **Automations:** draft an automation for review, build and save one from a description, edit an existing one, and enroll or remove contacts.
 - **Campaigns:** generate a campaign from a prompt or web page (brand is applied automatically), import an email you already have, edit copy or design, copy a past campaign with changes, undo a change, set the audience, and send now or schedule a one-time or A/B campaign. Sending always shows you a summary first and waits for your yes.
 - **Brand:** create a brand kit from your website, or save the one custom instruction every user on the account follows.
+- **SMS:** save an SMS broadcast as a draft (your text, or written with AI) and add an SMS quiet hours window.
 
 Every change follows a **read, preview, confirm, execute, verify** flow, and nothing changes in your account until you say yes.
 
@@ -106,6 +108,7 @@ Every change follows a **read, preview, confirm, execute, verify** flow, and not
 - **See inbox placement.** The Deliverability Advisor checks authentication and campaign metrics, not where mail lands.
 - **Create or change a form**, copy one, add its opt-in email, or block email domains on it. The Forms skill reads forms only; those changes are made in the forms builder in ActiveCampaign.
 - **Save, edit or delete a segment.** The Segments skill counts, samples and previews a segment that expires after 24 hours; saving or changing one is done in the segment builder in ActiveCampaign.
+- **Send or schedule an SMS broadcast, change a draft, or send a WhatsApp message.** The SMS and WhatsApp skill saves drafts and reads; sending, scheduling and changing a draft are done in ActiveCampaign, and no WhatsApp message is sent from the plugin.
 
 Which tools are available can vary by client and account permissions; the skills only use tools the connected server lists.
 

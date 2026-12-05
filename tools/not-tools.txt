@@ -138,3 +138,8 @@ status_message
 # Parameters of the contact trend and deal stage reads named in audience-health and deal-pipeline-review.
 active_contacts
 d_groupid
+# Parameters and values of the SMS tools named in the sms-and-whatsapp skill.
+ai_index
+broadcast_id
+list_ids
+scheduled_date
