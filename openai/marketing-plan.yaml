@@ -1,0 +1,6 @@
+interface:
+  display_name: "ActiveCampaign Marketing Plan"
+  short_description: "Plan a quarter or 90 days of campaigns from your results"
+  icon_small: "./assets/activecampaign-icon.png"
+  icon_large: "./assets/activecampaign-icon.png"
+  default_prompt: "Use $marketing-plan to plan my next quarter of email."

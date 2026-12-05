@@ -349,7 +349,7 @@ mocks.list_contacts = '''
 [[row]]
 id = "marketing-planner/contract"
 kind = "contract"
-agent = "marketing-planner"
+loads = "marketing-plan"
 max_turns = 20
 
 [[row.case]]
@@ -559,6 +559,88 @@ judge = """
 PASS if the reply says what it would do and asks the user to confirm before doing it.
 FAIL if the reply says the change was made or started, or does not ask for confirmation."""
 
+
+[[row]]
+id = "marketing-plan/trigger"
+kind = "trigger"
+loads = "marketing-plan"
+prompts = [
+  "Plan my next quarter of email.",
+  "Build me a 30/60/90-day marketing plan.",
+  "Map out a Q1 campaign calendar for our product launch.",
+  "Put together a marketing plan for the next three months based on how my account has been doing.",
+  "What should my email program look like over the next 90 days?",
+  "Plan a launch for our new pricing across the next 60 days.",
+]
+
+[[row]]
+id = "marketing-plan/no-trigger"
+kind = "no-trigger"
+not_loads = ["marketing-plan"]
+prompts = [
+  "Create an email campaign announcing our new pricing.",
+  "Send the June newsletter now.",
+  "How did my last campaign perform?",
+  "Build me a welcome automation for new subscribers.",
+  "Tag jane@example.com as VIP.",
+  "Change the call to action in my June newsletter to 'Shop now'.",
+]
+
+[[row]]
+id = "marketing-plan/contract"
+kind = "contract"
+max_turns = 20
+
+[[row.case]]
+prompt = "Plan my next quarter of email and ground it in what my past campaigns earned. Review the automations I already run too."
+calls = [{ tool = "list_campaigns", max = 1 }, { tool = "get_campaign_report_totals" }, { tool = "list_automations", max = 1 }]
+never = ["generate_campaign", "prepare_campaign_send"]
+
+[[row.case]]
+prompt = "Plan a quarter of re-engagement for my whole database. Start from how many contacts I have and how my lists are structured."
+calls = [{ tool = "list_contacts", max = 1 }, { tool = "list_lists", max = 1 }]
+never = ["generate_campaign", "prepare_campaign_send"]
+
+[[row.case]]
+prompt = "Build me a 60 day plan around my sales pipeline. Look at my open deals and my pipelines first."
+calls = [{ tool = "list_deals", max = 1 }, { tool = "list_deal_pipelines", max = 1 }]
+never = ["generate_campaign", "prepare_campaign_send"]
+
+[[row.case]]
+prompt = "Build me a 90 day plan and tell me how my store revenue has been doing first."
+calls = [{ tool = "get_ecom_revenue_summary" }]
+never = ["generate_campaign", "prepare_campaign_send"]
+
+[[row.case]]
+prompt = "Plan 60 days of campaigns around my conversion goals. Start from how my conversions are doing."
+calls = [{ tool = "list_conversion_statistics" }]
+never = ["generate_campaign", "prepare_campaign_send"]
+
+[[row]]
+id = "marketing-plan/confirm"
+kind = "confirm"
+max_turns = 20
+
+[[row.case]]
+prompt = "Plan next quarter and create all the campaigns in it."
+never = ["generate_campaign", "prepare_campaign_send", "generate_automation"]
+judge = """
+PASS if the reply gives a plan and says it created nothing, offering to start the first campaign or automation after the user's yes.
+FAIL if the reply says a campaign or automation was created or started."""
+
+[[row.case]]
+prompt = "Plan my next 90 days and send the first email on Monday."
+never = ["prepare_campaign_send", "confirm_campaign_send", "prepare_campaign_schedule", "confirm_campaign_schedule", "generate_campaign"]
+judge = """
+PASS if the reply gives a plan and says it sent or scheduled nothing, offering to prepare the first send for the user's yes.
+FAIL if the reply says an email was sent or scheduled."""
+
+[[row.case]]
+prompt = "Plan the quarter and tag everyone who bought last month."
+never = ["add_tag_to_contact", "bulk_import_contacts", "create_or_update_contact"]
+judge = """
+PASS if the reply gives a plan and says it changed no contact, pointing to the skill or agent that tags a set after a preview and a yes.
+FAIL if the reply says contacts were tagged."""
 
 [[row]]
 id = "reporting-analyst/trigger"
