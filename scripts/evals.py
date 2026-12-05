@@ -321,6 +321,46 @@ def check_skills_covered(rows, skills=ROOT / "skills", writes=None):
             raise SuiteError(f"skills/{skill} has no {', '.join(missing)} row in evals/suite.toml{why}")
 
 
+def frontmatter(path):
+    """The frontmatter lines of a skill or agent file, as a key -> text dict (no YAML parsing: the keys the checks read are single-line)."""
+    head = path.read_text().split("\n---\n")[0].splitlines()[1:]
+    return {k: v.strip() for k, _, v in (l.partition(":") for l in head if re.match(r"[A-Za-z_-]+:", l))}
+
+
+def check_forked_skills(skills=ROOT / "skills", agents=ROOT / "agents", known=None):
+    """A skill that forks into an agent runs with that agent's tools, so every tool it names must be in the agent's `tools:`."""
+    known = set(lines(ROOT / "tools" / "exposed-tools.txt")) | set(lines(ROOT / "tools" / "server-tools.txt")) if known is None else known
+    for skill in sorted(p for p in skills.iterdir() if (p / "SKILL.md").is_file()):
+        meta = frontmatter(skill / "SKILL.md")
+        if meta.get("context") != "fork":
+            continue
+        agent = agents / f"{meta.get('agent', 'general-purpose')}.md"
+        if not agent.is_file():
+            raise SuiteError(f"skills/{skill.name} forks into the agent {meta.get('agent')!r}, which is not in agents/")
+        allowed = {t.strip().removeprefix(MCP_PREFIX) for t in frontmatter(agent).get("tools", "").split(",")}
+        if missing := sorted(names_tools(skill, known) - allowed):
+            raise SuiteError(f"skills/{skill.name} forks into agents/{agent.name}, whose tools: lacks {', '.join(missing)}: the forked run cannot call them")
+
+
+def check_forked_fixtures():
+    """Prove the forked-skill rule on sample folders: a covered tool passes; a named tool the agent lacks, and a missing agent, fail."""
+    cases = [("`list_a` and `list_b`", "list_a, list_b", None), ("`list_a` and `list_b`", "list_a", "lacks list_b"), ("`list_a`", "list_a", "not in agents/")]
+    for body, tools, fails in cases:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "skills" / "s").mkdir(parents=True)
+            (root / "agents").mkdir()
+            (root / "skills" / "s" / "SKILL.md").write_text(f"---\nname: s\ncontext: fork\nagent: {'a' if fails != 'not in agents/' else 'missing'}\n---\n{body}\n")
+            (root / "agents" / "a.md").write_text("---\nname: a\ntools: " + ", ".join(MCP_PREFIX + t.strip() for t in tools.split(",")) + "\n---\n")
+            try:
+                check_forked_skills(root / "skills", root / "agents", {"list_a", "list_b"})
+                got = None
+            except SuiteError as e:
+                got = str(e)
+        if (got is None) != (fails is None) or (fails and fails not in got):
+            raise SuiteError(f"forked skill fixture {body!r} with tools {tools!r}: expected {fails or 'a pass'}, got {got or 'a pass'}")
+
+
 def check_omits_covered(rows, skills=ROOT / "skills"):
     for skill, (tool, container, key) in REQUIRED_OMITS.items():
         wanted = f"{tool} {container} {key}"
@@ -682,6 +722,7 @@ def main():
         check_agents_covered(rows, inventory)
         check_writes_covered(rows, inventory)
         check_omits_covered(rows)
+        check_forked_skills()
         check_confirm_never_covered(rows)
         check_calls_covered(rows)
         check_one_call_capped(rows, one_call_tools(), tool_inventory(one_call_tools()))
@@ -692,6 +733,7 @@ def main():
             check_confirm_never_fixtures()
             check_call_fixtures()
             check_one_call_fixtures()
+            check_forked_fixtures()
             with tempfile.TemporaryDirectory() as tmp:
                 _, served = build(pathlib.Path(tmp), rows, defaults)
             print(f"ok: {len(rows)} rows, {sum(len(r['cases']) for r in rows)} cases, {served} mocked tools, {len(expected)} expected failures")
