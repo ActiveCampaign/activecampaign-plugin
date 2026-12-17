@@ -102,6 +102,11 @@
       "start_segment_match_all_from_definition",
       "start_segment_match_some"
     ],
+    "sms-and-whatsapp": [
+      "create_sms_broadcast",
+      "create_sms_quiet_hours",
+      "send_whatsapp_template_message"
+    ],
     "weekly-digest": []
   },
   "agents": {
