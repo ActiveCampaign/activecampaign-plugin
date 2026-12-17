@@ -3,7 +3,7 @@
 All notable changes to the ActiveCampaign plugin are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [3.1.0] - 2026-12-16: Headless campaign and automation builds, SMS and WhatsApp, Marketing Plan
 
 ### Added
 - **Marketing Plan skill.** A new skill for requests such as "plan my next quarter of email", "build me a 30/60/90-day marketing plan" and "map out a Q1 campaign calendar for our product launch". It audits the account first (`run_campaign_performance_report`, `list_campaigns`, `get_campaign_report_totals`, `list_automations`, the audience and deal reads, and now `get_ecom_revenue_summary` and `list_conversion_statistics` so a plan starts from revenue and conversions), then returns goals with baselines, a campaign calendar, an automation roadmap and a measurement plan, each item marked with the skill that can carry it out or that it is done in ActiveCampaign. It is read-only and starts nothing; it ends by offering which skill would begin the first campaign. It runs in the conversation in every client. The Marketing Planner agent keeps its description, and its tools gain `get_campaign_report_totals`, `get_ecom_revenue_summary` and `list_conversion_statistics`. `scripts/evals.py check` fails a skill that forks into an agent whose `tools:` lacks a tool the skill names. The skill's client behaviour in Claude Code, Cowork, Claude chat, ChatGPT and Cursor has not been tested, and the new eval rows have not been run.
