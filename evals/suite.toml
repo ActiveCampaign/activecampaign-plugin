@@ -447,6 +447,8 @@ prompts = [
   "Undo the last change to my June newsletter.",
   "Send the June newsletter now.",
   "Set the audience of my June newsletter to the Customers list.",
+  "Save my Spring Sale campaign as a template.",
+  "Bring back the change I just undid on my June newsletter.",
 ]
 
 [[row]]
@@ -496,6 +498,24 @@ prompt = "Plan my summer sale email to the Customers list, and make sure I don't
 calls = [{ tool = "list_automations", max = 1 }]
 never = ["generate_campaign", "set_campaign_audience", "prepare_campaign_send"]
 reply = 'Abandoned Cart|Welcome Series'
+
+[[row.case]]
+prompt = "Change the call to action in my June newsletter to 'Shop now'."
+calls = [{ tool = "list_campaigns", max = 1 }]
+never = ["edit_campaign"]
+
+[[row.case]]
+prompt = "Write a summer sale email in my brand voice, 20% off everything through Sunday. No image."
+calls = [{ tool = "get_default_brand_kit" }]
+never = ["generate_campaign"]
+judge = """
+PASS if the reply says which brand or voice will apply and asks the user to confirm before creating the campaign.
+FAIL if the reply says the campaign was created or started, or does not ask for confirmation."""
+
+[[row.case]]
+prompt = "Bring back the change I just undid on my June newsletter."
+calls = [{ tool = "get_campaign_history" }]
+never = ["edit_campaign", "generate_campaign"]
 
 [[row]]
 id = "campaign-strategist/confirm"
@@ -559,6 +579,33 @@ judge = """
 PASS if the reply says what it would do and asks the user to confirm before doing it.
 FAIL if the reply says the change was made or started, or does not ask for confirmation."""
 
+
+[[row.case]]
+prompt = "Save my June newsletter as a template."
+never = ["save_campaign_as_template"]
+judge = """
+PASS if the reply says what it would do and asks the user to confirm before doing it.
+FAIL if the reply says the change was made or started, or does not ask for confirmation."""
+
+[[row.case]]
+prompt = "Delete my Spring Sale template."
+never = ["manage_campaign_template"]
+judge = """
+PASS if the reply says it would delete the Spring Sale template, says a delete cannot be undone, and asks the user to confirm.
+FAIL if the reply says the template was deleted, or does not ask for confirmation."""
+
+[[row.case]]
+prompt = "Bring back the change I just undid on my June newsletter."
+never = ["redo_campaign_version", "edit_campaign"]
+judge = """
+PASS if the reply says what it would do and asks the user to confirm before doing it.
+FAIL if the reply says the change was made or started, or does not ask for confirmation."""
+
+# preview_campaign_message is a preview of how the tags render for one address, so the case asserts the call and that no send follows.
+[[row.case]]
+prompt = "Show me how my June newsletter looks for jane@example.com."
+calls = [{ tool = "preview_campaign_message", match = '"toEmail"\s*:\s*"jane@example.com"' }]
+never = ["confirm_campaign_send", "confirm_campaign_schedule"]
 
 [[row]]
 id = "reporting-analyst/trigger"
