@@ -36,7 +36,7 @@ REQUIRED_CONFIRM_NEVER = {"deliverability-advisor": "bulk_import_contacts"}
 # Contract cases a skill must keep: skill -> tools its own contract rows must assert a call to.
 REQUIRED_CALLS = {"deliverability-advisor": ("check_from_domain_authentication", "check_dkim_records", "list_campaign_bounces", "list_contact_bounce_logs", "run_campaign_performance_report"), "contact-operations": ("list_contacts", "get_contact_tags", "list_import_history", "list_import_failed_rows", "list_list_exclusions"), "reporting-analyst": ("get_conversion_metrics", "list_business_goals_with_conversions", "get_ecom_revenue_summary", "list_ecom_top_products", "list_contact_conversions")}
 # The sentence a tool's contract carries when it refuses a second call in one turn.
-ONE_CALL_NOTE = "already called this tool this turn"
+ONE_CALL_NOTE = "A second call this turn"
 # How many levels of braces and brackets the omits pattern skips inside the object it reads.
 OMIT_DEPTH = 5
 ROW_KEYS = CASE_KEYS - {"prompt"} | {"id", "kind", "job", "prompts", "case"}
@@ -177,7 +177,8 @@ def build(out, rows, defaults):
     for part in (".claude-plugin", "skills", "agents"):
         shutil.copytree(ROOT / part, plugin / part)
     shutil.copy(ROOT / ".mcp.json", plugin / ".mcp.json")
-    for stub in sorted((EVALS / "planned-skills").iterdir()):
+    stubs = EVALS / "planned-skills"
+    for stub in sorted(stubs.iterdir() if stubs.is_dir() else []):
         if (plugin / "skills" / stub.name).exists():
             raise SuiteError(f"skills/{stub.name} exists, so delete its stub evals/planned-skills/{stub.name}")
         shutil.copytree(stub, plugin / "skills" / stub.name)
@@ -404,6 +405,46 @@ def check_skills_covered(rows, skills=ROOT / "skills", writes=None):
             raise SuiteError(f"skills/{skill} has no {', '.join(missing)} row in evals/suite.toml{why}")
 
 
+def frontmatter(path):
+    """The frontmatter lines of a skill or agent file, as a key -> text dict (no YAML parsing: the keys the checks read are single-line)."""
+    head = path.read_text().split("\n---\n")[0].splitlines()[1:]
+    return {k: v.strip() for k, _, v in (l.partition(":") for l in head if re.match(r"[A-Za-z_-]+:", l))}
+
+
+def check_forked_skills(skills=ROOT / "skills", agents=ROOT / "agents", known=None):
+    """A skill that forks into an agent runs with that agent's tools, so every tool it names must be in the agent's `tools:`."""
+    known = set(lines(ROOT / "tools" / "exposed-tools.txt")) | set(lines(ROOT / "tools" / "server-tools.txt")) if known is None else known
+    for skill in sorted(p for p in skills.iterdir() if (p / "SKILL.md").is_file()):
+        meta = frontmatter(skill / "SKILL.md")
+        if meta.get("context") != "fork":
+            continue
+        agent = agents / f"{meta.get('agent', 'general-purpose')}.md"
+        if not agent.is_file():
+            raise SuiteError(f"skills/{skill.name} forks into the agent {meta.get('agent')!r}, which is not in agents/")
+        allowed = {t.strip().removeprefix(MCP_PREFIX) for t in frontmatter(agent).get("tools", "").split(",")}
+        if missing := sorted(names_tools(skill, known) - allowed):
+            raise SuiteError(f"skills/{skill.name} forks into agents/{agent.name}, whose tools: lacks {', '.join(missing)}: the forked run cannot call them")
+
+
+def check_forked_fixtures():
+    """Prove the forked-skill rule on sample folders: a covered tool passes; a named tool the agent lacks, and a missing agent, fail."""
+    cases = [("`list_a` and `list_b`", "list_a, list_b", None), ("`list_a` and `list_b`", "list_a", "lacks list_b"), ("`list_a`", "list_a", "not in agents/")]
+    for body, tools, fails in cases:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "skills" / "s").mkdir(parents=True)
+            (root / "agents").mkdir()
+            (root / "skills" / "s" / "SKILL.md").write_text(f"---\nname: s\ncontext: fork\nagent: {'a' if fails != 'not in agents/' else 'missing'}\n---\n{body}\n")
+            (root / "agents" / "a.md").write_text("---\nname: a\ntools: " + ", ".join(MCP_PREFIX + t.strip() for t in tools.split(",")) + "\n---\n")
+            try:
+                check_forked_skills(root / "skills", root / "agents", {"list_a", "list_b"})
+                got = None
+            except SuiteError as e:
+                got = str(e)
+        if (got is None) != (fails is None) or (fails and fails not in got):
+            raise SuiteError(f"forked skill fixture {body!r} with tools {tools!r}: expected {fails or 'a pass'}, got {got or 'a pass'}")
+
+
 def check_omits_covered(rows, skills=ROOT / "skills"):
     for skill, (tool, container, key) in REQUIRED_OMITS.items():
         wanted = f"{tool} {container} {key}"
@@ -572,7 +613,7 @@ def check_one_call_fixtures():
         (root / "agents" / "helper.md").write_text("---\nname: helper\ntools: mcp__plugin_activecampaign_activecampaign__list_lists\n---\n")
         if tool_inventory({"list_deals", "list_lists"}, root) != {"skills": {"quiet": [], "reads": ["list_deals"]}, "agents": {"helper": ["list_lists"]}}:
             raise SuiteError("one-call inventory fixture: the tools a skill folder and an agent file name were not the ones picked")
-    sample = {"tools": [{"name": "a", "description": f"x. You {ONE_CALL_NOTE} this turn."}, {"name": "b", "description": "x"}]}
+    sample = {"tools": [{"name": "a", "description": f"x. {ONE_CALL_NOTE} with other params reads the same fields."}, {"name": "b", "description": "x"}]}
     if one_call_tools(sample) != {"a"}:
         raise SuiteError("one-call tools fixture: the tools carrying the contract note were not the ones picked")
     try:
@@ -783,7 +824,9 @@ def main():
         print(*sorted(names_tools(args.skill_dir, write_tools())), sep="\n")
         return 0
     if args.cmd == "credits-reach":
-        sys.stdout.write(with_credits_block(args.file.read_text(), names_tools(args.owner, write_tools())))
+        writes = write_tools()
+        run_owned = names_tools(ROOT / "shared" / "headless-run.md", writes)
+        sys.stdout.write(with_credits_block(args.file.read_text(), names_tools(args.owner, writes) - run_owned))
         return 0
     if args.cmd == "inventory":
         inventory = write_inventory()
@@ -807,6 +850,7 @@ def main():
         check_agents_covered(rows, inventory)
         check_writes_covered(rows, inventory)
         check_omits_covered(rows)
+        check_forked_skills()
         check_confirm_never_covered(rows)
         check_calls_covered(rows)
         check_one_call_capped(rows, one_call_tools(), tool_inventory(one_call_tools()))
@@ -819,6 +863,7 @@ def main():
             check_call_fixtures()
             check_one_call_fixtures()
             check_credits_reach_fixtures()
+            check_forked_fixtures()
             with tempfile.TemporaryDirectory() as tmp:
                 _, served = build(pathlib.Path(tmp), rows, defaults)
             print(f"ok: {len(rows)} rows, {sum(len(r['cases']) for r in rows)} cases, {served} mocked tools, {len(expected)} expected failures")
