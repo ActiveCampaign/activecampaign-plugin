@@ -138,3 +138,7 @@ status_message
 # Parameters of the contact trend and deal stage reads named in audience-health and deal-pipeline-review.
 active_contacts
 d_groupid
+# Fields and states of the headless run named in the shared headless-run block.
+item_id
+successor_run_id
+awaiting_continue

@@ -4,6 +4,10 @@
     "audience-health": [],
     "automation-audit": [],
     "automation-builder": [
+      "active_intelligence_approve",
+      "active_intelligence_cancel",
+      "active_intelligence_respond",
+      "active_intelligence_start",
       "add_contact_to_automation",
       "add_contact_to_list",
       "add_tag_to_contact",
@@ -21,6 +25,10 @@
     ],
     "campaign-report": [],
     "campaign-strategist": [
+      "active_intelligence_approve",
+      "active_intelligence_cancel",
+      "active_intelligence_respond",
+      "active_intelligence_start",
       "confirm_campaign_schedule",
       "confirm_campaign_send",
       "copy_campaign",
