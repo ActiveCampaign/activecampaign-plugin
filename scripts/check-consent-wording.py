@@ -1,7 +1,9 @@
 #!/usr/bin/env -S python3 -I
 """Fail if anything the model reads tells it a host, client or permission prompt will confirm a write.
 
-The plugin's consent is one thing: the user's yes, in a later message of the conversation. Wording
+The plugin's consent is one thing: the user's yes, in a later message of the conversation. The one
+addition is the headless run: where the client shows a run's card, the card carries the user's own
+choice, and any line that names the run's approve tool must tie it to the user's yes. Wording
 that points at a client's permission prompt, a pre-approval list or an "always allow" setting is a
 second consent channel the model cannot verify, and OpenAI's skill scan flags it. This check scans
 every file the model reads and fails on a match, whether the wording is a claim or a prohibition:
@@ -150,6 +152,19 @@ PATTERNS = [
             "Judge a tool by what its description says it does, not by its name.",
             "Don't ask for details the tool doesn't need.",
             "A refusal for permission is final: say who can change it.",
+        ],
+    ),
+    (
+        "run-approve",
+        "a line that names the run's approve tool without tying it to the user's yes in the conversation",
+        r"(?m)^(?!.*\b(?:yes|agree[sd]?)\b).*\bactive_intelligence_approve\b.*$",
+        [
+            "Call `active_intelligence_approve` once the run is ready.",
+            "Approve the pending item with `active_intelligence_approve` when it looks right.",
+        ],
+        [
+            "Call `active_intelligence_approve` only after the user has said yes to that item in this conversation.",
+            "Read the run with `active_intelligence_get`, then ask the user.",
         ],
     ),
 ]
