@@ -3,7 +3,7 @@
   "name": "activecampaign",
   "displayName": "ActiveCampaign",
   "version": "3.0.1",
-  "description": "Marketing automation, CRM, and email marketing powered by ActiveCampaign. Manage contacts, campaigns, automations, deals, and get AI-powered marketing insights from your AI agent.",
+  "description": "Build and send email campaigns and automations after you approve them, report on results, and draft SMS and WhatsApp messages, powered by ActiveCampaign. Manage contacts, deals and your brand kit from your AI agent.",
   "author": {
     "name": "ActiveCampaign",
     "email": "amurrey@activecampaign.com",

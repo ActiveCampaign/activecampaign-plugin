@@ -193,11 +193,27 @@ for key in ("displayName", "shortDescription", "longDescription", "developerName
 if bad:
     print("FAIL: manifest is missing " + ", ".join(bad), file=sys.stderr)
     sys.exit(1)
+# OpenAI's listing limits: a short description of at most 30 characters, a long one of at most 4,000, and at
+# most 3 unique starter prompts of at most 128 characters each with no @mention.
+limits = []
+if len(iface["shortDescription"]) > 30:
+    limits.append("interface.shortDescription is %d characters, the limit is 30" % len(iface["shortDescription"]))
+if len(iface["longDescription"]) > 4000:
+    limits.append("interface.longDescription is %d characters, the limit is 4000" % len(iface["longDescription"]))
+prompts = iface.get("defaultPrompt") or []
+if len(prompts) > 3 or len(set(prompts)) != len(prompts):
+    limits.append("interface.defaultPrompt must hold at most 3 unique prompts, has %d" % len(prompts))
+for prompt in prompts:
+    if len(prompt) > 128 or "@" in prompt:
+        limits.append("interface.defaultPrompt %r is over 128 characters or has an @mention" % prompt)
+if limits:
+    print("FAIL: " + "; ".join(limits), file=sys.stderr)
+    sys.exit(1)
 want = "app-6a4fb1116fe4819198f372bd1dc45baf"
 if m["name"] != want:
     print("FAIL: manifest name is %r, not %r" % (m["name"], want), file=sys.stderr)
     sys.exit(1)
-print("ok: manifest has every required field and the listing name")
+print("ok: manifest has every required field, the listing name and the listing limits")
 PY
 
 exit $status
