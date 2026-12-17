@@ -6,6 +6,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **Tool lists include the headless run.** The tool snapshot is refreshed from the server with the Active Intelligence run switched on, as production runs it, so `active_intelligence_capabilities`, `_get` and `_option_preview` are listed and `_start`, `_respond`, `_approve` and `_cancel` are marked held in OpenAI review.
 - **Connect and Capabilities skill.** Ask "what can you do with my account", "why can't you do X" or "why does the connector fail after I authorize" and the plugin now answers from the connection itself: the tools the client lists plus `find_tools`, `get_current_account_user`, `get_activecampaign_account_settings` and `get_profile` for which account you are on. It names the ActiveCampaign screen for what the connection can't do (removing a tag, pausing a campaign), walks through which URL each client wants, and never asks for an API key or password. It makes no changes and is in the ChatGPT package. Before, the plugin had no skill for these questions; the new eval rows (`connect-and-capabilities/*`) cover when it loads, which tools it reads, and that it makes no change when asked to.
 - **Eval suite.** `scripts/evals.py` runs `evals/suite.toml` through `claude plugin eval` against a mock ActiveCampaign server: which skill each of 85 overlapping prompts loads, plus trigger, non-trigger, tool-argument and confirm-before-write cases for each of the six skills. Rows that fail today are listed in `evals/expected-failures.txt` with the unit that fixes them. A full run costs about $41, so CI runs it only when a maintainer starts the `evals` workflow by hand; `scripts/evals.py check` runs in the `skills` job on every pull request.
 - **Segments skill.** A new skill for requests such as "how many contacts visited our website in the last 7 days?", "how many contacts are tagged VIP?", "why is jane@example.com in my VIP segment?" and "explain my Lapsed buyers segment". Counts on a list, tag, status or search come from one `list_contacts` call with `limit` 1, a read; counts on site visits, opens, clicks and events start a temporary segment and wait for the result. It checks that site tracking is on before a site-visit count, and it never saves a segment: it sends no `name`, never calls `save_segment`, says the preview expires after 24 hours, and points to the segment builder in ActiveCampaign for saving, editing and deleting. It does not look up a single contact (Contact Operations) or change contacts (Data Operations). It is in the ChatGPT package, where it reads a run with `get_segment_match_some_result`. Its eval rows (trigger, no-trigger, tool use and write refusals) are added and have not been run.
@@ -37,6 +38,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 The version moved from 0.3.2 to 3.0.1. There is no 3.0.0 entry.
 
 ### Added
+- **Tool lists include the headless run.** The tool snapshot is refreshed from the server with the Active Intelligence run switched on, as production runs it, so `active_intelligence_capabilities`, `_get` and `_option_preview` are listed and `_start`, `_respond`, `_approve` and `_cancel` are marked held in OpenAI review.
 - **ActiveCampaign icon on every skill in ChatGPT.** The package now ships the ActiveCampaign mark with each of the six skills, and `scripts/check-openai-package.sh` fails if a declared icon is missing or the package holds an undeclared asset.
 - **Send and schedule campaigns.** Your agent can check a one-time or A/B campaign is ready, show you exactly who it goes to and what it says, and send or schedule it after your yes. It can also import an email you already have, undo a change for free, set the audience, and tell you whether a send was actually delivered.
 - **Build and edit automations.** Describe a workflow and your agent can draft it for review (nothing saved) or build and save it, then edit it later. It reports emails that are still being written instead of calling the automation done.
@@ -82,6 +84,7 @@ The version moved from 0.3.2 to 3.0.1. There is no 3.0.0 entry.
 ## [0.3.2] - 2026-09-22: Cursor support and campaign creation
 
 ### Added
+- **Tool lists include the headless run.** The tool snapshot is refreshed from the server with the Active Intelligence run switched on, as production runs it, so `active_intelligence_capabilities`, `_get` and `_option_preview` are listed and `_start`, `_respond`, `_approve` and `_cancel` are marked held in OpenAI review.
 - **Cursor support.** The plugin now installs as a full plugin in Cursor, with the ActiveCampaign skills and the MCP connection included. Sign in with your ActiveCampaign login on first use; no account URL to look up.
 - **ActiveCampaign icon** so marketplace listings show the official ActiveCampaign mark.
 
@@ -99,6 +102,7 @@ The version moved from 0.3.2 to 3.0.1. There is no 3.0.0 entry.
 ## [0.3.0] - 2026-08-07: Agent Plugins standard adoption
 
 ### Added
+- **Tool lists include the headless run.** The tool snapshot is refreshed from the server with the Active Intelligence run switched on, as production runs it, so `active_intelligence_capabilities`, `_get` and `_option_preview` are listed and `_start`, `_respond`, `_approve` and `_cancel` are marked held in OpenAI review.
 - **Portable `plugin.json` manifest** at the repo root, conforming to the open [Agent Plugins specification v1.0.0](https://agent-plugins.org/), so the plugin is recognizable by any compliant client, not just Claude.
 - **Portable `mcp.json`** at the repo root (Agent Plugins v1.0.0 MCP config) connecting compliant clients to ActiveCampaign's shared MCP endpoint, `https://mcp.app-us1.com/http`, via streamable HTTP; OAuth links the connection to your account on first use.
 - `license` and `compatibility` frontmatter on all six skills per the [Agent Skills specification](https://agentskills.io/), flagging the ActiveCampaign MCP server requirement for clients installing the skills standalone.
@@ -113,6 +117,7 @@ The version moved from 0.3.2 to 3.0.1. There is no 3.0.0 entry.
 ## [0.2.0] - 2026-07-16: launch preparation
 
 ### Added
+- **Tool lists include the headless run.** The tool snapshot is refreshed from the server with the Active Intelligence run switched on, as production runs it, so `active_intelligence_capabilities`, `_get` and `_option_preview` are listed and `_start`, `_respond`, `_approve` and `_cancel` are marked held in OpenAI review.
 - **Deals & CRM skill**: create/update deals, build and reorganize pipelines and stages, move deals between stages, bulk-reassign owners, manage deal notes, and model data with custom objects. All writes use a preview → confirm → execute → verify contract.
 - **Write capabilities** across Contact Operations and the Data Operations agent, aligned to the production server's actual write tools (contacts, tags, lists, fields, bulk import, deals/CRM, custom objects).
 - `LICENSE` (MIT), `CHANGELOG.md`, support contact, and a data-handling note (see README).
