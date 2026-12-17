@@ -27,7 +27,6 @@ When the request says "message", "campaign", "blast" or "reach out" and does not
 | --- | --- | --- |
 | Find a broadcast, or see what texts were sent | `list_sms_broadcasts`, then `get_sms_broadcast` with `broadcast_id` | `list_sms_broadcasts` filters by name, status or date range and returns the ids. |
 | Draft a text from their own words | `create_sms_broadcast` with `name` and `body` | Draft only. Set `list_ids` when the user named a list found with `list_sms_lists`. Leave `status` and `scheduled_date` unset. Read the result back with `get_sms_broadcast` and report its real status. |
-| Have the text written for them | `generate_sms_broadcast_with_ai` with `prompt`, `tone` and `source` `ai_index`, then poll `get_sms_broadcast_ai_status` with `request_id` | `ai_index` is the value that creates a new broadcast. Use the tone the user gave, or `friendly` and say so. When the poll succeeds, read the broadcast with `get_sms_broadcast` and report its real status. |
 | See which lists a text can go to | `list_sms_lists` | Filters by list name. Only these lists can be an audience. |
 | Check SMS credits | `get_sms_credits` | Reports the period, the next refill date, the credits included, used, extra and available. It needs an SMS permission; a refusal is final. |
 | Check 10DLC registration | `get_sms_brand_form`, `list_sms_campaign_forms`, then `get_sms_campaign_form` with `id` | Needs the SMS registration permission. Say what each form and registration show in the tool's words. `get_sms_brand_form` fails when the account has no brand form: say so. Filling in or fixing a form is done in ActiveCampaign. |
@@ -43,7 +42,7 @@ Reads need no confirmation. Look the broadcast up by name first: a name can matc
 ## Drafting a text
 
 1. **Channel.** If the user did not say email or text, ask first (above).
-2. **Wording.** Use the user's words. When they ask for it to be written, use `generate_sms_broadcast_with_ai` rather than writing it yourself. Keep a text short and say what the draft will say; do not add a link or an offer the user did not give.
+2. **Wording.** Use the user's words. When they ask for it to be written, write it from what they told you. Keep a text short and say what the draft will say; do not add a link or an offer the user did not give.
 3. **Audience.** Offer the lists from `list_sms_lists`. A tag, a segment or a purchase history is not a list: say the draft has no audience set for it and that it is chosen in ActiveCampaign before sending.
 4. **Quiet hours.** Read `list_sms_quiet_hours` and say whether the account has any. Do not promise a text will wait for them.
 5. **Preview and yes.** Show the name, the exact text, the audience (or that none is set), and that it is saved as a draft and sends to no one. Wait for the yes in the user's next message, then create it.

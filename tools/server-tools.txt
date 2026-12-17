@@ -1,5 +1,5 @@
 # Tool names defined by ac-mcp-server, one per line.
-# Source: ac-mcp-server @ d3ec6494103ba0a5a5cc8f9078b646648b5bc357 (2026-12-03 23:23:12 UTC), file names under
+# Source: ac-mcp-server @ e0791ce48a8cf12db611fd6a7c1a42645dc84cd8 (2026-12-16 23:56:06 UTC), file names under
 #   tests/mcp/contracts/dedicated/ and tests/mcp/contracts/projected/.
 # This is what the server can register. A given client may list fewer
 # (exposure policy, cached tool lists), so skills still say "if listed".
@@ -172,6 +172,7 @@ delete_template
 delete_user_group
 delete_webhook
 delete_whatsapp_template
+describe_entity_type
 disable_business_goal_target
 disable_conversion_label_target
 draft_automation
@@ -186,7 +187,6 @@ explain_contact_segment_match_by_external_id
 generate_automation
 generate_campaign
 generate_dashboard_widget
-generate_sms_broadcast_with_ai
 get_account
 get_account_contact
 get_account_custom_field
@@ -326,7 +326,6 @@ get_site_tracking_status
 get_sms_area_code
 get_sms_brand_form
 get_sms_broadcast
-get_sms_broadcast_ai_status
 get_sms_broadcast_metrics
 get_sms_broadcast_snapshot
 get_sms_broadcast_snapshot_by_ids
@@ -445,6 +444,7 @@ list_ecom_order_products
 list_ecom_orders
 list_ecom_top_products
 list_email_activities
+list_entity_types
 list_event_names
 list_field_group_members
 list_field_options
@@ -520,18 +520,28 @@ remove_form_blocked_email_domain
 remove_tag_from_contact_by_id
 remove_tag_from_contact_by_name
 render_asset
+render_automation_widget
+render_automations_widget
+render_campaign_widget
+render_campaigns_widget
+render_contacts_table_widget
+render_contacts_widget
+render_lists_widget
+render_segment_widget
+render_tags_widget
 replace_contact_field_lists
 replace_contact_field_lists_except
 restore_all_archived_contacts
 restore_archived_contacts
 restore_campaign_version
 resume_form
-rewrite_sms_broadcast_with_ai
 run_campaign_performance_report
 run_whatsapp_flow
 save_campaign_as_template
+save_campaign_editor_markup
 save_drafted_automation
 save_segment
+search_campaign_images
 search_content_manager_files
 send_campaign_test
 send_whatsapp_template_message

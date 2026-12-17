@@ -139,7 +139,14 @@ status_message
 active_contacts
 d_groupid
 # Parameters and values of the SMS tools named in the sms-and-whatsapp skill.
-ai_index
 broadcast_id
 list_ids
 scheduled_date
+# Parameters of the campaign tools named in the campaign-strategist skill.
+bundle_url
+image_search_terms
+template_id
+# Fields and states of the headless run named in the shared headless-run block.
+item_id
+successor_run_id
+awaiting_continue
