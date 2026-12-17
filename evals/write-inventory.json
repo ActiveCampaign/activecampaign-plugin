@@ -92,6 +92,7 @@
     ],
     "deliverability-advisor": [],
     "forms": [],
+    "marketing-plan": [],
     "reporting-analyst": [
       "generate_dashboard_widget"
     ],
