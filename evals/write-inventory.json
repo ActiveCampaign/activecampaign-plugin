@@ -8,7 +8,6 @@
       "add_contact_to_list",
       "add_tag_to_contact",
       "cancel_automation_run",
-      "draft_automation",
       "edit_automation",
       "end_contact_automation",
       "generate_automation",

@@ -1,4 +1,4 @@
-# Tools production lists that OpenAI app review holds, so ChatGPT lacks them (scan reviewed 2026-12-03).
+# Tools production lists that OpenAI app review holds, so ChatGPT lacks them (the four run tools: start, respond, approve, cancel; capabilities, get and option_preview are live).
 # Edited by hand, since the policy cannot derive it; the refresh fails on a name no longer exposed.
 check_automation_can_edit
 create_account_user
@@ -7,3 +7,7 @@ get_contact_social_data
 get_contact_social_data_record
 get_segment_match_all_result
 list_contact_social_data
+active_intelligence_start
+active_intelligence_respond
+active_intelligence_approve
+active_intelligence_cancel
