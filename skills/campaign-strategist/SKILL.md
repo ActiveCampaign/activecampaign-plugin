@@ -55,11 +55,11 @@ The generate, import, edit and copy rows are the direct tools: use them when the
 
 `generate_campaign` resolves the brand, language and image placement from the account by itself and takes no brand kit argument, so never pass one. When the user asks for their brand, voice or tone ("in my brand voice", "match our brand"), read it first so the preview can say what will apply: `get_default_brand_kit` for the kit and `get_brand_kit_tone` with its `id` for the voice. If `get_brand_kit_tone` says its `status` is not `complete`, or there is no kit, say so and go on; the campaign is still generated. Setting up or changing a kit is **brand-kit**.
 
-## The image decision
+## The image decision for the direct tool
 
-`generate_campaign` needs the image settled with the user before the call. The user names or attaches an image, declines one, or hands the choice over ("you decide", "surprise me", which is `image_search_terms`). A request that has not said yet gets a search with `search_content_manager_files`, the first few results named, and the question of which to use or whether to skip the image. Create the campaign from the user's next message. Silence about the image is not a handover. A request that carries a complete HTML email is an import and has no image decision. `bundle_url` (a design-tool link) is not supported yet: follow the tool's own text for it.
+The direct `generate_campaign` needs the image settled with the user before the call. The user names or attaches an image, declines one, or hands the choice over ("you decide", "surprise me", which is `image_search_terms`). A request that has not said yet gets a search with `search_content_manager_files`, the first few results named, and the question of which to use or whether to skip the image. Create the campaign from the user's next message. Silence about the image is not a handover. A request that carries a complete HTML email is an import and has no image decision. `bundle_url` (a design-tool link) is not supported yet: follow the tool's own text for it.
 
-## Campaign rules
+## Campaign rules for the direct tools
 
 - **One run, one campaign.** Once a poll reports `campaign_persisted: true`, that campaign exists. Every further change goes to `edit_campaign` with its `campaign_id`. Never call `generate_campaign`, `copy_campaign`, or `import_campaign_design` again for it.
 - **Poll unless a card follows.** If the start result says the host's campaign card follows the run, the card polls: give the reply that result states, then stop. Call `poll_campaign_generation_status` only when the user asks about the run or replies to it. Otherwise keep polling until `phase` is `complete` or `cancelled`, then read `outcome` and any `disclosures` and relay them. A generate takes roughly 15 to 30 seconds and an import 35 to 90; a long run is not a failed one. If you have to stop early, say it is still running and give the `request_id`.
@@ -77,7 +77,7 @@ The generate, import, edit and copy rows are the direct tools: use them when the
 
 RSS, recurring, date-based, automation, and paused campaigns can't be sent through these tools; say so and point to ActiveCampaign.
 
-### Example: generate a campaign
+### Example: generate a campaign with the direct tool
 
 User: "Create a campaign for our summer sale, 20% off everything through Sunday."
 
@@ -86,7 +86,7 @@ User: "Create a campaign for our summer sale, 20% off everything through Sunday.
 3. After the yes, `generate_campaign` with their words in `prompt` and `image_references` set to `Summer-sale-hero`, then poll.
 4. On `campaign_persisted: true` and a `success` outcome, report the draft's name and id and offer the next step: review it, then prepare the send. Any further change is `edit_campaign` on that id.
 
-### Example: edit a campaign
+### Example: edit a campaign with the direct tool
 
 User: "Make the button in my June newsletter say 'Shop now'."
 
