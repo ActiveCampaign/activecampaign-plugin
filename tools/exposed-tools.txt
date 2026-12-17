@@ -1,9 +1,16 @@
 # Tools production exposes, one per line, from ac-mcp-server's exposure policy.
-# Source: ac-mcp-server @ d3ec6494103ba0a5a5cc8f9078b646648b5bc357 (2026-12-03 23:23:12 UTC), `exposure dry-run` for the public
+# Source: ac-mcp-server @ e0791ce48a8cf12db611fd6a7c1a42645dc84cd8 (2026-12-16 23:56:06 UTC), `exposure dry-run` for the public
 #   caller under tools/production-switches.env.
-# 445 names: 443 listed and 2 callable but never listed. A name
-# marked "held" is held in OpenAI review: ChatGPT lacks it (436 listed there).
+# 464 names: 462 listed and 2 callable but never listed. A name
+# marked "held" is held in OpenAI review: ChatGPT lacks it (451 listed there).
 # Refresh: scripts/refresh-tool-snapshot.sh <path-to-ac-mcp-server> [ref]
+active_intelligence_approve	held
+active_intelligence_cancel	held
+active_intelligence_capabilities
+active_intelligence_get
+active_intelligence_option_preview
+active_intelligence_respond	held
+active_intelligence_start	held
 add_contact_to_automation
 add_contact_to_deal
 add_contact_to_list
@@ -17,6 +24,7 @@ cancel_automation_run
 cancel_campaign_run
 catalog_copy-a-score
 catalog_create-a-score
+catalog_list-deal-stage-history
 catalog_retrieve-default-account-owner
 catalog_retrieve-task-outcomes-setting
 check_automation_can_edit	held
@@ -87,6 +95,7 @@ create_template
 create_user_group
 create_webhook
 deal_owner_bulk_update
+describe_entity_type
 describe_tools
 draft_automation
 duplicate_campaign
@@ -99,7 +108,6 @@ find_tools
 generate_automation
 generate_campaign
 generate_dashboard_widget
-generate_sms_broadcast_with_ai
 get_account
 get_account_contact
 get_account_custom_field
@@ -240,7 +248,6 @@ get_site_tracking_status
 get_sms_area_code
 get_sms_brand_form
 get_sms_broadcast
-get_sms_broadcast_ai_status
 get_sms_broadcast_metrics
 get_sms_broadcast_snapshot
 get_sms_broadcast_snapshot_by_ids
@@ -359,6 +366,7 @@ list_ecom_order_products
 list_ecom_orders
 list_ecom_top_products
 list_email_activities
+list_entity_types
 list_event_names
 list_field_group_members
 list_field_options
@@ -423,11 +431,22 @@ preview_campaign_message
 redo_campaign_version
 remove_contact_from_automation
 render_asset
+render_automation_widget
+render_automations_widget
+render_campaign_widget
+render_campaigns_widget
+render_contacts_table_widget
+render_contacts_widget
+render_lists_widget
+render_segment_widget
+render_tags_widget
 restore_campaign_version
 run_campaign_performance_report
 save_campaign_as_template
+save_campaign_editor_markup
 save_drafted_automation
 save_segment
+search_campaign_images
 search_content_manager_files
 send_campaign_test
 send_whatsapp_template_message

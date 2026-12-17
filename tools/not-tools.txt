@@ -142,3 +142,7 @@ d_groupid
 bundle_url
 image_search_terms
 template_id
+# Fields and states of the headless run named in the shared headless-run block.
+item_id
+successor_run_id
+awaiting_continue
