@@ -13,7 +13,7 @@ disable-model-invocation: true
 
 When the user runs `/automation-audit`, analyze all active automations and surface issues, opportunities, and recommendations.
 
-> **Server rule:** An automation-wide "completion rate" isn't available, but each automation **goal** has one: `get_automation_goal_stats` returns its completion rate, change, average time, and rank among the automation's goals. `list_automations` returns each automation's name, status, and the contact counts the API exposes on the record itself (e.g. entered / completed counts). Report those per-automation numbers as returned. Do not page through `list_contact_automations` for every contact to compute a rate yourself; that violates the server's rules and is what AC's native automation reporting is for. Frame "needs attention" qualitatively from the per-record numbers, not from a threshold you calculated across the dataset.
+> **Server rule:** An automation-wide "completion rate" isn't available, but each automation **goal** has one: `get_automation_goal_stats` returns its completion rate, change, average time, and rank among the automation's goals. `list_automations` returns each automation's name, status, and the contact counts the API exposes on the record itself (e.g. entered / completed counts). Report those per-automation numbers as returned. Do not page through `list_contact_automations` for every contact to compute a rate yourself; that violates the server's rules and is what ActiveCampaign's native automation reporting is for. Frame "needs attention" qualitatively from the per-record numbers, not from a threshold you calculated across the dataset.
 
 ### Steps
 
@@ -55,7 +55,7 @@ When the user runs `/automation-audit`, analyze all active automations and surfa
 2. [Second priority]
 
 ### Not measured here
-- Automation-wide completion rates aren't available via MCP; goal rates are shown above where goals exist. Use AC's native automation reporting for the rest.
+- Automation-wide completion rates aren't available via MCP; goal rates are shown above where goals exist. Use ActiveCampaign's native automation reporting for the rest.
 ```
 
 ### Handling edge cases

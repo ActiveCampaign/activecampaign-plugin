@@ -32,7 +32,7 @@ When the user runs `/audience-health`, produce a comprehensive health assessment
 
 4. **Custom field coverage**: Use `list_contact_custom_fields` to see what fields exist. You may `get_contact` on a *small sample* to illustrate which fields tend to be filled, and present this explicitly as anecdotal sampling, never as an "average completion %".
 
-5. **Recent campaign engagement**: One call to `run_campaign_performance_report` (`module=campaigns`, `explore=all_campaigns_performance`) with the last 30 days in `params` (`view_distinct_campaigns_event_date_start` / `_end`), columns `campaign_name`, `last_sent_date`, `total_sends`, `unique_total_opens`, `unique_subscriber_clicks`, sorted by `last_sent_date` DESC. Show each campaign's own numbers as returned. The tools can't list which contacts are dormant (`list_email_activities` filters only by contact or field id), so say that and point to building a segment in AC.
+5. **Recent campaign engagement**: One call to `run_campaign_performance_report` (`module=campaigns`, `explore=all_campaigns_performance`) with the last 30 days in `params` (`view_distinct_campaigns_event_date_start` / `_end`), columns `campaign_name`, `last_sent_date`, `total_sends`, `unique_total_opens`, `unique_subscriber_clicks`, sorted by `last_sent_date` DESC. Show each campaign's own numbers as returned. The tools can't list which contacts are dormant (`list_email_activities` filters only by contact or field id), so say that and point to building a segment in ActiveCampaign.
 
 6. **Present the health report** in this format:
 
@@ -57,7 +57,7 @@ When the user runs `/audience-health`, produce a comprehensive health assessment
 | Campaign | Last sent | Sends | Unique opens | Unique clicks |
 |----------|------|-------|--------------|---------------|
 | ...      | ...  | ...   | ...          | ...           |
-> Dormant and engaged contacts can't be listed or counted through MCP. Build a segment in AC for those.
+> Dormant and engaged contacts can't be listed or counted through MCP. Build a segment in ActiveCampaign for those.
 
 ### Data Quality
 - **Custom fields defined**: [N]
@@ -75,7 +75,7 @@ When the user runs `/audience-health`, produce a comprehensive health assessment
 2. [Other immediate action]
 
 #### Short-term Improvements
-1. **Re-engagement campaign**: for contacts who haven't engaged, using a dormant segment built in AC
+1. **Re-engagement campaign**: for contacts who haven't engaged, using a dormant segment built in ActiveCampaign
 2. [Other improvement]
 
 #### Long-term Strategy
@@ -83,7 +83,7 @@ When the user runs `/audience-health`, produce a comprehensive health assessment
 2. [Other strategic recommendation]
 
 ### Not measured here
-- Percentages, averages, and contact-level engagement (who is dormant, segment sizes) aren't available via MCP; build a segment in AC or use native reporting for those.
+- Percentages, averages, and contact-level engagement (who is dormant, segment sizes) aren't available via MCP; build a segment in ActiveCampaign or use native reporting for those.
 ```
 
 ### Handling edge cases

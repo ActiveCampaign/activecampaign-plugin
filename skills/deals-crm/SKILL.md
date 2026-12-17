@@ -98,6 +98,8 @@ End every write preview with one line, `Credits: ... Reach: ...`, taken from thi
 **Affected:** [e.g. "0 existing deals" or "every deal in Negotiation, at least 12 right now"]
 **Details:** [stage order / deal list / owner mapping / task assignee and due date / fields and visibility]
 
+Credits: [from this skill's list] Reach: [from this skill's list]
+
 Proceed? (yes / adjust / cancel)
 ```
 

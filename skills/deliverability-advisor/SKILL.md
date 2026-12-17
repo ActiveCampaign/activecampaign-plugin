@@ -51,7 +51,7 @@ Close with the response format below. Flag a pattern that holds across sends, no
 1. Find the domain: the one the user names, or the `fromemail` of a recent campaign's message from `get_campaign_messages`.
 2. Call `check_from_domain_authentication` with `domains`, `fromEmail`, `replyEmail` and `isAdmin`, all required. Use `isAdmin` `0` unless the user says they are an admin, and the same address for `replyEmail` when none is known. Only the first domain is checked, and a free-mail domain (gmail.com, yahoo.com) always gets a warning.
 3. Read `appearance`: `success` means no problem was found; `warning`, `danger` and `error` come with a `title` and `description` for the first problem found. Quote them. Do not list other problems it did not report.
-4. If the user is an admin, call `check_dkim_records` with `domain`. `status_message` says which records were found: both ActiveCampaign CNAMEs, only one, the legacy `dk` TXT record, a custom selector, or none. If it returns a 422, the user is not an admin: say so.
+4. If the user is an admin, call `check_dkim_records` with `domain`. `status_message` says which records were found: both ActiveCampaign CNAMEs, only one, the `dk` TXT record, a custom selector, or none. If it returns a 422, the user is not an admin: say so.
 5. No tool returns SPF or DMARC record values, and the check reports only the first problem it found. Use the exact records the check or the account settings show. Don't give record values from memory; they vary by account.
 
 If the authentication tools are not listed for this client, say so and point to the domain authentication settings in ActiveCampaign and the user's DNS provider.

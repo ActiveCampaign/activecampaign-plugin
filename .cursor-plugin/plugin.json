@@ -1,6 +1,6 @@
 {
   "name": "activecampaign",
-  "version": "3.1.0",
+  "version": "3.1.1",
   "description": "Build and send email campaigns and automations after you approve them, report on results, and draft SMS and WhatsApp messages, powered by ActiveCampaign. Manage contacts, deals and your brand kit from your AI agent.",
   "logo": "./assets/activecampaign-icon.svg",
   "mcpServers": "./mcp.json",

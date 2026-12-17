@@ -32,7 +32,7 @@ A segment is the set of contacts that meet some conditions. This skill counts an
 | Explain why one contact is or is not in a segment | `explain_contact_segment_match` | Needs both ids. Report each condition's `translation` and `contact_matches`. |
 | Name a few sampled contacts | `get_contact` | A match run returns contact ids only. Look up at most five. |
 
-Reads need no confirmation. To get a contact id from an email, call `list_contacts` with `filters.email`; to get a segment id, search `list_saved_segment_summaries` and use `segment_id` (a UUID or a legacy number; both work). Name the segments you found and ask which when a name matches more than one.
+Reads need no confirmation. To get a contact id from an email, call `list_contacts` with `filters.email`; to get a segment id, search `list_saved_segment_summaries` and use `segment_id` (a UUID or a number; both work). Name the segments you found and ask which when a name matches more than one.
 
 ## Count by behaviour
 

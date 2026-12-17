@@ -13,7 +13,7 @@ disable-model-invocation: true
 
 When the user runs `/deal-pipeline-review`, produce a comprehensive analysis of their sales pipeline.
 
-> **Server rule:** The MCP server will not compute win rate, average deal value, total stage value, conversion rate, or time-in-stage, and you must not page the whole deal set to derive them. `list_deals` and `list_deal_pipelines` each reject a second call in the same turn, so call each once and never retry either with other parameters. Show the deals and the count the call returns, sorted by a supported field (e.g. value). Frame bottlenecks and risk qualitatively from the records you can see. For true pipeline aggregates, point the user to AC's native deal reporting.
+> **Server rule:** The MCP server will not compute win rate, average deal value, total stage value, conversion rate, or time-in-stage, and you must not page the whole deal set to derive them. `list_deals` and `list_deal_pipelines` each reject a second call in the same turn, so call each once and never retry either with other parameters. Show the deals and the count the call returns, sorted by a supported field (e.g. value). Frame bottlenecks and risk qualitatively from the records you can see. For true pipeline aggregates, point the user to ActiveCampaign's native deal reporting.
 
 ### Steps
 
@@ -35,7 +35,7 @@ When the user runs `/deal-pipeline-review`, produce a comprehensive analysis of 
 #### Snapshot (counts as returned)
 - **Open deals**: [N]
 - **Won and lost**: Not read this turn; ask and I'll read one
-> Win rate and average deal value aren't computed here; see AC's native deal reporting.
+> Win rate and average deal value aren't computed here; see ActiveCampaign's native deal reporting.
 
 #### Stage Breakdown
 | Stage | Deals (as returned) | Notable deals |
@@ -63,7 +63,7 @@ When the user runs `/deal-pipeline-review`, produce a comprehensive analysis of 
 3. [Third priority]
 ```
 
-> **Acting on the review:** This command is read-only. If the user then wants to *act* (reorganize stages, move stuck deals, or reassign owners), hand off to the **deals-crm** skill, which uses the write tools (`create_deal_stage`, `move_deals_to_stage`, `deal_owner_bulk_update`) with a preview-and-confirm step.
+> **Acting on the review:** This report is read-only. If the user then wants to *act* (reorganize stages, move stuck deals, or reassign owners), hand off to the **deals-crm** skill, which uses the write tools (`create_deal_stage`, `move_deals_to_stage`, `deal_owner_bulk_update`) with a preview-and-confirm step.
 
 ### Handling edge cases
 - If no pipelines exist, explain what deal pipelines are and offer to set one up (via the deals-crm skill)

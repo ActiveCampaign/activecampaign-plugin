@@ -115,12 +115,8 @@
       "add_contact_to_list",
       "add_tag_to_contact",
       "bulk_import_contacts",
-      "create_contact_custom_field",
-      "create_contact_field_value",
       "create_contact_tag",
-      "create_field_options",
-      "create_or_update_contact",
-      "update_contact_field_value"
+      "create_or_update_contact"
     ],
     "marketing-planner": []
   }
