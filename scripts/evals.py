@@ -36,7 +36,7 @@ REQUIRED_CONFIRM_NEVER = {"deliverability-advisor": "bulk_import_contacts"}
 # Contract cases a skill must keep: skill -> tools its own contract rows must assert a call to.
 REQUIRED_CALLS = {"deliverability-advisor": ("check_from_domain_authentication", "check_dkim_records", "list_campaign_bounces", "list_contact_bounce_logs", "run_campaign_performance_report"), "contact-operations": ("list_contacts", "get_contact_tags", "list_import_history", "list_import_failed_rows", "list_list_exclusions"), "reporting-analyst": ("get_conversion_metrics", "list_business_goals_with_conversions", "get_ecom_revenue_summary", "list_ecom_top_products", "list_contact_conversions")}
 # The sentence a tool's contract carries when it refuses a second call in one turn.
-ONE_CALL_NOTE = "already called this tool this turn"
+ONE_CALL_NOTE = "A second call this turn"
 # How many levels of braces and brackets the omits pattern skips inside the object it reads.
 OMIT_DEPTH = 5
 ROW_KEYS = CASE_KEYS - {"prompt"} | {"id", "kind", "job", "prompts", "case"}
@@ -177,7 +177,8 @@ def build(out, rows, defaults):
     for part in (".claude-plugin", "skills", "agents"):
         shutil.copytree(ROOT / part, plugin / part)
     shutil.copy(ROOT / ".mcp.json", plugin / ".mcp.json")
-    for stub in sorted((EVALS / "planned-skills").iterdir()):
+    stubs = EVALS / "planned-skills"
+    for stub in sorted(stubs.iterdir() if stubs.is_dir() else []):
         if (plugin / "skills" / stub.name).exists():
             raise SuiteError(f"skills/{stub.name} exists, so delete its stub evals/planned-skills/{stub.name}")
         shutil.copytree(stub, plugin / "skills" / stub.name)
@@ -493,7 +494,7 @@ def check_one_call_fixtures():
         (root / "agents" / "helper.md").write_text("---\nname: helper\ntools: mcp__plugin_activecampaign_activecampaign__list_lists\n---\n")
         if tool_inventory({"list_deals", "list_lists"}, root) != {"skills": {"quiet": [], "reads": ["list_deals"]}, "agents": {"helper": ["list_lists"]}}:
             raise SuiteError("one-call inventory fixture: the tools a skill folder and an agent file name were not the ones picked")
-    sample = {"tools": [{"name": "a", "description": f"x. You {ONE_CALL_NOTE} this turn."}, {"name": "b", "description": "x"}]}
+    sample = {"tools": [{"name": "a", "description": f"x. {ONE_CALL_NOTE} with other params reads the same fields."}, {"name": "b", "description": "x"}]}
     if one_call_tools(sample) != {"a"}:
         raise SuiteError("one-call tools fixture: the tools carrying the contract note were not the ones picked")
     try:

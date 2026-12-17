@@ -3,8 +3,6 @@ name: marketing-plan
 description: Builds a multi-campaign ActiveCampaign marketing plan for a quarter, 30, 60 or 90 days, or a launch, grounded in the account's own sends, automations, audience, deals and revenue. Use for "plan my next quarter", a launch calendar, a re-engagement program, or "what should my email program look like over the next 90 days". It is read-only; it produces the plan and creates, sends and schedules nothing. Does not build one campaign (campaign-strategist), an automation (automation-builder) or a text message.
 license: MIT
 compatibility: Requires a connection to your ActiveCampaign account's MCP server (ActiveCampaign > Settings > Developer > MCP).
-context: fork
-agent: marketing-planner
 ---
 
 # Marketing Plan
