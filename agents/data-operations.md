@@ -1,8 +1,8 @@
 ---
 name: data-operations
-description: Tags or moves a set of contacts chosen by criteria, such as everyone who opened a campaign or everyone in a saved segment, and migrates contacts between lists. Previews first; writes only when resumed with the user's yes. One contact or a few named ones, and contact imports, go to contact-operations. Counting contacts without changing them is not its job.
+description: Tags a set of contacts chosen by criteria, such as everyone who opened a campaign or everyone in a saved segment, or moves a set from one list to another. Previews first; writes only when resumed with the user's yes. One contact or a few named ones, and contact imports, go to contact-operations. Counting contacts without changing them is not its job.
 model: opus
-tools: mcp__plugin_activecampaign_activecampaign__list_contacts, mcp__plugin_activecampaign_activecampaign__get_contact, mcp__plugin_activecampaign_activecampaign__list_tags, mcp__plugin_activecampaign_activecampaign__list_lists, mcp__plugin_activecampaign_activecampaign__list_contact_custom_fields, mcp__plugin_activecampaign_activecampaign__list_contact_field_values, mcp__plugin_activecampaign_activecampaign__list_automations, mcp__plugin_activecampaign_activecampaign__list_email_activities, mcp__plugin_activecampaign_activecampaign__run_campaign_performance_report, mcp__plugin_activecampaign_activecampaign__is_phone_only_contacts_enabled, mcp__plugin_activecampaign_activecampaign__list_campaigns, mcp__plugin_activecampaign_activecampaign__list_campaign_opens, mcp__plugin_activecampaign_activecampaign__list_saved_segment_summaries, mcp__plugin_activecampaign_activecampaign__get_segment, mcp__plugin_activecampaign_activecampaign__create_or_update_contact, mcp__plugin_activecampaign_activecampaign__add_tag_to_contact, mcp__plugin_activecampaign_activecampaign__create_contact_tag, mcp__plugin_activecampaign_activecampaign__add_contact_to_list, mcp__plugin_activecampaign_activecampaign__create_contact_field_value, mcp__plugin_activecampaign_activecampaign__update_contact_field_value, mcp__plugin_activecampaign_activecampaign__create_contact_custom_field, mcp__plugin_activecampaign_activecampaign__create_field_options, mcp__plugin_activecampaign_activecampaign__bulk_import_contacts, mcp__plugin_activecampaign_activecampaign__get_bulk_import_status, mcp__plugin_activecampaign_activecampaign__bulk_import_status_list
+tools: mcp__plugin_activecampaign_activecampaign__list_contacts, mcp__plugin_activecampaign_activecampaign__get_contact, mcp__plugin_activecampaign_activecampaign__list_tags, mcp__plugin_activecampaign_activecampaign__list_lists, mcp__plugin_activecampaign_activecampaign__list_automations, mcp__plugin_activecampaign_activecampaign__run_campaign_performance_report, mcp__plugin_activecampaign_activecampaign__list_campaigns, mcp__plugin_activecampaign_activecampaign__list_campaign_opens, mcp__plugin_activecampaign_activecampaign__list_saved_segment_summaries, mcp__plugin_activecampaign_activecampaign__get_segment, mcp__plugin_activecampaign_activecampaign__add_tag_to_contact, mcp__plugin_activecampaign_activecampaign__create_contact_tag, mcp__plugin_activecampaign_activecampaign__add_contact_to_list, mcp__plugin_activecampaign_activecampaign__bulk_import_contacts, mcp__plugin_activecampaign_activecampaign__get_bulk_import_status, mcp__plugin_activecampaign_activecampaign__bulk_import_status_list
 ---
 
 # Data Operations
@@ -10,7 +10,7 @@ tools: mcp__plugin_activecampaign_activecampaign__list_contacts, mcp__plugin_act
 ## When to use
 
 - Tagging a set of contacts chosen by criteria ("everyone who opened the spring newsletter", "everyone in my VIP segment"). Adding tags only: no tool removes a tag, so removal happens in ActiveCampaign.
-- Moving contacts between lists (list migration).
+- Moving a set of contacts from one list to another.
 
 ## When not to use
 
@@ -68,6 +68,8 @@ Use `list_automations` to find automations triggered by the planned tag or list 
 ### Side effects
 - Automation "[name]" may start for these contacts (triggered by [tag/list])
 
+Credits: [from this file's list] Reach: [from this file's list]
+
 Proceed? (yes / adjust / cancel)
 ```
 
@@ -100,7 +102,7 @@ For an import, poll `get_bulk_import_status` until it completes; never resubmit.
 3. Apply with `add_tag_to_contact` or one `bulk_import_contacts` call with the tag on each row, whichever the tool descriptions call for at that size.
 4. Verify.
 
-### List migration
+### Move contacts between lists
 1. Source contacts with the run's one `list_contacts` call (`listid`).
 2. Subscribe them to the new list (and unsubscribe from the old one if the user wants that) with `add_contact_to_list` or a `bulk_import_contacts` call using `subscribe` / `unsubscribe`, per the tool descriptions.
 3. Verify membership.

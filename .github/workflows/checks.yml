@@ -29,7 +29,7 @@ jobs:
       - name: No allowed-tools pre-approval in skills
         run: |
           if grep -l '^allowed-tools:' skills/*/SKILL.md; then
-            echo "Skills must not pre-approve tools; see CHANGELOG (Unreleased)." >&2
+            echo "Skills must not pre-approve tools." >&2
             exit 1
           fi
       - name: No host-prompt or consent-routing wording in anything the model reads

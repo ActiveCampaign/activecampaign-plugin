@@ -43,7 +43,7 @@ Work from what you can observe, in order, and say which step you reached.
 
 Which URL goes where:
 
-- **Claude Code and Claude Co-Work** ask for the account's MCP Server URL. Copy it from ActiveCampaign > Settings > Developer > MCP; it ends in `/api/agents/mcp/http`. Use it, not the account's web address (`yoursubdomain.activehosted.com`): a saved connection that points at the account address instead of the MCP endpoint is a known cause of failures.
+- **Claude Code and Claude Cowork** ask for the account's MCP Server URL. Copy it from ActiveCampaign > Settings > Developer > MCP; it ends in `/api/agents/mcp/http`. Use it, not the account's web address (`yoursubdomain.activehosted.com`): a saved connection that points at the account address instead of the MCP endpoint is a known cause of failures.
 - **A Claude custom connector that asks for a URL** takes that same MCP URL. If the client sends the user to a different screen without asking for one, that is the client's connector setup, so ask them to say what the screen shows; a workspace admin may have to allow it.
 - **Cursor and Grok Bot** need only the ActiveCampaign sign-in, and **ChatGPT** installs from its plugin directory: there is no URL to paste in either.
 - **Codex and other skills-and-MCP clients** can use `https://mcp.app-us1.com/http` or the account's MCP URL.

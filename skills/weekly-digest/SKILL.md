@@ -12,7 +12,7 @@ argument-hint: "[time range]"
 
 When the user runs `/weekly-digest` or asks for a weekly digest, a roundup, or a recap of a period across campaigns, automations, contacts, and deals, produce a comprehensive summary of their ActiveCampaign activity.
 
-> **Server rule:** `list_automations`, `list_contacts`, `list_lists`, `list_deals` and `list_deal_pipelines` each reject a second call in the same turn, so call each once and never retry with other parameters. The MCP server does not compute aggregates or totals. Report the counts and per-record numbers the tools return. Do **not** sum deal values into a "total pipeline value", average campaign rates, or tally "contacts completed this week" by paging the whole dataset. Where you can only show records (not a total), show the records and say so. Point users to AC's native reporting for true roll-ups.
+> **Server rule:** `list_automations`, `list_contacts`, `list_lists`, `list_deals` and `list_deal_pipelines` each reject a second call in the same turn, so call each once and never retry with other parameters. The MCP server does not compute aggregates or totals. Report the counts and per-record numbers the tools return. Do **not** sum deal values into a "total pipeline value", average campaign rates, or tally "contacts completed this week" by paging the whole dataset. Where you can only show records (not a total), show the records and say so. Point users to ActiveCampaign's native reporting for true roll-ups.
 
 ### Steps
 
@@ -58,7 +58,7 @@ When the user runs `/weekly-digest` or asks for a weekly digest, a roundup, or a
 | Deal | Status | Value | Stage |
 |------|--------|-------|-------|
 | ...  | won/open/lost | [as returned] | ... |
-(Individual deals, not summed. For total pipeline value, see AC's native deal reporting.)
+(Individual deals, not summed. For total pipeline value, see ActiveCampaign's native deal reporting.)
 
 ---
 
@@ -68,7 +68,7 @@ When the user runs `/weekly-digest` or asks for a weekly digest, a roundup, or a
 3. [Suggested action for next week]
 
 ### Not measured here
-- Totals, averages, and blended rates aren't available via MCP; see AC's native reporting.
+- Totals, averages, and blended rates aren't available via MCP; see ActiveCampaign's native reporting.
 - This week's automation entries and exits: the counts on each automation are all-time.
 ```
 

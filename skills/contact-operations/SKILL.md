@@ -68,7 +68,7 @@ Deleted contacts are kept for 360 days. These reads are for admin users only: if
 
 1. `list_import_history` returns imports started from the app's import tool or by an integration, newest first, with counts of rows imported, partly imported and failed. Page with `limit` (at most 100) and `offset`. Pick the import the user means by its name and date; name the candidates and ask when it is not clear. It needs the contact import permission.
 2. `list_import_failed_rows` with that import's `id` as `importId` and `type` `failure` lists the rows that did not import, each with its email and a reason. Call it again with `type` `partial` for rows that imported but had a list subscription skipped (bounced, unsubscribed, unknown list, or excluded). It returns at most 500 rows: group the rows by reason and give the counts and a few examples, not the whole list.
-3. For a reason that names an exclusion, read `list_list_exclusions` (below). Contacts blocked by an exclusion appear under `failure` for imports run by the older import path and under `partial` for current ones, so read both types.
+3. For a reason that names an exclusion, read `list_list_exclusions` (below). Contacts blocked by an exclusion appear under `failure` for some imports and under `partial` for others, so read both types.
 4. An import sent through the bulk import API is not in the history. Check it with `get_bulk_import_status` and the batch id it returned: `failure` lists the emails that did not import, without reasons. Say that no reason is available and, for the reasons, point to the import history in ActiveCampaign.
 
 ## Exclusions
@@ -127,8 +127,6 @@ End every write preview with one line, `Credits: ... Reach: ...`, taken from thi
 - **May reach outside the account** (the server marks it open-world): `add_contact_to_list`, `bulk_import_contacts`, `create_contact_note`, `create_or_update_contact`.
 - **Every other write here:** the tool does not say whether it is charged, and the server does not mark it as reaching outside the account. Say that, and still name any automation the change may start.
 <!-- END credits-and-reach -->
-
-For any change, the preview also shows a small sample and the tools you'll call.
 
 ### Example: find a contact and tag it
 
