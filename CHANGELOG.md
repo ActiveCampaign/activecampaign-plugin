@@ -3,6 +3,15 @@
 All notable changes to the ActiveCampaign plugin are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.2.0] - 2026-12-17: Ask Active Intelligence from ChatGPT, one tool per reply
+
+### Added
+- **Questions and drafts through Active Intelligence where there is no start tool.** When the connected server lists `active_intelligence_ask` and not `active_intelligence_start` (ChatGPT), Campaign Strategist and Automation Builder send a question about the account that needs Active Intelligence's own analysis, or a request for a draft such as email copy or a plan, to `active_intelligence_ask` with the user's words. The ask only reads and returns text: it creates, changes, sends and saves nothing, a draft it returns is shown as text, and building or sending it goes through the direct tool with that tool's preview and the user's yes. Its answer can end with a question, which the skill asks in the chat; the reply continues the same conversation. Where the server lists `active_intelligence_start`, nothing changes.
+
+### Changed
+- **A run's replies go to one tool each.** Where the server lists them, the skills answer a run's question with `active_intelligence_answer`, let a run go on without an answer with `active_intelligence_decline_question`, continue an `awaiting_continue` run with `active_intelligence_continue` and decline a held change with `active_intelligence_reject`. Where the server lists none of them, `active_intelligence_respond` takes the same replies as before.
+- **The tool snapshot lists the ask and the four reply tools.** `tools/server-tools.txt`, `tools/exposed-tools.txt` and `tools/tool-definitions.json` carry them (467 tools listed, none of the five marked held, since no OpenAI scan has covered them), `evals/write-inventory.json` names them under the two skills, and the unattended rows of Campaign Strategist and Automation Builder assert none of them is called when no one can answer.
+
 ## [3.1.1] - 2026-12-17: Accuracy and wording pass
 
 ### Changed

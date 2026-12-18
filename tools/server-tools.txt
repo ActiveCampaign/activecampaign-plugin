@@ -3,12 +3,18 @@
 #   tests/mcp/contracts/dedicated/ and tests/mcp/contracts/projected/.
 # This is what the server can register. A given client may list fewer
 # (exposure policy, cached tool lists), so skills still say "if listed".
+# Also lists active_intelligence_ask and the four reply tools (answer, decline_question, continue, reject) ahead of the server that serves them; the next refresh replaces these lines.
 # Refresh: scripts/refresh-tool-snapshot.sh <path-to-ac-mcp-server> [ref]
+active_intelligence_answer
 active_intelligence_approve
+active_intelligence_ask
 active_intelligence_cancel
 active_intelligence_capabilities
+active_intelligence_continue
+active_intelligence_decline_question
 active_intelligence_get
 active_intelligence_option_preview
+active_intelligence_reject
 active_intelligence_respond
 active_intelligence_start
 add_contact_to_automation
