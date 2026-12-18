@@ -1,5 +1,6 @@
 # Tools production lists that OpenAI app review holds, so ChatGPT lacks them (the four run tools: start, respond, approve, cancel; capabilities, get and option_preview are live).
 # Edited by hand, since the policy cannot derive it; the refresh fails on a name no longer exposed.
+# active_intelligence_ask and the four reply tools (answer, decline_question, continue, reject) are not listed: no OpenAI scan has covered them yet, so add any the next scan holds.
 check_automation_can_edit
 create_account_user
 create_conversion_label

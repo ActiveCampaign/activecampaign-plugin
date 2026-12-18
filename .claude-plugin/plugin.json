@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "activecampaign",
   "displayName": "ActiveCampaign",
-  "version": "3.1.1",
+  "version": "3.2.0",
   "description": "Build and send email campaigns and automations after you approve them, report on results, and draft SMS and WhatsApp messages, powered by ActiveCampaign. Manage contacts, deals and your brand kit from your AI agent.",
   "author": {
     "name": "ActiveCampaign",
