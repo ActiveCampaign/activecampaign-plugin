@@ -146,3 +146,4 @@ template_id
 item_id
 successor_run_id
 awaiting_continue
+operation_id

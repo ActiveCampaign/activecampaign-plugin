@@ -1,10 +1,11 @@
 # Tool names defined by ac-mcp-server, one per line.
-# Source: ac-mcp-server @ e0791ce48a8cf12db611fd6a7c1a42645dc84cd8 (2026-12-16 23:56:06 UTC), file names under
+# Source: ac-mcp-server @ 6b7b54d387f6085f1ffb71fbdbe78c3228dd5adb (2026-12-18 06:08:07 UTC), file names under
 #   tests/mcp/contracts/dedicated/ and tests/mcp/contracts/projected/.
 # This is what the server can register. A given client may list fewer
 # (exposure policy, cached tool lists), so skills still say "if listed".
 # Refresh: scripts/refresh-tool-snapshot.sh <path-to-ac-mcp-server> [ref]
 active_intelligence_approve
+active_intelligence_ask
 active_intelligence_cancel
 active_intelligence_capabilities
 active_intelligence_get

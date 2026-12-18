@@ -1,10 +1,11 @@
 # Tools production exposes, one per line, from ac-mcp-server's exposure policy.
-# Source: ac-mcp-server @ e0791ce48a8cf12db611fd6a7c1a42645dc84cd8 (2026-12-16 23:56:06 UTC), `exposure dry-run` for the public
+# Source: ac-mcp-server @ 6b7b54d387f6085f1ffb71fbdbe78c3228dd5adb (2026-12-18 06:08:07 UTC), `exposure dry-run` for the public
 #   caller under tools/production-switches.env.
-# 464 names: 462 listed and 2 callable but never listed. A name
-# marked "held" is held in OpenAI review: ChatGPT lacks it (451 listed there).
+# 465 names: 463 listed and 2 callable but never listed. A name
+# marked "held" is held in OpenAI review: ChatGPT lacks it (452 listed there).
 # Refresh: scripts/refresh-tool-snapshot.sh <path-to-ac-mcp-server> [ref]
 active_intelligence_approve	held
+active_intelligence_ask
 active_intelligence_cancel	held
 active_intelligence_capabilities
 active_intelligence_get

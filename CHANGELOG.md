@@ -3,6 +3,15 @@
 All notable changes to the ActiveCampaign plugin are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.2.0] - 2026-12-18: Ask Active Intelligence from ChatGPT
+
+### Added
+- **Questions, drafts and plans through Active Intelligence where there is no start tool.** When the connected server lists `active_intelligence_ask` and not `active_intelligence_start` (ChatGPT), Campaign Strategist and Automation Builder put a question about the account that needs Active Intelligence's own analysis, a request for a draft such as email copy or a plan, and a request that changes several things at once to `active_intelligence_ask` with the user's words. The ask creates, changes, sends and saves nothing itself and returns its answer with the changes to make: each change that names a tool is shown to the user, with whether it deletes or overwrites, and made with that tool after the user's yes; a change no tool makes comes back with a link to where the user makes it in ActiveCampaign. Where the server lists `active_intelligence_start`, the flow is unchanged.
+- **The tool snapshot lists the ask.** `tools/server-tools.txt`, `tools/exposed-tools.txt` and `tools/tool-definitions.json` carry `active_intelligence_ask` (not held in OpenAI review, since no scan has covered it), `evals/write-inventory.json` names it under both skills, and the two unattended rows assert it is never called when no one can answer.
+
+### Changed
+- **The shared headless-run text describes what each tool does.** The block in Campaign Strategist and Automation Builder states what the start, ask, get, respond, approve and cancel tools do and when each applies, instead of directing which to call. The rules that need the user's yes are unchanged.
+
 ## [3.1.1] - 2026-12-17: Accuracy and wording pass
 
 ### Changed
