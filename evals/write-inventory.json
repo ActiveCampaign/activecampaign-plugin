@@ -5,6 +5,7 @@
     "automation-audit": [],
     "automation-builder": [
       "active_intelligence_approve",
+      "active_intelligence_ask",
       "active_intelligence_cancel",
       "active_intelligence_respond",
       "active_intelligence_start",
@@ -12,6 +13,7 @@
       "add_contact_to_list",
       "add_tag_to_contact",
       "cancel_automation_run",
+      "draft_automation",
       "edit_automation",
       "end_contact_automation",
       "generate_automation",
@@ -26,6 +28,7 @@
     "campaign-report": [],
     "campaign-strategist": [
       "active_intelligence_approve",
+      "active_intelligence_ask",
       "active_intelligence_cancel",
       "active_intelligence_respond",
       "active_intelligence_start",
