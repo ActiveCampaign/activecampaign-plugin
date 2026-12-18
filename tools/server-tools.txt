@@ -1,5 +1,5 @@
 # Tool names defined by ac-mcp-server, one per line.
-# Source: ac-mcp-server @ 6b7b54d387f6085f1ffb71fbdbe78c3228dd5adb (2026-12-18 06:08:07 UTC), file names under
+# Source: ac-mcp-server @ 75e075eab91f59da283cac4be49a4d3d397ca2aa (2026-12-18 15:20:33 UTC), file names under
 #   tests/mcp/contracts/dedicated/ and tests/mcp/contracts/projected/.
 # This is what the server can register. A given client may list fewer
 # (exposure policy, cached tool lists), so skills still say "if listed".
@@ -528,6 +528,7 @@ render_campaigns_widget
 render_contacts_table_widget
 render_contacts_widget
 render_lists_widget
+render_run_widget
 render_segment_widget
 render_tags_widget
 replace_contact_field_lists
