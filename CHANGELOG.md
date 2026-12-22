@@ -3,6 +3,11 @@
 All notable changes to the ActiveCampaign plugin are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [0.3.3] - One connection with the ActiveCampaign connector
+
+### Fixed
+- **The plugin now uses the same MCP endpoint as the ActiveCampaign connector** (`https://mcp.app-us1.com/http`). People who add both the plugin and the connector see one set of ActiveCampaign tools instead of two, and installing the plugin no longer asks for an account-specific server URL. OAuth links the connection to your account on first use.
+
 ## [0.3.2] — Cursor support and campaign creation
 
 ### Added
