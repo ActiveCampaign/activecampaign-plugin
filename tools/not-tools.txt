@@ -1,0 +1,148 @@
+# Backticked names in the skills that look like tools but are parameters or
+# deliberate references. scripts/check-tool-refs.sh skips these.
+update_subject
+update_preheader
+copy_changes
+# Misspelling used in some server tool descriptions; skills name it on purpose
+# so the model maps it to is_phone_only_contacts_enabled.
+is_phone_only_contact_enabled
+# Request and response parameters named in the skills. Each is a schema
+# property in the server's contracts, not a tool.
+account_id
+automation_id
+campaign_id
+confirmation_token
+count_deals
+duedate_range
+exclude_automations
+field_values
+idempotency_key
+image_references
+include_primary_contact
+minimum_value
+request_id
+send_at
+template_name
+# Outcome and status values a tool returns.
+campaign_persisted
+email_progress
+not_editable
+not_ready
+submitted_for_approval
+# Form parameters and settings named in the forms skill.
+blocked_email_domains
+block_personal_email_providers
+embed_code
+form_id
+one_submission_per_email
+optin_created
+optin_id
+paused_by
+public_url
+submission_limit
+submission_limit_count
+# Contact parameters and fields named in the contact-operations skill.
+contact_id
+email_like
+exclusion_id
+is_draft
+is_restorable
+# Report explores for run_campaign_performance_report, defined in the server's report catalogue.
+all_campaigns_performance
+campaign_geo
+clicked_contacts
+engagement_slice
+link_clicks
+subscriber_page
+# Report columns, filters and params of those explores.
+bounce_rate
+campaign_name
+click_rate
+last_sent_date
+open_rate
+spam_complained
+total_bounces
+total_sends
+total_unsubscribes
+unique_subscriber_clicks
+unique_total_opens
+unsubscribe_rate
+view_distinct_campaigns_event_date_start
+# Brand kit and branding parameters and status values.
+brand_kit_id
+branding_id
+created_timestamp
+not_started
+# Segment definition and match-run properties named in the segments skill, and the segment condition
+# vocabulary (object_type and source_system values) read from the segment services' source.
+contact_matches
+custom_event
+data_type
+email_open
+is_ready
+last_total_updated
+object_type
+page_size
+page_visited
+run_id
+run_id_end
+segment_condition_group_operator
+segment_condition_groups
+segment_conditions
+segment_id
+sent_not_opened
+source_system
+subscriber_list
+# Parameters and fields of the report tools named in the reporting-analyst skill.
+filters_automation_ids
+list_id
+unsubscribe_total
+# Parameters, fields and outcomes of the automation tools named in the automation-builder skill.
+contact_automation_id
+needs_input
+partial_success
+removed_actions
+removed_triggers
+unmet_requirements
+# Parameters and fields of the conversion, goal and ecommerce reads named in the reporting-analyst revenue reference.
+abandonment_rate
+abandonment_rate_effective_percent
+additional_metrics
+business_goal_id
+by_connection
+by_currency
+connection_id
+contact_conversion_id
+conversion_id
+converted_by_type
+date_from
+date_to
+include_total_and_avg
+orders_by_state
+revenue_generator_type
+total_customers
+total_last_30days
+total_orders
+total_products_found
+total_revenue
+total_revenue_formatted
+total_revenue_usd_segment_orders_in_period
+with_counts
+# Parameters and fields of the deliverability tools named in the deliverability-advisor skill.
+contact_id
+status_message
+# Parameters of the contact trend and deal stage reads named in audience-health and deal-pipeline-review.
+active_contacts
+d_groupid
+# Parameters and values of the SMS tools named in the sms-and-whatsapp skill.
+broadcast_id
+list_ids
+scheduled_date
+# Parameters of the campaign tools named in the campaign-strategist skill.
+bundle_url
+image_search_terms
+template_id
+# Fields and states of the headless run named in the shared headless-run block.
+item_id
+successor_run_id
+awaiting_continue

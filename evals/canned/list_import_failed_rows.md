@@ -1,0 +1,1 @@
+{"failedRows": [{"email": "pat@@example.com", "reason": "Invalid email address"}, {"email": "no-at-sign.example.com", "reason": "Invalid email address"}, {"email": "lee@blocked.example", "reason": "Email address is on the exclusion list"}, {"email": "kim@blocked.example", "reason": "Email address is on the exclusion list"}]}

@@ -1,0 +1,6 @@
+interface:
+  display_name: "ActiveCampaign Campaign Report"
+  short_description: "Performance report for your recent campaigns"
+  icon_small: "./assets/activecampaign-icon.png"
+  icon_large: "./assets/activecampaign-icon.png"
+  default_prompt: "Use $campaign-report to report on my last 5 campaigns."

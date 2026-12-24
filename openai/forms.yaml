@@ -1,0 +1,6 @@
+interface:
+  display_name: "ActiveCampaign Forms"
+  short_description: "Check your signup forms and get embed code"
+  icon_small: "./assets/activecampaign-icon.png"
+  icon_large: "./assets/activecampaign-icon.png"
+  default_prompt: "Use $forms to check what my signup form does or get its embed code."

@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "activecampaign",
-  "version": "0.3.3",
-  "description": "Marketing automation, CRM, and email marketing powered by ActiveCampaign. Manage contacts, campaigns, automations, deals, and get AI-powered marketing insights from your AI agent.",
+  "version": "3.1.2",
+  "description": "Skills and guides that add to the ActiveCampaign connector: build and send email campaigns and automations after you approve them, report on results, draft SMS and WhatsApp messages, and manage contacts, deals and your brand kit. One ActiveCampaign sign-in serves both.",
   "author": {
     "name": "ActiveCampaign",
     "email": "amurrey@activecampaign.com",
@@ -11,5 +11,13 @@
   "homepage": "https://www.activecampaign.com",
   "repository": "https://github.com/ActiveCampaign/activecampaign-plugin",
   "license": "MIT",
-  "keywords": ["marketing", "automation", "crm", "email", "campaigns", "deals", "contacts"]
+  "keywords": [
+    "marketing",
+    "automation",
+    "crm",
+    "email",
+    "campaigns",
+    "deals",
+    "contacts"
+  ]
 }

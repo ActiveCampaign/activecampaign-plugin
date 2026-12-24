@@ -1,0 +1,6 @@
+interface:
+  display_name: "Fixture manual-report"
+  short_description: "Fixture skill for the export check"
+  icon_small: "./assets/activecampaign-icon.png"
+  icon_large: "./assets/activecampaign-icon.png"
+  default_prompt: "Use $manual-report to run the fixture."

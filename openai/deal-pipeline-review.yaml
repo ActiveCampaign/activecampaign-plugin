@@ -1,0 +1,6 @@
+interface:
+  display_name: "ActiveCampaign Deal Pipeline Review"
+  short_description: "Pipeline stages, top deals, and likely stuck deals"
+  icon_small: "./assets/activecampaign-icon.png"
+  icon_large: "./assets/activecampaign-icon.png"
+  default_prompt: "Use $deal-pipeline-review to review my sales pipelines."

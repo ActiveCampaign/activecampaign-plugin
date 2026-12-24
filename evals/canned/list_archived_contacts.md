@@ -1,0 +1,1 @@
+{"contactArchives": [{"id": "77", "email": "sam@example.com", "firstName": "Sam", "lastName": "Rivera", "phone": "", "cdate": "2026-02-03 09:00:00", "udate": "2026-10-20 16:40:00", "deleted_at": "2026-11-10 14:05:00", "is_restorable": true, "owner": "1"}], "meta": {"total": "1"}}

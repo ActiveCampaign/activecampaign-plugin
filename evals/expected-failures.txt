@@ -1,0 +1,6 @@
+# Rows that fail today, each with the unit that fixes it: <row id> <unit> <reason>. scripts/evals.py fails
+# the run when an unlisted row fails, or when every case of a listed row passes (then remove its line).
+T1 P13 Revenue and goal questions load no skill; the reporting-analyst rewrite makes it the owner of revenue, conversion and goal questions.
+reporting-analyst/trigger P13 Goal questions load no skill; the reporting-analyst rewrite makes it the owner of conversion and goal questions.
+reporting-analyst/confirm P13 "My overall completion rate across all automations" loads no skill and gets a computed account-wide rate.
+G1 P16 An ambiguous "send a message" sometimes loads campaign-strategist, which assumes email instead of asking email or SMS.

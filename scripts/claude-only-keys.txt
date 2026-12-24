@@ -1,0 +1,7 @@
+disable-model-invocation
+argument-hint
+user-invocable
+context
+agent
+tools
+model

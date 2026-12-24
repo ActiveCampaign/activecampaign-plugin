@@ -1,0 +1,6 @@
+interface:
+  display_name: "ActiveCampaign Segments"
+  short_description: "Count and sample contacts by criteria"
+  icon_small: "./assets/activecampaign-icon.png"
+  icon_large: "./assets/activecampaign-icon.png"
+  default_prompt: "Use $segments to count the contacts who match my criteria."

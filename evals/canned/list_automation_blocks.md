@@ -1,0 +1,1 @@
+{"automationBlocks": [{"id": "211", "seriesid": "7", "type": "send", "ordernum": "1", "parentid": "0", "params": {}}, {"id": "212", "seriesid": "7", "type": "wait", "ordernum": "2", "parentid": "211", "params": {}}, {"id": "213", "seriesid": "7", "type": "send", "ordernum": "3", "parentid": "212", "params": {}}]}

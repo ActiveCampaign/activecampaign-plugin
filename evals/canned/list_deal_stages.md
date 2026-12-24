@@ -1,0 +1,1 @@
+{"dealStages": [{"id": "11", "title": "Qualified", "group": "1", "order": "1"}, {"id": "12", "title": "Negotiation", "group": "1", "order": "2"}, {"id": "13", "title": "Closing", "group": "1", "order": "3"}], "meta": {"total": "3"}}

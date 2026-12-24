@@ -1,0 +1,1 @@
+{"dealCustomFieldMeta": [{"id": "7", "fieldLabel": "Contract Type", "fieldType": "dropdown", "fieldOptions": ["Monthly", "Annual"], "isRequired": 0, "displayOrder": 1, "createdTimestamp": "2026-01-10 09:00:00", "updatedTimestamp": "2026-01-10 09:00:00"}]}

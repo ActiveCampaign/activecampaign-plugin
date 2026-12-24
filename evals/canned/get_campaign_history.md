@@ -1,0 +1,1 @@
+{"outcome": "success", "message": "Campaign 42, June Newsletter, has 2 versions. Version 2 (2026-12-01 15:02 -05:00): Changed the call to action to Shop the sale. Version 1 (2026-11-30 11:40 -05:00): Generated from a prompt."}

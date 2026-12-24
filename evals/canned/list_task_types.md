@@ -1,0 +1,1 @@
+{"dealTasktypes": [{"id": "1", "title": "Call", "defduration": "0", "status": "0"}, {"id": "2", "title": "Email", "defduration": "0", "status": "0"}, {"id": "3", "title": "Meeting", "defduration": "0", "status": "0"}], "meta": {"total": 3}}

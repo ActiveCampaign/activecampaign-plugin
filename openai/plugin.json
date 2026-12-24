@@ -1,0 +1,25 @@
+{
+  "author": {
+    "name": "ActiveCampaign LLC"
+  },
+  "description": "You already work in ChatGPT. Now drive and track your marketing outcomes there too.\nConnect ActiveCampaign in a few clicks. From the chat, you can:\n\n- Build an email campaign from a prompt, a page link or a template, then edit, send or schedule it, with the email preview shown right in the chat.\n- Build or edit an automation from a plain description, and find out why one isn't sending.\n- Draft an SMS or WhatsApp message and check your SMS credits and sending setup.\n- See how your campaigns performed, from one email's opens and clicks to revenue, conversions and goals.\n- Find a contact, read their tags, notes and lists, and count and sample contacts by tag, list or engagement.\n- Move deals forward, add tasks and notes, and manage companies.\n- Read your brand kit and signup forms, and find out why emails bounce or your domain fails authentication.\n\nAnything that changes your account or sends to your contacts waits for your approval first. Some things stay in ActiveCampaign: removing a tag, saving a segment, sending a text message, and turning an automation on or off.\n\nNo new tab. No copy paste. No starting over. ChatGPT is the surface you ask from. ActiveCampaign takes action.",
+  "interface": {
+    "capabilities": [],
+    "category": "Business & Operations",
+    "defaultPrompt": [
+      "Build a campaign for our summer sale.",
+      "Build an automation that welcomes new subscribers.",
+      "Draft an SMS for Friday's flash sale."
+    ],
+    "developerName": "ActiveCampaign LLC",
+    "displayName": "ActiveCampaign",
+    "longDescription": "You already work in ChatGPT. Now drive and track your marketing outcomes there too.\nConnect ActiveCampaign in a few clicks. From the chat, you can:\n\n- Build an email campaign from a prompt, a page link or a template, then edit, send or schedule it, with the email preview shown right in the chat.\n- Build or edit an automation from a plain description, and find out why one isn't sending.\n- Draft an SMS or WhatsApp message and check your SMS credits and sending setup.\n- See how your campaigns performed, from one email's opens and clicks to revenue, conversions and goals.\n- Find a contact, read their tags, notes and lists, and count and sample contacts by tag, list or engagement.\n- Move deals forward, add tasks and notes, and manage companies.\n- Read your brand kit and signup forms, and find out why emails bounce or your domain fails authentication.\n\nAnything that changes your account or sends to your contacts waits for your approval first. Some things stay in ActiveCampaign: removing a tag, saving a segment, sending a text message, and turning an automation on or off.\n\nNo new tab. No copy paste. No starting over. ChatGPT is the surface you ask from. ActiveCampaign takes action.",
+    "privacyPolicyURL": "https://www.activecampaign.com/legal/privacy-policy",
+    "shortDescription": "Campaigns, automations, SMS",
+    "supportURL": "https://community.activecampaign.com/",
+    "termsOfServiceURL": "https://www.activecampaign.com/legal/terms-of-service",
+    "websiteURL": "https://www.activecampaign.com"
+  },
+  "name": "app-6a4fb1116fe4819198f372bd1dc45baf",
+  "skills": "./skills"
+}
