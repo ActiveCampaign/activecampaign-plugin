@@ -72,11 +72,11 @@ This repository follows the [Agent Plugins specification v1.0.0](https://agent-p
 | `plugin.json`, `mcp.json` | Any [Agent Plugins](https://agent-plugins.org/) client | The manifest and the portable MCP config. `mcp.json` points at ActiveCampaign's shared MCP endpoint (`https://mcp.app-us1.com/http`); OAuth links the connection to your account on first use |
 | `skills/` | Every client | Portable [Agent Skills](https://agentskills.io/): Claude, Cursor, Codex, and others |
 | `agents/` | Claude Code, Claude Cowork, Cursor | Subagents aren't part of the portable standard yet |
-| `.claude-plugin/`, `.mcp.json` | Claude Code, Claude Cowork | Claude's plugin manifest and MCP config, which asks for your account-specific MCP Server URL at install time |
+| `.claude-plugin/`, `.mcp.json` | Claude Code, Claude Cowork | Claude's plugin manifest and MCP config, which points at the same shared endpoint as `mcp.json` |
 | `.cursor-plugin/` | Cursor, Grok Bot | Cursor's plugin manifest; it points at the portable `mcp.json` |
 | `openai/` | ChatGPT | The listing details and per-skill settings used to build the ChatGPT package. ChatGPT installs from its own plugin directory, not from this repo |
 
-Clients that support Agent Skills but not the full plugin format can add the skills and the MCP server by hand (see [Setup](#setup)).
+The portable `mcp.json` and Claude Code's `.mcp.json` point at ActiveCampaign's shared MCP endpoint (`https://mcp.app-us1.com/http`), the one the ActiveCampaign connector in Claude's directory uses, so having both the plugin and the connector gives one set of tools. Clients that support Agent Skills but not the full plugin format can add the skills and the MCP server by hand (see [Setup](#setup)).
 
 ---
 
@@ -129,13 +129,12 @@ Install from the client you use. Every client links to your ActiveCampaign accou
 
 You can also run `/plugin`, open **Discover**, and pick ActiveCampaign. ([Claude Code: install plugins](https://code.claude.com/docs/en/discover-plugins))
 
-1. **Enter your ActiveCampaign MCP Server URL** when prompted. Find it in your ActiveCampaign account under **Settings > Developer > MCP**. It looks like `https://yoursubdomain.activehosted.com/api/agents/mcp/http`.
-2. **Authorize** Claude to access your ActiveCampaign account.
-3. **Start using it.** Ask a question, run a report skill such as `/activecampaign:campaign-report`, or ask Claude to set something up.
+1. **Authorize** Claude to access your ActiveCampaign account (OAuth) when prompted.
+2. **Start using it.** Ask a question, run a report skill such as `/activecampaign:campaign-report`, or ask Claude to set something up.
 
 ### Claude Cowork
 
-In claude.ai or the Claude desktop app, open **Customize > Plugins**, select ActiveCampaign, and choose **Add**. ([Claude: plugins on claude.ai and in Cowork](https://claude.com/docs/plugins/overview)) Then enter your MCP Server URL if prompted and authorize, as in steps 1 and 2 above.
+In claude.ai or the Claude desktop app, open **Customize > Plugins**, select ActiveCampaign, and choose **Add**. ([Claude: plugins on claude.ai and in Cowork](https://claude.com/docs/plugins/overview)) Then authorize when prompted, as in step 1 above.
 
 ### Cursor
 
@@ -204,7 +203,7 @@ Reading your data is seamless. Anything that **changes** your account is preview
 
 - **What the plugin is.** Configuration only: skills, agents, and an MCP connection. It stores none of your data. The `scripts/` folder holds maintainer tooling; the plugin never runs it.
 - **Where your data goes.** When you use the plugin, your agent calls ActiveCampaign's MCP server using your authorization. Your ActiveCampaign data flows between your account and your agent's client to answer your requests, governed by ActiveCampaign's [Terms of Service](https://www.activecampaign.com/legal/terms-of-service) and [Privacy Policy](https://www.activecampaign.com/legal/privacy-policy) and your client's own terms.
-- **Authentication.** Access is via OAuth against your own ActiveCampaign account. The plugin never asks for or stores API keys; the only setting it collects is your MCP Server URL.
+- **Authentication.** Access is via OAuth against your own ActiveCampaign account. The plugin never asks for or stores API keys; it collects no settings.
 - **Changes are gated.** Every write to your account is previewed and waits for your explicit yes.
 - **Scope.** The plugin can only do what the MCP server exposes and what your account permissions allow. It cannot reach other accounts or data outside your ActiveCampaign account.
 
@@ -214,8 +213,7 @@ Reading your data is seamless. Anything that **changes** your account is preview
 
 1. **Some sends stay in ActiveCampaign.** RSS, recurring, and date-based campaigns, sender domain verification, and contact limits are handled in the ActiveCampaign UI.
 2. **No automation or deal aggregates.** Campaign rates and rankings and automation goal rates are available; automation-wide completion rates, win rates, averages, and totals come from ActiveCampaign's native reporting.
-3. **Per-account URL.** You enter your MCP Server URL during setup in Claude Code and Claude Cowork.
-4. **Authentication checks are admin-only.** Non-admin users get guidance instead of a live DKIM/DMARC check.
+3. **Authentication checks are admin-only.** Non-admin users get guidance instead of a live DKIM/DMARC check.
 
 ---
 

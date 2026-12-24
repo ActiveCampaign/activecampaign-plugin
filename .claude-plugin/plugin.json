@@ -20,14 +20,5 @@
     "campaigns",
     "deals",
     "contacts"
-  ],
-  "userConfig": {
-    "server_url": {
-      "title": "ActiveCampaign MCP Server URL",
-      "type": "string",
-      "description": "Your ActiveCampaign MCP Server URL. Find this in your ActiveCampaign account under Settings > Developer > MCP. It looks like: https://yoursubdomain.activehosted.com/api/agents/mcp/http",
-      "required": true,
-      "sensitive": false
-    }
-  }
+  ]
 }
