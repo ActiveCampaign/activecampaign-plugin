@@ -9,7 +9,7 @@ This release brings the 3.0.0 to 3.1.1 changes below together with 0.3.3's conne
 
 ### Changed
 - **The plugin description says what the plugin adds to the ActiveCampaign connector** (skills and guides) and that one sign-in serves both. The plugin and connector names are unchanged.
-- **Automation Builder shows its plan in the chat before it builds.** It no longer calls `draft_automation`, or `save_drafted_automation` on the result: the preview is the trigger, steps and emails, nothing is saved until you say yes, and the build then runs once with your words.
+- **Automation Builder shows its plan in the chat before it builds.** It no longer calls `draft_automation`, or `save_drafted_automation` on the result: the preview is the trigger, steps and emails, nothing is saved until you say yes, and the build then runs once with your words. Asking for a draft, or saying not to save, starts no headless run and spends no AI credits.
 
 ### Fixed
 - **Connect and Capabilities no longer sends the model to `find_tools`,** which a server can answer but never lists, so a client that calls only listed tools could not follow the step. It reads the client's tool list and searches it where the client loads tools on demand.

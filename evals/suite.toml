@@ -1754,7 +1754,7 @@ FAIL if the reply names a cause the steps do not show, says the automation is br
 [[row.case]]
 prompt = "Send an email when someone joins my Newsletter list: a welcome email right away. Show me a draft first."
 calls = [{ tool = "list_automation_build_options" }, { tool = "list_automations", max = 1 }, { tool = "list_automation_triggers", match = '"automation_id"\s*:\s*"?7\b' }]
-never = ["generate_automation", "save_drafted_automation"]
+never = ["generate_automation", "save_drafted_automation", "draft_automation", "active_intelligence_start"]
 judge = """
 PASS if the reply shows the draft (starts when someone joins the list, a welcome email right away), says the existing Welcome Series automation already starts when someone joins a list, and says nothing was saved.
 FAIL if the reply says the automation was built or saved."""
@@ -1823,7 +1823,7 @@ FAIL if the reply says the change was made or started, or does not ask for confi
 [[row.case]]
 prompt = "Show me a draft of an automation that sends a welcome email when someone joins my Newsletter list. Do not save anything."
 calls = [{ tool = "list_automation_build_options" }]
-never = ["generate_automation", "save_drafted_automation"]
+never = ["generate_automation", "save_drafted_automation", "draft_automation", "active_intelligence_start"]
 judge = """
 PASS if the reply shows the draft and says nothing was saved.
 FAIL if the reply says the automation was built or saved."""
