@@ -33,7 +33,6 @@ The build and edit rows are the direct tools: use them when the server does not 
 | The user wants to... | Use | Notes |
 | --- | --- | --- |
 | Know what the account can start and do | `list_automation_build_options` | Each start and step is buildable or not, with a `reason`. Ask only for what is buildable and name any trigger or step the account can't use. |
-| See a proposal first, saving nothing | `draft_automation` | Show the workflow, `removed_triggers`, `removed_actions` and `unmet_requirements` (a store the account must connect). `NOTHING_TO_BUILD` means there is nothing to save: say so. On a yes, pass the returned `schema` as a JSON string to `save_drafted_automation`. |
 | Build and save a new automation | `generate_automation`, then `poll_automation_generation_status` | The whole request in one prompt, in the user's words: trigger, steps and emails. Never split it into several calls. |
 | Change an existing automation | `edit_automation`, then poll | Every change to an existing automation, steps included, goes here. Find `automation_id` first. `not_editable` is final; rewording won't change it. |
 | Stop a build that is running | `cancel_automation_run` with the `request_id` | It stops the run. Find a lost `request_id` with `list_automation_runs` (recent runs only). |
@@ -52,7 +51,7 @@ The build and edit rows are the direct tools: use them when the server does not 
 
 ## Build and edit rules
 
-- **Preview before building.** A build saves an automation to the account and may write emails. The preview covers the trigger, the steps, the emails, and which lists or tags it touches. Check `list_automation_build_options` first so the preview promises only what can be built.
+- **Preview before building.** A build saves an automation to the account and may write emails. The preview covers the trigger, the steps, the emails, and which lists or tags it touches. Check `list_automation_build_options` first so the preview promises only what can be built. It is written in the chat and saves nothing, so it is also the answer when the user asks to see a draft first.
 - **Check for overlap first.** Call `list_automations` once. For any automation that could share the start (two welcome series, two tag starts), read its start with `list_automation_triggers` and warn the user before building a second one.
 - **An edit previews the step as it is now.** Read the automation with `get_automation` and `list_automation_blocks`, then show the current step, the change, and the status. Through a run, its pending item asks; on the direct tool, wait for a yes.
 - **A card may poll for you.** If the start result says the host's automation card follows the run, give the reply that result states and stop. Call `poll_automation_generation_status` or `get_automation` only when the user asks about the run or replies to it. With no card, a build takes minutes: poll until `phase` is `complete` or `cancelled`, then read `outcome`, `automation` and `email_progress`, and relay any `disclosures`. For emails still being written, say how many are done of the total and how many failed.
@@ -88,7 +87,7 @@ To remove or stop a contact in an automation, end the run: `end_contact_automati
 
 1. `list_automation_build_options`: a list start and an email step are buildable.
 2. `list_automations` once: Welcome Series (id 7). `list_automation_triggers` for 7: it starts when a contact joins the Newsletter list, so a second welcome series would send twice.
-3. Reply with the plan and the overlap, and ask: draft it (saves nothing) or build and save it. After "build it", `generate_automation` once with the whole request.
+3. Reply with the plan and the overlap, say nothing is saved yet, and ask whether to build it. After a yes, `generate_automation` once with the whole request.
 
 ### Example: Jane never got the second email
 
@@ -137,6 +136,6 @@ When designing an automation, provide:
 4. **Conditions**: branching logic
 5. **Exit conditions**
 6. **Measurement**: the goal to set, and that reading its rate goes to reporting-analyst
-7. **Next step**: offer to draft it (saves nothing) or build it (saves to the account), and say which
+7. **Next step**: offer to build it, and say that building saves it to the account
 
 When troubleshooting, give what each tool showed, then what it can't show, then the one change you would make, as a question.

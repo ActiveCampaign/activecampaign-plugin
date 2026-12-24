@@ -9,7 +9,7 @@ compatibility: Explaining setup works without a connection. Checking the account
 
 ## What this skill does and doesn't claim
 
-It reports what this connection exposes right now, from the tools the client lists and `find_tools`, and walks the user through setup. It can't see the client's connector screens, sign-in pages, or logs, so it never states why a sign-in failed as fact: say what you observed, name the likely cause, and ask what the user sees. It makes no changes. Sign-in happens on ActiveCampaign's own page, so never ask for, accept, or repeat an API key, password, or token. If the user pastes one, tell them not to share it and that it isn't needed.
+It reports what this connection exposes right now, from the tools the client lists, and walks the user through setup. It can't see the client's connector screens, sign-in pages, or logs, so it never states why a sign-in failed as fact: say what you observed, name the likely cause, and ask what the user sees. It makes no changes. Sign-in happens on ActiveCampaign's own page, so never ask for, accept, or repeat an API key, password, or token. If the user pastes one, tell them not to share it and that it isn't needed.
 
 ## Tools
 
@@ -17,7 +17,7 @@ It reports what this connection exposes right now, from the tools the client lis
 | --- | --- | --- |
 | Is the connection working, and as whom? | `get_current_account_user` | Takes no arguments. A result means the client reached the account; it returns id, username, name, email, and phone. |
 | Which account is it? | `get_activecampaign_account_settings`, `get_profile` | Settings give the account URL, contact limit, trial status, timezone, and language; the profile gives a label that tells accounts apart. Compare with the account the user expects. |
-| Is there a tool for X? | The client's tool list, then `find_tools` | `find_tools` ranks the tools this connection can call, but never appears in a tool list; call it by name with a few keywords. |
+| Is there a tool for X? | The client's tool list | A client that loads tools on demand shows none until it searches, so search for the action in a few keywords. |
 | Which stores or data integrations are linked? | `list_connections` | Shopify or WooCommerce style integrations, and it needs Deep Data on the account. It says nothing about whether the AI client is connected: don't use it to test the connection. |
 
 ## What can you do?
@@ -28,7 +28,7 @@ It reports what this connection exposes right now, from the tools the client lis
 
 ## Why can't you do X?
 
-1. Check the tool list, then `find_tools` with the action in a few keywords. If a tool exists, it isn't a limit: say how to ask for it.
+1. Check the tool list for the action, searching it if the client loads tools on demand. If a tool exists, it isn't a limit: say how to ask for it.
 2. If none exists, say this connection has no tool for it, that nothing was changed, and where to do it in ActiveCampaign. Don't swap in a tool that does something different. Today that covers removing a tag from a contact (the contact's record), pausing or stopping a campaign that is already sending (the campaign; a scheduled send can be taken back to a draft), RSS, recurring, or date-based campaigns, verifying a sender domain, and raising contact limits. The live tool list wins over this list.
 3. A refusal for permission, plan, or admin reasons is final. Say who can change it (an account admin), never suggest widening access, sharing a login, or changing settings to get around it.
 
@@ -43,9 +43,8 @@ Work from what you can observe, in order, and say which step you reached.
 
 Which URL goes where:
 
-- **Claude Code and Claude Cowork** ask for the account's MCP Server URL. Copy it from ActiveCampaign > Settings > Developer > MCP; it ends in `/api/agents/mcp/http`. Use it, not the account's web address (`yoursubdomain.activehosted.com`): a saved connection that points at the account address instead of the MCP endpoint is a known cause of failures.
-- **A Claude custom connector that asks for a URL** takes that same MCP URL. If the client sends the user to a different screen without asking for one, that is the client's connector setup, so ask them to say what the screen shows; a workspace admin may have to allow it.
-- **Cursor and Grok Bot** need only the ActiveCampaign sign-in, and **ChatGPT** installs from its plugin directory: there is no URL to paste in either.
+- **Claude Code, Claude Cowork, Cursor and Grok Bot** need only the ActiveCampaign sign-in, and **ChatGPT** installs from its plugin directory: there is no URL to paste in any of them.
+- **A Claude custom connector that asks for a URL** takes the account's MCP Server URL. Copy it from ActiveCampaign > Settings > Developer > MCP; it ends in `/api/agents/mcp/http`. Use it, not the account's web address (`yoursubdomain.activehosted.com`): a saved connection that points at the account address instead of the MCP endpoint is a known cause of failures. If the client sends the user to a different screen without asking for one, that is the client's connector setup, so ask them to say what the screen shows; a workspace admin may have to allow it.
 - **Codex and other skills-and-MCP clients** can use `https://mcp.app-us1.com/http` or the account's MCP URL.
 
 ## Response format

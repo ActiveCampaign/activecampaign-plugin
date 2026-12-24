@@ -1,8 +1,8 @@
 {
   "name": "activecampaign",
   "displayName": "ActiveCampaign",
-  "version": "3.1.1",
-  "description": "Build and send email campaigns and automations after you approve them, report on results, and draft SMS and WhatsApp messages, powered by ActiveCampaign. Manage contacts, deals and your brand kit from your AI agent.",
+  "version": "3.1.2",
+  "description": "Skills and guides that add to the ActiveCampaign connector: build and send email campaigns and automations after you approve them, report on results, draft SMS and WhatsApp messages, and manage contacts, deals and your brand kit. One ActiveCampaign sign-in serves both.",
   "logo": "./assets/activecampaign-icon.svg",
   "mcpServers": "./mcp.json",
   "author": {

@@ -27,7 +27,7 @@ Read this when designing an automation. What the account can actually start and 
 | Someone visits a page | Visits a page (needs site tracking) |
 | A store event happens | Abandoned cart or purchase (needs a store connection) |
 
-A start that needs a store the account has not connected saves, but waits for the connection. `draft_automation` reports this as `unmet_requirements`.
+A start that needs a store the account has not connected saves, but waits for the connection. Say so in the preview.
 
 ## Conditions and exits
 

@@ -3,6 +3,18 @@
 All notable changes to the ActiveCampaign plugin are documented here.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [3.1.2] - 2026-12-24: The released skills name only tools a client lists
+
+This release brings the 3.0.0 to 3.1.1 changes below together with 0.3.3's connection: every client connects to `https://mcp.app-us1.com/http`.
+
+### Changed
+- **The plugin description says what the plugin adds to the ActiveCampaign connector** (skills and guides) and that one sign-in serves both. The plugin and connector names are unchanged.
+- **Automation Builder shows its plan in the chat before it builds.** It no longer calls `draft_automation`, or `save_drafted_automation` on the result: the preview is the trigger, steps and emails, nothing is saved until you say yes, and the build then runs once with your words.
+
+### Fixed
+- **Connect and Capabilities no longer sends the model to `find_tools`,** which a server can answer but never lists, so a client that calls only listed tools could not follow the step. It reads the client's tool list and searches it where the client loads tools on demand.
+- **No screen or setup step asks for an MCP Server URL in Claude Code or Claude Cowork.** The `server_url` setting is gone, and Connect and Capabilities and the README say to sign in.
+
 ## [0.3.3] - One connection with the ActiveCampaign connector
 
 ### Fixed

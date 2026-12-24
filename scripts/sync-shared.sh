@@ -64,7 +64,7 @@ for skill in "$root"/skills/*/SKILL.md "$root"/agents/*.md; do
 done
 
 # The headless-run block: carried by exactly the files that name a direct generate or edit tool.
-run_tools='generate_campaign|edit_campaign|copy_campaign|import_campaign_design|generate_automation|edit_automation|draft_automation'
+run_tools='generate_campaign|edit_campaign|copy_campaign|import_campaign_design|generate_automation|edit_automation'
 run_src="$root/shared/headless-run.md"
 run_begin=$(marker BEGIN headless-run.md)
 run_end="<!-- END shared/headless-run.md -->"
